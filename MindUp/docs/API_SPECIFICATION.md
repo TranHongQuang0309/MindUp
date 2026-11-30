@@ -166,7 +166,10 @@ The resource exposes `transcription_status`, `transcript`, safe
 `transcription_error`, `requested_at`, `started_at` and `finished_at`; it does
 not expose the private storage path or provider payload. Processing is queued
 on `transcription`. Automated tests mock Gemini and therefore do not constitute
-a live-provider verification.
+a live-provider verification. A separate manual environment check completed a
+private WebM transcription successfully after PHP CA trust was configured.
+Configuration/authentication failures do not trigger blind job retries, but a
+user may submit a new attempt after an administrator corrects the provider setup.
 
 ### 4.10 Administration
 
@@ -211,6 +214,8 @@ the same safe `creator` shape (`id`, `full_name`) as the current argument.
 - Laravel HTTP tests disable CSRF validation. Sanctum's browser-level
   `/sanctum/csrf-cookie` exchange must be verified manually with HTTP/Postman;
   successful feature tests are not treated as CSRF evidence.
+- Deployment and queue operating requirements are documented in
+  `docs/BACKEND_DEPLOYMENT.md`.
 
 ## 5. Endpoint Documentation Template
 

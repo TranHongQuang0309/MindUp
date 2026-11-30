@@ -38,7 +38,7 @@ tested, reviewed and committed where applicable.
 | BE-013 | AI Feedback | BLOCKED |
 | BE-014 | Administration | COMPLETED |
 | BE-015 | Integration Testing | COMPLETED |
-| BE-016 | Backend Finalization | TODO |
+| BE-016 | Backend Finalization | COMPLETED |
 
 ## 4. Task Specifications
 
@@ -198,6 +198,18 @@ Verification summary (2026-11-30):
 - Real HTTP session logout, account locking and password-reset revocation verified.
 - Browser-level Sanctum CSRF exchange still requires manual HTTP verification.
 - Verified code milestone: `160d41e`.
+
+### BE-016: Backend Finalization
+
+Status: COMPLETED
+
+Verification summary (2026-11-30):
+- Verified all migrations on the isolated PostgreSQL `mindup_testing` database.
+- Verified the complete API suite, route middleware, Composer metadata and Pint formatting.
+- Added deployment, queue-worker, TLS/CA, Sanctum and smoke-test operating guidance.
+- Corrected manual retry after an administrator fixes Gemini configuration or credentials.
+- Full suite: 83 passed, 923 assertions; no skipped tests.
+- BE-013 remains blocked and is not part of backend finalization.
 
 ## 5. Definition of Done
 

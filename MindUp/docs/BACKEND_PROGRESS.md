@@ -81,18 +81,19 @@ Quality check:
 
 ## 5. Current Task
 
-Task ID: BE-012
+Task ID: BE-016
 
-Task name: Audio Transcription
+Task name: Backend Finalization
 
 Status: COMPLETED
 
 Verification:
-- Gemini integration, asynchronous status lifecycle, concurrency protection,
-  retry classification and shared quotas are covered with fakes/mocks.
-- Full suite: 82 passed, 914 assertions; no skipped tests.
+- PostgreSQL migrations, API regression, queue configuration, environment
+  template and deployment operations were verified.
+- Full suite: 83 passed, 923 assertions; no skipped tests.
 - Laravel Pint: passed.
-- Commits: `3f0d08d`, `ac0c3eb`.
+- Composer validation and Git diff checks: passed.
+- Regression fix commit: `71ff139`; finalization documentation commit is recorded in the final report.
 
 ## 6. Verified Tasks
 
@@ -126,7 +127,7 @@ Verification:
 
 1. Perform the manual Sanctum cookie and CSRF verification checklist.
 2. Obtain technical approval before AI feedback integration.
-3. Complete BE-016 finalization after remaining approved modules.
+3. Integrate the frontend against the verified API contract.
 
 ## 9. Development Log
 
@@ -161,3 +162,15 @@ Do not invent test results or commit hashes.
 - Automated tests mock Gemini; live-provider behavior remains a manual environment check.
 - Full suite: 82 passed, 914 assertions; Laravel Pint passed.
 - Implementation commit: `3f0d08d`; automated-test commit: `ac0c3eb`.
+- Live manual verification completed with a private WebM recording: the queued
+  request reached `completed` and persisted a transcript after PHP CA trust was configured.
+
+### 2026-11-30 - BE-016 Backend Finalization
+
+- Verified every migration is applied on isolated PostgreSQL `mindup_testing`.
+- Verified all API routes and their active/verified/admin middleware boundaries.
+- Added production environment, queue-worker, TLS/CA and smoke-test guidance.
+- Updated `.env.example` for PostgreSQL, Sanctum cookies, FFmpeg and Gemini operations.
+- Fixed manual transcription retry after provider configuration or credentials are corrected.
+- Full suite: 83 passed, 923 assertions; Pint and Composer validation passed.
+- BE-013 remains blocked pending an approved AI feedback contract.
