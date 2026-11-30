@@ -41,7 +41,15 @@ class PracticeContentApiTest extends TestCase
             ->getJson('/api/v1/practice-contents?per_page=2')
             ->assertOk()
             ->assertJsonCount(2, 'data')
-            ->assertJsonPath('meta.per_page', 2);
+            ->assertJsonPath('meta.per_page', 2)
+            ->assertJsonFragment([
+                'creator' => [
+                    'id' => $other->id,
+                    'full_name' => $other->full_name,
+                ],
+            ])
+            ->assertJsonMissingPath('data.0.creator.email')
+            ->assertJsonMissingPath('data.0.creator.status');
 
         $ids = collect($response->json('data'))->pluck('id');
 
@@ -85,7 +93,10 @@ class PracticeContentApiTest extends TestCase
             ])
             ->assertCreated()
             ->assertJsonPath('data.scope', 'private')
-            ->assertJsonPath('data.status', 'available');
+            ->assertJsonPath('data.status', 'available')
+            ->assertJsonPath('data.creator.id', $user->id)
+            ->assertJsonPath('data.creator.full_name', $user->full_name)
+            ->assertJsonMissingPath('data.creator.email');
 
         $contentId = $response->json('data.id');
 

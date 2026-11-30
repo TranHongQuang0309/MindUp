@@ -87,6 +87,10 @@ Implementation status does not imply automated business-test coverage.
 
 Shared-content administration is missing.
 
+Practice-content responses include a safe `creator` object containing only
+`id` and `full_name`. The existing scalar `created_by` field remains in admin
+responses for backward compatibility.
+
 ### 4.4 Practice Session
 
 | Method | Path | Status |
@@ -104,6 +108,9 @@ Shared-content administration is missing.
 - Argument update and version creation are embedded in
   `PATCH /practice-sessions/{id}`.
 - Both behaviors are implemented but lack automated verification.
+- Embedded argument responses include a safe `creator` object containing only
+  the owning user's `id` and `full_name`; account and authentication data are
+  not exposed.
 
 ### 4.6 Audio Recording
 
@@ -145,7 +152,8 @@ No administration routes exist.
 | GET | `/practice-sessions/{sessionId}/versions/{versionId}` | IMPLEMENTED, UNVERIFIED |
 
 Both queries scope the session to the authenticated owner. Listing is
-paginated and ordered by descending version number.
+paginated and ordered by descending version number. Version responses expose
+the same safe `creator` shape (`id`, `full_name`) as the current argument.
 
 ## 5.1 Verified Conventions
 

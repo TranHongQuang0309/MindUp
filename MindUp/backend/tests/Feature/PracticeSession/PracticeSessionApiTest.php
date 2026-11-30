@@ -37,7 +37,14 @@ class PracticeSessionApiTest extends TestCase
             ->assertJsonPath('data.status', 'in_progress')
             ->assertJsonPath('data.revision', 0)
             ->assertJsonPath('data.target_duration_seconds', 600)
-            ->assertJsonPath('data.argument.body', null);
+            ->assertJsonPath('data.argument.body', null)
+            ->assertJsonPath('data.argument.creator.id', $user->id)
+            ->assertJsonPath(
+                'data.argument.creator.full_name',
+                $user->full_name
+            )
+            ->assertJsonMissingPath('data.argument.creator.email')
+            ->assertJsonMissingPath('data.argument.creator.status');
 
         $sessionId = $response->json('data.id');
 

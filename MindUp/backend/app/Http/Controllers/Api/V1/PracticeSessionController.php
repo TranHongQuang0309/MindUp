@@ -88,6 +88,7 @@ class PracticeSessionController extends Controller
         $session = PracticeSession::query()
             ->where('user_id', $request->user()->id)
             ->with([
+                'user:id,full_name',
                 'argument',
                 'notes',
                 'referenceSources',

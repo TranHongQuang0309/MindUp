@@ -23,6 +23,10 @@ class PracticeContentResource extends JsonResource
             'guidance' => $this->guidance,
             'scope' => $this->scope,
             'status' => $this->status,
+            'creator' => [
+                'id' => $this->creator->id,
+                'full_name' => $this->creator->full_name,
+            ],
             'created_at' => $this->created_at->toISOString(),
             'updated_at' => $this->updated_at->toISOString(),
         ];

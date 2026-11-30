@@ -103,6 +103,7 @@ class SavePracticeSessionService
             $session->save();
 
             return $session->load([
+                'user:id,full_name',
                 'argument',
                 'notes',
                 'referenceSources',

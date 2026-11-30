@@ -47,7 +47,10 @@ class StartPracticeSessionService
             $argument->current_recording_id = null;
             $argument->save();
 
-            return $session->load('argument');
+            return $session->load([
+                'user:id,full_name',
+                'argument',
+            ]);
         });
     }
 }

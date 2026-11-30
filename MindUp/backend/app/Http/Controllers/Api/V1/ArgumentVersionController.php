@@ -25,6 +25,7 @@ class ArgumentVersionController extends Controller
         $perPage = (int) ($data['per_page'] ?? 12);
 
         $versions = $argument->versions()
+            ->with('argument.practiceSession.user:id,full_name')
             ->orderByDesc('version_number')
             ->paginate($perPage)
             ->withQueryString();
@@ -43,6 +44,7 @@ class ArgumentVersionController extends Controller
         );
 
         $version = $argument->versions()
+            ->with('argument.practiceSession.user:id,full_name')
             ->findOrFail($versionId);
 
         return new ArgumentVersionResource($version);

@@ -86,6 +86,12 @@ class ArgumentVersionApiTest extends TestCase
             ->assertJsonCount(2, 'data')
             ->assertJsonPath('data.0.version_number', 3)
             ->assertJsonPath('data.0.body_snapshot', 'Third')
+            ->assertJsonPath('data.0.creator.id', $user->id)
+            ->assertJsonPath(
+                'data.0.creator.full_name',
+                $user->full_name
+            )
+            ->assertJsonMissingPath('data.0.creator.email')
             ->assertJsonPath('data.1.version_number', 2)
             ->assertJsonPath('meta.total', 3);
 
@@ -97,7 +103,9 @@ class ArgumentVersionApiTest extends TestCase
             )
             ->assertOk()
             ->assertJsonPath('data.version_number', 2)
-            ->assertJsonPath('data.body_snapshot', 'Second');
+            ->assertJsonPath('data.body_snapshot', 'Second')
+            ->assertJsonPath('data.creator.id', $user->id)
+            ->assertJsonMissingPath('data.creator.status');
 
         $this->actingAs($user)
             ->getJson(

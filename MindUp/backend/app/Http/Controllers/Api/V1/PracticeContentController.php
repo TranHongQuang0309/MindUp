@@ -19,6 +19,7 @@ class PracticeContentController extends Controller
 
         $contents = PracticeContent::query()
             ->availableTo($request->user()->id)
+            ->with('creator:id,full_name')
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate($perPage)
@@ -33,6 +34,7 @@ class PracticeContentController extends Controller
     ): PracticeContentResource {
         $content = PracticeContent::query()
             ->availableTo($request->user()->id)
+            ->with('creator:id,full_name')
             ->findOrFail($id);
 
         return new PracticeContentResource($content);
@@ -42,6 +44,7 @@ class PracticeContentController extends Controller
     {
         $content = PracticeContent::query()
             ->availableTo($request->user()->id)
+            ->with('creator:id,full_name')
             ->inRandomOrder()
             ->first();
 

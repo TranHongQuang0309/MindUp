@@ -51,6 +51,10 @@ class AdminPracticeContentManagementTest extends TestCase
                 'guidance' => 'Shared guidance',
             ])->assertCreated()
             ->assertJsonPath('data.created_by', $admin->id)
+            ->assertJsonPath('data.creator.id', $admin->id)
+            ->assertJsonPath('data.creator.full_name', $admin->full_name)
+            ->assertJsonMissingPath('data.creator.email')
+            ->assertJsonMissingPath('data.creator.status')
             ->assertJsonPath('data.scope', 'shared')
             ->assertJsonPath('data.status', 'available');
 
@@ -78,6 +82,8 @@ class AdminPracticeContentManagementTest extends TestCase
                 'guidance' => null,
             ])->assertOk()
             ->assertJsonPath('data.created_by', $creator->id)
+            ->assertJsonPath('data.creator.id', $creator->id)
+            ->assertJsonPath('data.creator.full_name', $creator->full_name)
             ->assertJsonPath('data.title', 'Updated by another admin');
 
         $this->actingAs($otherAdmin)

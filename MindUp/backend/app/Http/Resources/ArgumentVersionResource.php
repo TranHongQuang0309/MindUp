@@ -21,6 +21,10 @@ class ArgumentVersionResource extends JsonResource
             'version_number' => $this->version_number,
             'body_snapshot' => $this->body_snapshot,
             'audio_recording_id' => $this->audio_recording_id,
+            'creator' => [
+                'id' => $this->argument->practiceSession->user->id,
+                'full_name' => $this->argument->practiceSession->user->full_name,
+            ],
             'created_at' => $this->created_at->toISOString(),
         ];
     }

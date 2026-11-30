@@ -24,6 +24,7 @@ class PersonalPracticeContentController extends Controller
         $contents = PracticeContent::query()
             ->where('created_by', $request->user()->id)
             ->where('scope', 'private')
+            ->with('creator:id,full_name')
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate($perPage)
@@ -126,6 +127,7 @@ class PersonalPracticeContentController extends Controller
         return PracticeContent::query()
             ->where('created_by', $userId)
             ->where('scope', 'private')
+            ->with('creator:id,full_name')
             ->findOrFail($id);
     }
 }

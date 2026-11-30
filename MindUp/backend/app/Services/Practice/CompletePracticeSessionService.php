@@ -34,6 +34,7 @@ class CompletePracticeSessionService
 
             if ($session->status === 'completed') {
                 return $session->load([
+                    'user:id,full_name',
                     'argument',
                     'notes',
                     'referenceSources',
@@ -61,6 +62,7 @@ class CompletePracticeSessionService
             $session->save();
 
             return $session->load([
+                'user:id,full_name',
                 'argument',
                 'notes',
                 'referenceSources',

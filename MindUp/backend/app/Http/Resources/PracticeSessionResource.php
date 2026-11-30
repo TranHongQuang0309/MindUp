@@ -39,6 +39,10 @@ class PracticeSessionResource extends JsonResource
                     'id' => $this->argument->id,
                     'body' => $this->argument->body,
                     'current_recording_id' => $this->argument->current_recording_id,
+                    'creator' => [
+                        'id' => $this->user->id,
+                        'full_name' => $this->user->full_name,
+                    ],
                 ];
             }),
 

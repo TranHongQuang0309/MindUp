@@ -19,6 +19,10 @@ class AdminPracticeContentResource extends JsonResource
         return [
             'id' => $this->id,
             'created_by' => $this->created_by,
+            'creator' => [
+                'id' => $this->creator->id,
+                'full_name' => $this->creator->full_name,
+            ],
             'title' => $this->title,
             'description' => $this->description,
             'guidance' => $this->guidance,

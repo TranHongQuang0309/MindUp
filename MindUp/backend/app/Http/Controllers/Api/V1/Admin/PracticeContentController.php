@@ -24,6 +24,7 @@ class PracticeContentController extends Controller
 
         $contents = PracticeContent::query()
             ->where('scope', 'shared')
+            ->with('creator:id,full_name')
             ->when(
                 isset($data['search']),
                 fn (Builder $query) => $query->where(
@@ -138,6 +139,7 @@ class PracticeContentController extends Controller
     {
         return PracticeContent::query()
             ->where('scope', 'shared')
+            ->with('creator:id,full_name')
             ->findOrFail($contentId);
     }
 
@@ -145,6 +147,7 @@ class PracticeContentController extends Controller
     {
         return PracticeContent::query()
             ->where('scope', 'shared')
+            ->with('creator:id,full_name')
             ->lockForUpdate()
             ->findOrFail($contentId);
     }
