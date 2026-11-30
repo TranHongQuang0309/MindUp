@@ -18,6 +18,17 @@ class SharedAiQuotaService
         );
     }
 
+    public function consumeUserFeedbackRequest(int $userId): bool
+    {
+        $now = CarbonImmutable::now('Asia/Ho_Chi_Minh');
+
+        return $this->consume(
+            "user:$userId:ai-feedback-request",
+            $now->startOfDay()->utc(),
+            config('ai_feedback.user_daily_requests')
+        );
+    }
+
     public function consumeGeminiProviderCall(): ?string
     {
         $now = CarbonImmutable::now('America/Los_Angeles');

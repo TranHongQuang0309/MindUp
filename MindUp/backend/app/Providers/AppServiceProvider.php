@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Services\AI\FeedbackProvider;
+use App\Services\AI\GeminiFeedbackProvider;
 use App\Services\Transcription\GeminiTranscriptionProvider;
 use App\Services\Transcription\TranscriptionProvider;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -19,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
             TranscriptionProvider::class,
             GeminiTranscriptionProvider::class
         );
+        $this->app->bind(FeedbackProvider::class, GeminiFeedbackProvider::class);
     }
 
     /**

@@ -38,6 +38,11 @@ class AIFeedback extends Model
         return [
             'requested_at' => 'datetime',
             'responded_at' => 'datetime',
+            'started_at' => 'datetime',
+            'finished_at' => 'datetime',
+            'questions' => 'array',
+            'provider_calls' => 'integer',
+            'retryable' => 'boolean',
         ];
     }
 
@@ -50,5 +55,10 @@ class AIFeedback extends Model
             Argument::class,
             'argument_id'
         );
+    }
+
+    public function argumentVersion(): BelongsTo
+    {
+        return $this->belongsTo(ArgumentVersion::class, 'argument_version_id');
     }
 }

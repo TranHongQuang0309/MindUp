@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ArgumentVersion extends Model
 {
@@ -40,5 +41,10 @@ class ArgumentVersion extends Model
             AudioRecording::class,
             'audio_recording_id'
         );
+    }
+
+    public function aiFeedback(): HasOne
+    {
+        return $this->hasOne(AIFeedback::class, 'argument_version_id');
     }
 }

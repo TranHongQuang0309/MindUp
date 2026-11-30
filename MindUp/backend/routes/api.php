@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\Admin\PracticeContentController as AdminPracticeContentController;
 use App\Http\Controllers\Api\V1\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Api\V1\AiFeedbackController;
 use App\Http\Controllers\Api\V1\ArgumentVersionController;
 use App\Http\Controllers\Api\V1\AudioRecordingController;
 use App\Http\Controllers\Api\V1\AudioTranscriptionController;
@@ -166,6 +167,18 @@ Route::prefix('v1')
         )
             ->whereNumber(['sessionId', 'versionId'])
             ->name('practice-sessions.versions.show');
+
+        Route::post(
+            '/practice-sessions/{sessionId}/versions/{versionId}/ai-feedback',
+            [AiFeedbackController::class, 'store']
+        )->whereNumber(['sessionId', 'versionId'])
+            ->name('practice-sessions.versions.ai-feedback.store');
+
+        Route::get(
+            '/practice-sessions/{sessionId}/versions/{versionId}/ai-feedback',
+            [AiFeedbackController::class, 'show']
+        )->whereNumber(['sessionId', 'versionId'])
+            ->name('practice-sessions.versions.ai-feedback.show');
 
         Route::post(
             '/practice-sessions/{id}/complete',
