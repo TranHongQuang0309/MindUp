@@ -1,0 +1,221 @@
+
+# MindUp - System Requirements
+
+## 1. Functional Requirements
+
+### Authentication and Account Management
+
+- FR-001: Đăng ký tài khoản.
+- FR-002: Đăng nhập.
+- FR-003: Đăng xuất.
+- FR-004: Quản lý thông tin cá nhân.
+
+### Practice Content
+
+- FR-005: Lựa chọn nội dung luyện tập.
+- FR-014: Quản lý nội dung luyện tập dùng chung.
+
+### Argumentation Practice
+
+- FR-006: Bắt đầu phiên luyện tập.
+- FR-007: Trình bày lập luận.
+- FR-008: Quản lý ghi chú.
+- FR-009: Quản lý tài liệu tham khảo.
+- FR-012: Lưu phiên bản lập luận.
+- FR-013: Quản lý lịch sử luyện tập.
+
+### Administration
+
+- FR-015: Quản trị tài khoản.
+
+### AI Integration
+
+- FR-016: Phản hồi lập luận bằng AI ở mức tối thiểu.
+
+Requirement identifiers must be synchronized
+with the latest approved SRS.
+
+## 2. Detailed Requirements
+
+### FR-006: Start Practice Session
+
+Actor: User
+
+Description:
+Người dùng bắt đầu một phiên luyện tập
+từ nội dung luyện tập đã lựa chọn.
+
+Requirements:
+- Người dùng phải được xác thực.
+- Nội dung luyện tập phải có thể truy cập.
+- Tạo phiên thuộc người dùng hiện tại.
+- Lưu snapshot của nội dung luyện tập.
+- Khởi tạo dữ liệu bài lập luận cần thiết.
+
+Acceptance Criteria:
+- Phiên luyện tập được tạo thành công.
+- Quan hệ dữ liệu chính xác.
+- Snapshot được lưu đầy đủ.
+- Người dùng khác không thể truy cập trái phép.
+
+### FR-007: Present Argument
+
+Actor: User
+
+Requirements:
+- Hỗ trợ nhập lập luận bằng văn bản.
+- Hỗ trợ ghi âm.
+- Cho phép cập nhật bài lập luận.
+- Cho phép lựa chọn hoặc gỡ bản ghi âm.
+- Tuân thủ trạng thái phiên luyện tập.
+- Bảo vệ dữ liệu trước xung đột cập nhật.
+
+Acceptance Criteria:
+- Nội dung được lưu chính xác.
+- Bản ghi âm được lưu trữ riêng tư.
+- Người dùng không thể chỉnh sửa bài của người khác.
+- Xử lý dữ liệu không hợp lệ.
+- Không làm mất dữ liệu lịch sử.
+
+### FR-008: Manage Notes
+
+Actor: User
+
+Requirements:
+- Xem danh sách ghi chú.
+- Thêm ghi chú.
+- Chỉnh sửa ghi chú.
+- Xóa ghi chú.
+- Ghi chú thuộc phiên luyện tập tương ứng.
+
+### FR-009: Manage Reference Sources
+
+Actor: User
+
+Requirements:
+- Xem tài liệu tham khảo.
+- Thêm tài liệu tham khảo.
+- Chỉnh sửa tài liệu tham khảo.
+- Xóa tài liệu tham khảo.
+- Kiểm tra quyền sở hữu phiên luyện tập.
+
+### FR-012: Save Argument Version
+
+Actor: User
+
+Requirements:
+- Lưu snapshot của bài lập luận.
+- Quản lý số thứ tự phiên bản.
+- Bảo toàn nội dung phiên bản cũ.
+- Bảo toàn bản ghi âm được tham chiếu.
+- Không snapshot lịch sử ghi chú và nguồn.
+
+### FR-013: Manage Practice History
+
+Actor: User
+
+Requirements:
+- Xem danh sách phiên luyện tập.
+- Xem chi tiết phiên luyện tập.
+- Tiếp tục phiên luyện tập theo quy tắc trạng thái.
+- Xóa phiên luyện tập theo quy tắc nghiệp vụ.
+- Phân trang danh sách.
+- Kiểm tra quyền sở hữu.
+
+### FR-016: AI Feedback
+
+Requirements:
+- Phản hồi bài lập luận ở mức hỗ trợ tối thiểu.
+- Lưu phản hồi để người dùng xem lại.
+- Không hướng dẫn lập luận theo từng bước.
+- Khi AI lỗi, người dùng vẫn luyện tập được.
+
+## 3. Business Rules
+
+BR-001:
+Mỗi phiên luyện tập thuộc một người dùng.
+
+BR-002:
+Mỗi phiên bắt đầu từ một nội dung luyện tập.
+
+BR-003:
+Phiên lưu snapshot nội dung tại thời điểm bắt đầu.
+
+BR-004:
+Xóa nội dung luyện tập gốc không được làm mất
+dữ liệu phiên luyện tập cũ.
+
+BR-005:
+Phiên bản chỉ lưu snapshot bài lập luận.
+
+BR-006:
+Ghi chú và tài liệu tham khảo thuộc phiên luyện tập.
+
+BR-007:
+Bản ghi âm phải được lưu trữ riêng tư.
+
+BR-008:
+Gỡ bản ghi âm hiện tại không được làm mất
+bản ghi đang được phiên bản lịch sử tham chiếu.
+
+BR-009:
+Chuyển giọng nói thành văn bản thất bại
+không được làm mất bản ghi âm.
+
+BR-010:
+Phản hồi AI thất bại không được ngăn cản
+quá trình luyện tập thông thường.
+
+BR-011:
+Người dùng chỉ được thao tác trên dữ liệu
+mà họ có quyền truy cập.
+
+BR-012:
+Các thao tác cập nhật phải tuân thủ
+cơ chế revision hiện có.
+
+## 4. Non-functional Requirements
+
+### Security
+
+- Authentication.
+- Authorization.
+- Input validation.
+- Password hashing.
+- Private file storage.
+- Sensitive data protection.
+
+### Reliability
+
+- Database consistency.
+- Transaction management.
+- Error handling.
+- Concurrency protection.
+
+### Maintainability
+
+- Consistent coding conventions.
+- Modular architecture.
+- Automated testing.
+- API documentation.
+
+### Performance
+
+- Pagination for large lists.
+- Appropriate database indexes.
+- Avoid unnecessary database queries.
+
+## 5. Out of Scope
+
+- Real-time multiplayer debate.
+- Social networking features.
+- Step-by-step AI argument coaching.
+- Unapproved external integrations.
+
+## 6. Open Requirements
+
+Unresolved business decisions must be documented
+here and must not be silently invented.
+
+Refer to the latest approved SRS and Use Case
+specifications before implementation.
