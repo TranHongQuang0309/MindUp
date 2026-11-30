@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\V1\ArgumentVersionController;
 use App\Http\Controllers\Api\V1\AudioRecordingController;
 use App\Http\Controllers\Api\V1\Auth\ForgotPasswordController;
@@ -253,4 +254,27 @@ Route::prefix('v1')
         )
             ->whereNumber(['sessionId', 'recordingId'])
             ->name('practice-sessions.audio-recordings.file');
+    });
+
+Route::prefix('v1/admin')
+    ->middleware([
+        'auth:sanctum',
+        'account.active',
+        'verified',
+        'admin',
+    ])
+    ->group(function (): void {
+        Route::get('/users', [AdminUserController::class, 'index'])
+            ->name('admin.users.index');
+
+        Route::get('/users/{userId}', [AdminUserController::class, 'show'])
+            ->whereNumber('userId')
+            ->name('admin.users.show');
+
+        Route::patch(
+            '/users/{userId}/status',
+            [AdminUserController::class, 'updateStatus']
+        )
+            ->whereNumber('userId')
+            ->name('admin.users.update-status');
     });

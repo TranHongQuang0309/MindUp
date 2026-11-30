@@ -122,6 +122,20 @@ Requirements:
 - Phân trang danh sách.
 - Kiểm tra quyền sở hữu.
 
+### FR-015: Manage User Accounts
+
+Actor: Admin
+
+Requirements:
+- Admin APIs require an authenticated, active and verified administrator.
+- Administrators can list, search, filter and view user accounts.
+- Account responses must not expose credentials, tokens or session payloads.
+- Administrators can change only regular-user status between active and locked.
+- Administrator status and roles cannot be changed through this feature.
+- Locking a user revokes all existing sessions without deleting practice data.
+- Unlocking a user does not restore revoked sessions.
+- Reapplying the current status succeeds without updating the account timestamp.
+
 ### FR-016: AI Feedback
 
 Requirements:
