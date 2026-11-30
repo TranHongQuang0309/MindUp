@@ -1,0 +1,151 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\IndexAdminPracticeContentRequest;
+use App\Http\Requests\PracticeContent\StorePersonalPracticeContentRequest;
+use App\Http\Requests\PracticeContent\UpdatePersonalPracticeContentRequest;
+use App\Http\Requests\PracticeContent\UpdatePersonalPracticeContentStatusRequest;
+use App\Http\Resources\AdminPracticeContentResource;
+use App\Models\PracticeContent;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
+
+class PracticeContentController extends Controller
+{
+    public function index(
+        IndexAdminPracticeContentRequest $request
+    ): AnonymousResourceCollection {
+        $data = $request->validated();
+        $perPage = (int) ($data['per_page'] ?? 12);
+
+        $contents = PracticeContent::query()
+            ->where('scope', 'shared')
+            ->when(
+                isset($data['search']),
+                fn (Builder $query) => $query->where(
+                    'title',
+                    'ilike',
+                    '%'.$data['search'].'%'
+                )
+            )
+            ->when(
+                isset($data['status']),
+                fn (Builder $query) => $query->where(
+                    'status',
+                    $data['status']
+                )
+            )
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate($perPage)
+            ->withQueryString();
+
+        return AdminPracticeContentResource::collection($contents);
+    }
+
+    public function show(int $contentId): AdminPracticeContentResource
+    {
+        return new AdminPracticeContentResource(
+            $this->findSharedContent($contentId)
+        );
+    }
+
+    public function store(
+        StorePersonalPracticeContentRequest $request
+    ): JsonResponse {
+        $data = $request->validated();
+
+        $content = new PracticeContent;
+        $content->creator()->associate($request->user());
+        $content->title = $data['title'];
+        $content->description = $data['description'];
+        $content->guidance = $data['guidance'] ?? null;
+        $content->scope = 'shared';
+        $content->status = 'available';
+        $content->save();
+
+        return (new AdminPracticeContentResource($content))
+            ->additional([
+                'message' => 'Tạo nội dung luyện tập dùng chung thành công.',
+            ])
+            ->response()
+            ->setStatusCode(201);
+    }
+
+    public function update(
+        UpdatePersonalPracticeContentRequest $request,
+        int $contentId
+    ): JsonResponse {
+        $data = $request->safe()->only([
+            'title',
+            'description',
+            'guidance',
+        ]);
+
+        $content = DB::transaction(function () use (
+            $contentId,
+            $data
+        ): PracticeContent {
+            $content = $this->lockSharedContent($contentId);
+            $content->fill($data);
+
+            if ($content->isDirty()) {
+                $content->save();
+            }
+
+            return $content;
+        });
+
+        return (new AdminPracticeContentResource($content))
+            ->additional([
+                'message' => 'Cập nhật nội dung luyện tập dùng chung thành công.',
+            ])
+            ->response();
+    }
+
+    public function updateStatus(
+        UpdatePersonalPracticeContentStatusRequest $request,
+        int $contentId
+    ): JsonResponse {
+        $status = $request->validated('status');
+
+        $content = DB::transaction(function () use (
+            $contentId,
+            $status
+        ): PracticeContent {
+            $content = $this->lockSharedContent($contentId);
+            $content->status = $status;
+
+            if ($content->isDirty('status')) {
+                $content->save();
+            }
+
+            return $content;
+        });
+
+        return (new AdminPracticeContentResource($content))
+            ->additional([
+                'message' => 'Cập nhật trạng thái nội dung dùng chung thành công.',
+            ])
+            ->response();
+    }
+
+    private function findSharedContent(int $contentId): PracticeContent
+    {
+        return PracticeContent::query()
+            ->where('scope', 'shared')
+            ->findOrFail($contentId);
+    }
+
+    private function lockSharedContent(int $contentId): PracticeContent
+    {
+        return PracticeContent::query()
+            ->where('scope', 'shared')
+            ->lockForUpdate()
+            ->findOrFail($contentId);
+    }
+}

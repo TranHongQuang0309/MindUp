@@ -99,6 +99,22 @@ Requirements:
 - Xóa tài liệu tham khảo.
 - Kiểm tra quyền sở hữu phiên luyện tập.
 
+### FR-014: Manage Shared Practice Content
+
+Actor: Admin
+
+Requirements:
+- Administrators can list, search, filter and view shared practice content.
+- Administrators can create shared content with available status.
+- The authenticated administrator is recorded as the creator.
+- Any administrator can update shared content without changing its creator.
+- Only title, description and guidance are editable through the update API.
+- Status changes use a dedicated endpoint and support available or unavailable.
+- Administration APIs never expose or mutate private practice content.
+- Unavailable content cannot start new sessions.
+- Existing practice sessions retain their content snapshots.
+- Shared content is not physically deleted through this feature.
+
 ### FR-012: Save Argument Version
 
 Actor: User

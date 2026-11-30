@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\PracticeContentController as AdminPracticeContentController;
 use App\Http\Controllers\Api\V1\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\V1\ArgumentVersionController;
 use App\Http\Controllers\Api\V1\AudioRecordingController;
@@ -277,4 +278,35 @@ Route::prefix('v1/admin')
         )
             ->whereNumber('userId')
             ->name('admin.users.update-status');
+
+        Route::get(
+            '/practice-contents',
+            [AdminPracticeContentController::class, 'index']
+        )->name('admin.practice-contents.index');
+
+        Route::get(
+            '/practice-contents/{contentId}',
+            [AdminPracticeContentController::class, 'show']
+        )
+            ->whereNumber('contentId')
+            ->name('admin.practice-contents.show');
+
+        Route::post(
+            '/practice-contents',
+            [AdminPracticeContentController::class, 'store']
+        )->name('admin.practice-contents.store');
+
+        Route::patch(
+            '/practice-contents/{contentId}',
+            [AdminPracticeContentController::class, 'update']
+        )
+            ->whereNumber('contentId')
+            ->name('admin.practice-contents.update');
+
+        Route::patch(
+            '/practice-contents/{contentId}/status',
+            [AdminPracticeContentController::class, 'updateStatus']
+        )
+            ->whereNumber('contentId')
+            ->name('admin.practice-contents.update-status');
     });
