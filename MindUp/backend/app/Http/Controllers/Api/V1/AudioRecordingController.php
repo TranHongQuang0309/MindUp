@@ -77,6 +77,8 @@ class AudioRecordingController extends Controller
             'inline',
             'recording-'.$recording->id.'.'.$extension
         );
+        $response->setPrivate();
+        $response->headers->addCacheControlDirective('no-store');
 
         return $response;
     }
