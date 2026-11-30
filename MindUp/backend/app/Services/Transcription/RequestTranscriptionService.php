@@ -51,7 +51,7 @@ class RequestTranscriptionService
                 return $recording;
             }
 
-            if ($recording->transcription_status === 'failed' && ! $recording->transcription_retryable) {
+            if ($recording->transcription_status === 'failed' && ! $this->canBeRequestedAgain($recording)) {
                 throw ValidationException::withMessages([
                     'transcription' => $recording->transcription_error ?? 'Yêu cầu trước không thể thử lại.',
                 ]);
@@ -85,6 +85,18 @@ class RequestTranscriptionService
 
             return $recording;
         });
+    }
+
+    private function canBeRequestedAgain(AudioRecording $recording): bool
+    {
+        if ($recording->transcription_retryable) {
+            return true;
+        }
+
+        return in_array($recording->transcription_error_code, [
+            'provider_not_configured',
+            'provider_authentication_error',
+        ], true);
     }
 
     public function findOwned(int $userId, int $sessionId, int $recordingId): AudioRecording

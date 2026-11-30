@@ -98,6 +98,32 @@ class AudioTranscriptionApiTest extends TestCase
         Bus::assertDispatchedTimes(TranscribeAudioRecording::class, 1);
     }
 
+    public function test_provider_configuration_failure_can_be_requested_again_after_configuration_is_fixed(): void
+    {
+        Storage::fake('local');
+        Bus::fake([TranscribeAudioRecording::class]);
+        $user = User::factory()->create();
+        [$sessionId, $recording] = $this->createRecording($user);
+        $recording->forceFill([
+            'transcription_status' => 'failed',
+            'transcription_error_code' => 'provider_not_configured',
+            'transcription_error' => 'Dịch vụ chuyển giọng nói chưa được cấu hình.',
+            'transcription_retryable' => false,
+            'transcription_requested_at' => now(),
+            'transcription_finished_at' => now(),
+            'transcription_attempt_id' => '11111111-1111-1111-1111-111111111111',
+        ])->save();
+
+        $this->actingAs($user)->postJson(
+            "/api/v1/practice-sessions/$sessionId/audio-recordings/$recording->id/transcription"
+        )->assertAccepted()->assertJsonPath('data.transcription_status', 'pending');
+
+        $recording->refresh();
+        $this->assertNotSame('11111111-1111-1111-1111-111111111111', $recording->transcription_attempt_id);
+        $this->assertNull($recording->transcription_error_code);
+        Bus::assertDispatchedTimes(TranscribeAudioRecording::class, 1);
+    }
+
     public function test_duration_size_and_user_daily_quota_are_enforced(): void
     {
         Storage::fake('local');
