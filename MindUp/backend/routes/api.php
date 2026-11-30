@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\Auth\MeController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\V1\Auth\SendEmailVerificationController;
+use App\Http\Controllers\Api\V1\Auth\UserProfileController;
 use App\Http\Controllers\Api\V1\Auth\VerifyEmailController;
 use App\Http\Controllers\Api\V1\PersonalPracticeContentController;
 use App\Http\Controllers\Api\V1\PracticeContentController;
@@ -28,6 +29,17 @@ Route::prefix('v1/auth')->group(function (): void {
         Route::get('/me', MeController::class)
             ->middleware('account.active')
             ->name('auth.me');
+
+        Route::patch('/me', [UserProfileController::class, 'update'])
+            ->middleware('account.active')
+            ->name('auth.profile.update');
+
+        Route::put(
+            '/password',
+            [UserProfileController::class, 'changePassword']
+        )
+            ->middleware('account.active')
+            ->name('auth.password.update');
 
         Route::post('/logout', LogoutController::class)
             ->name('auth.logout');
