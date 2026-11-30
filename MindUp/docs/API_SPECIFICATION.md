@@ -151,8 +151,22 @@ membership.
 
 ### 4.9 AI Integration
 
-No transcription or AI feedback routes exist. Database models/columns exist,
-but providers and integration designs still require approval.
+Audio transcription is implemented with Gemini Developer API and a database
+queue. AI feedback (BE-013) remains blocked pending technical approval.
+
+| Method | Path | Status |
+|---|---|---|
+| POST | `/practice-sessions/{sessionId}/audio-recordings/{recordingId}/transcription` | VERIFIED |
+| GET | `/practice-sessions/{sessionId}/audio-recordings/{recordingId}/transcription` | VERIFIED |
+
+Both endpoints require `auth:sanctum`, an active verified account and nested
+owner scoping. POST accepts no audio or storage path. A new or active request
+returns 202, a previously completed result returns 200, and GET returns 200.
+The resource exposes `transcription_status`, `transcript`, safe
+`transcription_error`, `requested_at`, `started_at` and `finished_at`; it does
+not expose the private storage path or provider payload. Processing is queued
+on `transcription`. Automated tests mock Gemini and therefore do not constitute
+a live-provider verification.
 
 ### 4.10 Administration
 

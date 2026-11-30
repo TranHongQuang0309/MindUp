@@ -81,19 +81,18 @@ Quality check:
 
 ## 5. Current Task
 
-Task ID: BE-015
+Task ID: BE-012
 
-Task name: Integration Testing
+Task name: Audio Transcription
 
 Status: COMPLETED
 
 Verification:
-- Isolated PostgreSQL `mindup_testing` guard is active.
-- Cross-module workflows, revisions, audio cleanup isolation and real HTTP
-  session revocation are covered.
-- Full suite: 70 passed, 781 assertions; no skipped tests.
+- Gemini integration, asynchronous status lifecycle, concurrency protection,
+  retry classification and shared quotas are covered with fakes/mocks.
+- Full suite: 82 passed, 914 assertions; no skipped tests.
 - Laravel Pint: passed.
-- Commits: `dbc000e`, `160d41e`.
+- Commits: `3f0d08d`, `ac0c3eb`.
 
 ## 6. Verified Tasks
 
@@ -117,7 +116,6 @@ Verification:
 
 ## 7. Known Issues and Blockers
 
-- BE-012 remains blocked pending an approved transcription engine and design.
 - BE-013 remains blocked pending an approved AI provider and response contract.
 - Laravel HTTP tests disable CSRF validation; the browser-level Sanctum
   CSRF-cookie exchange requires manual HTTP/Postman verification.
@@ -127,7 +125,7 @@ Verification:
 ## 8. Next Actions
 
 1. Perform the manual Sanctum cookie and CSRF verification checklist.
-2. Obtain technical approval before transcription or AI integration.
+2. Obtain technical approval before AI feedback integration.
 3. Complete BE-016 finalization after remaining approved modules.
 
 ## 9. Development Log
@@ -153,3 +151,13 @@ Do not invent test results or commit hashes.
 - Verified logout, lock/unlock and password-reset revocation with real sessions.
 - Fixed PostgreSQL timestamp round trips by setting the connection timezone UTC.
 - Verified code milestone: `160d41e`.
+
+### 2026-11-30 - BE-012 Audio Transcription
+
+- Implemented Gemini Developer API transcription behind a replaceable provider client.
+- Added owner-scoped request/status APIs, database queue processing and attempt protection.
+- Added configurable duration, payload, per-user, daily-project and RPM limits.
+- Verified provider success/error parsing, bounded retries and practice-data invariants.
+- Automated tests mock Gemini; live-provider behavior remains a manual environment check.
+- Full suite: 82 passed, 914 assertions; Laravel Pint passed.
+- Implementation commit: `3f0d08d`; automated-test commit: `ac0c3eb`.

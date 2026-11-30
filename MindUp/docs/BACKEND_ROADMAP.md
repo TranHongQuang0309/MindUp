@@ -34,7 +34,7 @@ tested, reviewed and committed where applicable.
 | BE-009 | Audio Recording | COMPLETED |
 | BE-010 | Note Management | COMPLETED |
 | BE-011 | Reference Source | COMPLETED |
-| BE-012 | Transcription | BLOCKED |
+| BE-012 | Transcription | COMPLETED |
 | BE-013 | AI Feedback | BLOCKED |
 | BE-014 | Administration | COMPLETED |
 | BE-015 | Integration Testing | COMPLETED |
@@ -154,10 +154,10 @@ Acceptance Criteria:
 
 ### BE-012: Speech Transcription
 
-Status: BLOCKED
+Status: COMPLETED
 
 Prerequisite:
-Approve transcription engine and integration design.
+Gemini Developer API and the asynchronous integration design were approved.
 
 Requirements:
 - Process audio transcription.
@@ -165,6 +165,12 @@ Requirements:
 - Persist transcription result.
 - Handle transcription errors.
 - Preserve original audio.
+
+Verification summary (2026-11-30):
+- Added owner-scoped POST/GET transcription APIs and database queue processing.
+- Added attempt protection, bounded retry, stuck-request recovery and shared atomic quotas.
+- Enforced duration/file limits and safe Gemini response/error classification.
+- Verified with mocked-provider feature tests; no live Gemini request was made by the suite.
 
 ### BE-013: AI Feedback
 

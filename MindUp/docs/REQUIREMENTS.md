@@ -160,6 +160,18 @@ Requirements:
 - Không hướng dẫn lập luận theo từng bước.
 - Khi AI lỗi, người dùng vẫn luyện tập được.
 
+### FR-017: Audio Transcription
+
+Requirements:
+- Người dùng được yêu cầu chép lời bản ghi âm thuộc phiên luyện tập của mình.
+- Gemini Developer API xử lý bất đồng bộ qua database queue; model được cấu hình bằng biến môi trường.
+- Bản ghi tối đa 15 phút và tệp gửi provider không vượt 10.000.000 byte.
+- Kết quả, trạng thái và lỗi an toàn được lưu trên bản ghi; bản ghi gốc luôn được bảo toàn.
+- Yêu cầu đang xử lý là idempotent; kết quả hoàn tất được tái sử dụng; lỗi có thể thử lại tối đa ba lần gọi provider.
+- Transcript không tự ghi đè bài lập luận, không thay đổi revision, phiên bản hoặc lifecycle phiên.
+- Hạn mức mặc định có thể cấu hình: 5 yêu cầu mới/người/ngày, 400 lần gọi provider/project/ngày và 10 lần/phút.
+- BE-013 không nằm trong phạm vi chức năng này.
+
 ## 3. Business Rules
 
 BR-001:
