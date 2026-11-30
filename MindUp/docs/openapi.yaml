@@ -1,0 +1,1739 @@
+openapi: 3.0.3
+info:
+  title: MindUp Backend API
+  version: 1.0.0
+  license:
+    name: Proprietary
+  description: |
+    API cho ứng dụng luyện tập lập luận MindUp.
+
+    ## Xác thực trên Swagger UI
+    MindUp dùng Laravel Sanctum theo cookie/session, không cấp Bearer token.
+    Thực hiện lần lượt:
+
+    1. Gọi **Khởi tạo CSRF cookie** (`GET /sanctum/csrf-cookie`).
+    2. Gọi **Đăng nhập**. Cookie phiên mặc định là `mindup-session` (có thể
+       đổi bằng `SESSION_COOKIE`). Sau đăng nhập Laravel xoay session ID.
+    3. Gọi các API được bảo vệ. Swagger UI đọc cookie `XSRF-TOKEN` hiện tại,
+       URL-decode và gắn `X-XSRF-TOKEN` cho POST/PUT/PATCH/DELETE cùng origin.
+    4. Gọi **Đăng xuất**. Trước lần đăng nhập tiếp theo, gọi lại bước 1.
+
+    Swagger UI không tự gán `Cookie`/`Origin`, không lưu token vào localStorage
+    và không tự gửi lại request thay đổi dữ liệu khi gặp 419. Cookie của
+    Postman và trình duyệt là hai kho độc lập; hãy đăng nhập riêng trong Swagger.
+
+    Hầu hết API nghiệp vụ yêu cầu tài khoản đang hoạt động, email đã xác minh
+    và chỉ cho phép truy cập dữ liệu thuộc người dùng. Tài nguyên ngoài quyền
+    thường được che bằng 404.
+servers:
+  - url: /
+    description: Cùng origin với Laravel
+tags:
+  - name: Authentication
+    description: CSRF, đăng ký, đăng nhập và đăng xuất bằng Sanctum session.
+  - name: Email Verification
+    description: Gửi và xử lý liên kết xác minh email.
+  - name: Profile & Password
+    description: Hồ sơ, đổi mật khẩu và đặt lại mật khẩu.
+  - name: Practice Contents
+    description: Nội dung người dùng được phép chọn để luyện tập.
+  - name: Personal Practice Contents
+    description: Nội dung private do người dùng tự quản lý.
+  - name: Practice Sessions
+    description: Lifecycle và dữ liệu phiên luyện tập.
+  - name: Argument Versions
+    description: Snapshot các lần lưu bài lập luận.
+  - name: Notes
+    description: Ghi chú revision-protected trong phiên.
+  - name: Reference Sources
+    description: Nguồn tham khảo revision-protected trong phiên.
+  - name: Audio Recordings
+    description: Upload và truy xuất tệp audio private.
+  - name: Transcription
+    description: Chuyển audio thành văn bản bất đồng bộ qua Gemini.
+  - name: AI Questions/Feedback
+    description: Tạo câu hỏi gợi mở cho argument version qua Gemini.
+  - name: Admin Users
+    description: Quản trị trạng thái tài khoản người dùng.
+  - name: Admin Practice Contents
+    description: Quản trị nội dung luyện tập dùng chung.
+security:
+  - sanctumCookie: []
+
+paths:
+  /sanctum/csrf-cookie:
+    get:
+      tags: [Authentication]
+      operationId: initializeCsrfCookie
+      summary: Khởi tạo CSRF cookie
+      description: Tạo cookie `XSRF-TOKEN` trước đăng nhập hoặc sau đăng xuất. Không yêu cầu đăng nhập.
+      security: []
+      responses:
+        '204':
+          description: Cookie CSRF đã được thiết lập; response không có body.
+
+  /api/v1/auth/register:
+    post:
+      tags: [Authentication]
+      operationId: registerUser
+      summary: Đăng ký tài khoản người dùng
+      description: Tạo tài khoản role `user`, status `active` và gửi thông báo xác minh email.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RegisterRequest'}
+            example: {full_name: Nguyễn Minh, email: minh@example.test, password: Password123, password_confirmation: Password123}
+      responses:
+        '201': {$ref: '#/components/responses/UserCreated'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+
+  /api/v1/auth/login:
+    post:
+      tags: [Authentication]
+      operationId: loginUser
+      summary: Đăng nhập bằng cookie/session
+      description: Yêu cầu phiên web tin cậy và CSRF cookie. Chỉ tài khoản active đăng nhập được; session ID được xoay khi thành công.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LoginRequest'}
+            example: {email: minh@example.test, password: Password123}
+      responses:
+        '200': {$ref: '#/components/responses/UserAuthenticated'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+
+  /api/v1/auth/logout:
+    post:
+      tags: [Authentication]
+      operationId: logoutUser
+      summary: Đăng xuất
+      description: Hủy phiên hiện tại và tạo lại CSRF token. Gọi lại endpoint CSRF trước lần đăng nhập tiếp theo.
+      responses:
+        '204': {description: 'Đăng xuất thành công, không có body.'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+
+  /api/v1/auth/me:
+    get:
+      tags: [Profile & Password]
+      operationId: getCurrentUser
+      summary: Xem tài khoản hiện tại
+      description: Yêu cầu đăng nhập và tài khoản active; không yêu cầu email đã xác minh.
+      responses:
+        '200': {$ref: '#/components/responses/CurrentUser'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    patch:
+      tags: [Profile & Password]
+      operationId: updateCurrentUserProfile
+      summary: Cập nhật họ tên hoặc email
+      description: Chỉ nhận `full_name`, `email`; đổi email yêu cầu `current_password` và đặt lại trạng thái xác minh email.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateProfileRequest'}
+            example: {full_name: Nguyễn Minh Anh}
+      responses:
+        '200': {$ref: '#/components/responses/UserUpdated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/auth/password:
+    put:
+      tags: [Profile & Password]
+      operationId: changeCurrentUserPassword
+      summary: Đổi mật khẩu
+      description: Xác minh mật khẩu hiện tại, thu hồi các phiên khác và giữ phiên hiện tại.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChangePasswordRequest'}
+            example: {current_password: Password123, password: NewPassword456, password_confirmation: NewPassword456}
+      responses:
+        '200': {$ref: '#/components/responses/MessageOnly'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/auth/email/verification-notification:
+    post:
+      tags: [Email Verification]
+      operationId: sendEmailVerificationNotification
+      summary: Gửi lại liên kết xác minh email
+      description: Yêu cầu đăng nhập và tài khoản active; giới hạn 6 request/phút.
+      responses:
+        '200': {$ref: '#/components/responses/MessageOnly'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+
+  /api/v1/auth/email/verify/{id}/{hash}:
+    get:
+      tags: [Email Verification]
+      operationId: verifyEmailAddress
+      summary: Xác minh địa chỉ email
+      description: URL có chữ ký được gửi qua email; yêu cầu đúng phiên người dùng và tài khoản active.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer, minimum: 1}
+          example: 11
+        - name: hash
+          in: path
+          required: true
+          schema: {type: string}
+          example: 2b4c1f8e...
+        - name: expires
+          in: query
+          required: true
+          schema: {type: integer}
+        - name: signature
+          in: query
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {$ref: '#/components/responses/MessageOnly'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+
+  /api/v1/auth/forgot-password:
+    post:
+      tags: [Profile & Password]
+      operationId: requestPasswordReset
+      summary: Yêu cầu đặt lại mật khẩu
+      description: Luôn trả thông báo trung tính để tránh dò tài khoản; giới hạn 3 request/phút.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/EmailRequest'}
+            example: {email: minh@example.test}
+      responses:
+        '200': {$ref: '#/components/responses/MessageOnly'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+
+  /api/v1/auth/reset-password:
+    post:
+      tags: [Profile & Password]
+      operationId: resetUserPassword
+      summary: Đặt lại mật khẩu bằng token
+      description: Đổi mật khẩu, thu hồi toàn bộ phiên cũ và yêu cầu đăng nhập lại.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ResetPasswordRequest'}
+            example: {email: minh@example.test, token: reset-token-from-email, password: NewPassword456, password_confirmation: NewPassword456}
+      responses:
+        '200': {$ref: '#/components/responses/MessageOnly'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+
+  /api/v1/practice-contents:
+    get:
+      tags: [Practice Contents]
+      operationId: listAvailablePracticeContents
+      summary: Danh sách nội dung có thể luyện tập
+      description: Trả shared available và private available thuộc người dùng; yêu cầu active, verified và đăng nhập.
+      parameters:
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/PerPage'}
+      responses:
+        '200': {$ref: '#/components/responses/PracticeContentPage'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/practice-contents/random:
+    get:
+      tags: [Practice Contents]
+      operationId: getRandomPracticeContent
+      summary: Lấy ngẫu nhiên nội dung có thể luyện tập
+      description: Chỉ chọn trong phạm vi nội dung người dùng hiện tại được phép dùng.
+      responses:
+        '200': {$ref: '#/components/responses/PracticeContentItem'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /api/v1/practice-contents/{id}:
+    get:
+      tags: [Practice Contents]
+      operationId: getAvailablePracticeContent
+      summary: Xem nội dung có thể luyện tập
+      description: Trả 404 nếu unavailable hoặc private của người khác.
+      parameters:
+        - {$ref: '#/components/parameters/ResourceId'}
+      responses:
+        '200': {$ref: '#/components/responses/PracticeContentItem'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /api/v1/my/practice-contents:
+    get:
+      tags: [Personal Practice Contents]
+      operationId: listPersonalPracticeContents
+      summary: Danh sách nội dung cá nhân
+      description: Trả cả available và unavailable thuộc người dùng hiện tại.
+      parameters:
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/PerPage'}
+      responses:
+        '200': {$ref: '#/components/responses/PracticeContentPage'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    post:
+      tags: [Personal Practice Contents]
+      operationId: createPersonalPracticeContent
+      summary: Tạo nội dung luyện tập cá nhân
+      description: Backend tự gán creator, scope `private` và status `available`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PracticeContentWriteRequest'}
+            example: {title: Sinh viên có nên đi làm thêm?, description: Trình bày quan điểm và luận cứ., guidance: 'Cân nhắc thời gian, sức khỏe và tài chính.'}
+      responses:
+        '201': {$ref: '#/components/responses/PracticeContentCreated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/my/practice-contents/{id}:
+    get:
+      tags: [Personal Practice Contents]
+      operationId: getPersonalPracticeContent
+      summary: Xem nội dung cá nhân
+      description: Chỉ chủ sở hữu truy cập; tài nguyên ngoài quyền trả 404.
+      parameters:
+        - {$ref: '#/components/parameters/ResourceId'}
+      responses:
+        '200': {$ref: '#/components/responses/PracticeContentItem'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      tags: [Personal Practice Contents]
+      operationId: updatePersonalPracticeContent
+      summary: Cập nhật nội dung cá nhân
+      description: Chỉ nhận title, description, guidance; status có endpoint riêng.
+      parameters:
+        - {$ref: '#/components/parameters/ResourceId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PracticeContentPatchRequest'}
+            example: {guidance: Nêu ít nhất hai luận cứ và một phản biện.}
+      responses:
+        '200': {$ref: '#/components/responses/PracticeContentUpdated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/my/practice-contents/{id}/status:
+    patch:
+      tags: [Personal Practice Contents]
+      operationId: updatePersonalPracticeContentStatus
+      summary: Đổi trạng thái nội dung cá nhân
+      description: Chỉ chủ sở hữu được chuyển available/unavailable.
+      parameters:
+        - {$ref: '#/components/parameters/ResourceId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PracticeContentStatusRequest'}
+            example: {status: unavailable}
+      responses:
+        '200': {$ref: '#/components/responses/PracticeContentUpdated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/practice-sessions:
+    get:
+      tags: [Practice Sessions]
+      operationId: listPracticeSessions
+      summary: Xem lịch sử luyện tập
+      description: Chỉ trả phiên của người dùng hiện tại, mới cập nhật trước.
+      parameters:
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/PerPage'}
+        - name: status
+          in: query
+          schema: {type: string, enum: [in_progress, completed]}
+          example: completed
+      responses:
+        '200': {$ref: '#/components/responses/PracticeSessionPage'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    post:
+      tags: [Practice Sessions]
+      operationId: startPracticeSession
+      summary: Bắt đầu phiên luyện tập
+      description: Tạo phiên in_progress và snapshot nội dung. Nội dung unavailable hoặc ngoài quyền trả 404.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/StartPracticeSessionRequest'}
+            example: {practice_content_id: 5, target_duration_seconds: 600}
+      responses:
+        '201': {$ref: '#/components/responses/PracticeSessionCreated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/practice-sessions/{id}:
+    get:
+      tags: [Practice Sessions]
+      operationId: getPracticeSession
+      summary: Xem chi tiết phiên luyện tập
+      description: Trả snapshot, bài hiện tại, ghi chú và nguồn tham khảo của phiên thuộc người dùng.
+      parameters:
+        - {$ref: '#/components/parameters/ResourceId'}
+      responses:
+        '200': {$ref: '#/components/responses/PracticeSessionItem'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      tags: [Practice Sessions]
+      operationId: savePracticeSession
+      summary: Lưu bài luyện tập
+      description: |
+        Yêu cầu revision hiện tại. Có thể cập nhật body, chọn/bỏ audio và đồng bộ
+        ghi chú/nguồn. Thay đổi body hoặc audio tạo argument version; chỉ thay đổi
+        ghi chú/nguồn không tạo version. Phiên completed vẫn sửa được và giữ lifecycle.
+      parameters:
+        - {$ref: '#/components/parameters/ResourceId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SavePracticeSessionRequest'}
+            example: {revision: 3, body: Tôi đồng ý nếu sinh viên cân đối được thời gian., current_recording_id: null}
+      responses:
+        '200': {$ref: '#/components/responses/PracticeSessionUpdated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/RevisionConflict'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    delete:
+      tags: [Practice Sessions]
+      operationId: deletePracticeSession
+      summary: Xóa phiên luyện tập
+      description: Xóa phiên thuộc người dùng theo revision; tệp audio liên quan được xử lý bởi job hiện có.
+      parameters:
+        - {$ref: '#/components/parameters/ResourceId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RevisionRequest'}
+            example: {revision: 4}
+      responses:
+        '204': {description: Đã xóa; không có body.}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/RevisionConflict'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/practice-sessions/{id}/complete:
+    post:
+      tags: [Practice Sessions]
+      operationId: completePracticeSession
+      summary: Hoàn thành phiên luyện tập
+      description: Cần đã lưu bài có văn bản hoặc audio. Gọi lại khi completed là idempotent; completed không khóa chỉnh sửa.
+      parameters:
+        - {$ref: '#/components/parameters/ResourceId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RevisionRequest'}
+            example: {revision: 4}
+      responses:
+        '200': {$ref: '#/components/responses/PracticeSessionUpdated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/RevisionConflict'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/practice-sessions/{sessionId}/versions:
+    get:
+      tags: [Argument Versions]
+      operationId: listArgumentVersions
+      summary: Danh sách phiên bản lập luận
+      description: Chỉ chủ sở hữu phiên; sắp xếp version_number giảm dần. `id` trong response là versionId dùng cho URL, không phải `version_number` hay session revision.
+      parameters:
+        - {$ref: '#/components/parameters/SessionId'}
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/PerPage'}
+      responses:
+        '200': {$ref: '#/components/responses/ArgumentVersionPage'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/practice-sessions/{sessionId}/versions/{versionId}:
+    get:
+      tags: [Argument Versions]
+      operationId: getArgumentVersion
+      summary: Xem một phiên bản lập luận
+      description: Version phải thuộc đúng argument của session và session thuộc người dùng; sai nested ID trả 404.
+      parameters:
+        - {$ref: '#/components/parameters/SessionId'}
+        - {$ref: '#/components/parameters/VersionId'}
+      responses:
+        '200': {$ref: '#/components/responses/ArgumentVersionItem'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /api/v1/practice-sessions/{sessionId}/notes:
+    get:
+      tags: [Notes]
+      operationId: listSessionNotes
+      summary: Danh sách ghi chú của phiên
+      description: Chỉ chủ sở hữu; thứ tự ID tăng dần.
+      parameters:
+        - {$ref: '#/components/parameters/SessionId'}
+      responses:
+        '200': {$ref: '#/components/responses/NoteCollection'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Notes]
+      operationId: createSessionNote
+      summary: Thêm ghi chú
+      description: Revision-protected; tăng session revision nhưng không tạo argument version và không đổi lifecycle.
+      parameters:
+        - {$ref: '#/components/parameters/SessionId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NoteWriteRequest'}
+            example: {revision: 4, body: Bổ sung dẫn chứng về quản lý thời gian.}
+      responses:
+        '201': {$ref: '#/components/responses/NoteCreated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/RevisionConflict'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/practice-sessions/{sessionId}/notes/{noteId}:
+    patch:
+      tags: [Notes]
+      operationId: updateSessionNote
+      summary: Sửa ghi chú
+      description: Note phải thuộc đúng session; yêu cầu revision hiện tại.
+      parameters:
+        - {$ref: '#/components/parameters/SessionId'}
+        - {$ref: '#/components/parameters/NoteId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NoteWriteRequest'}
+            example: {revision: 5, body: Dẫn chứng đã được kiểm tra.}
+      responses:
+        '200': {$ref: '#/components/responses/NoteUpdated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/RevisionConflict'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    delete:
+      tags: [Notes]
+      operationId: deleteSessionNote
+      summary: Xóa ghi chú
+      description: Note phải thuộc đúng session; response trả session revision mới.
+      parameters:
+        - {$ref: '#/components/parameters/SessionId'}
+        - {$ref: '#/components/parameters/NoteId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RevisionRequest'}
+            example: {revision: 6}
+      responses:
+        '200': {$ref: '#/components/responses/RevisionUpdated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/RevisionConflict'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/practice-sessions/{sessionId}/reference-sources:
+    get:
+      tags: [Reference Sources]
+      operationId: listSessionReferenceSources
+      summary: Danh sách tài liệu tham khảo
+      description: Chỉ chủ sở hữu; thứ tự ID tăng dần.
+      parameters:
+        - {$ref: '#/components/parameters/SessionId'}
+      responses:
+        '200': {$ref: '#/components/responses/ReferenceSourceCollection'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Reference Sources]
+      operationId: createSessionReferenceSource
+      summary: Thêm tài liệu tham khảo
+      description: Revision-protected; tăng session revision nhưng không tạo argument version.
+      parameters:
+        - {$ref: '#/components/parameters/SessionId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ReferenceSourceWriteRequest'}
+            example: {revision: 4, source_name: Báo cáo giáo dục, url: 'https://example.test/report', citation: 'Mục 2, trang 10'}
+      responses:
+        '201': {$ref: '#/components/responses/ReferenceSourceCreated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/RevisionConflict'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/practice-sessions/{sessionId}/reference-sources/{sourceId}:
+    patch:
+      tags: [Reference Sources]
+      operationId: updateSessionReferenceSource
+      summary: Sửa tài liệu tham khảo
+      description: Source phải thuộc đúng session; yêu cầu đầy đủ source_name và revision.
+      parameters:
+        - {$ref: '#/components/parameters/SessionId'}
+        - {$ref: '#/components/parameters/SourceId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ReferenceSourceWriteRequest'}
+            example: {revision: 5, source_name: Báo cáo giáo dục cập nhật, url: 'https://example.test/report', citation: Mục 3}
+      responses:
+        '200': {$ref: '#/components/responses/ReferenceSourceUpdated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/RevisionConflict'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    delete:
+      tags: [Reference Sources]
+      operationId: deleteSessionReferenceSource
+      summary: Xóa tài liệu tham khảo
+      description: Source phải thuộc đúng session; response trả session revision mới.
+      parameters:
+        - {$ref: '#/components/parameters/SessionId'}
+        - {$ref: '#/components/parameters/SourceId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RevisionRequest'}
+            example: {revision: 6}
+      responses:
+        '200': {$ref: '#/components/responses/RevisionUpdated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/RevisionConflict'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/practice-sessions/{sessionId}/audio-recordings:
+    post:
+      tags: [Audio Recordings]
+      operationId: uploadAudioRecording
+      summary: Tải bản ghi âm lên
+      description: |
+        Chỉ chủ sở hữu phiên. Tệp lưu private, tối đa 25 MiB; hỗ trợ MP3, WAV,
+        OGG, WebM và M4A/MP4. Upload không tự chọn audio, không tăng revision và
+        không tạo argument version. Giới hạn 10 request/phút.
+      parameters:
+        - {$ref: '#/components/parameters/SessionId'}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [audio]
+              properties:
+                audio:
+                  type: string
+                  format: binary
+                  description: Tệp âm thanh, tối đa 26.214.400 byte (25 MiB).
+      responses:
+        '201': {$ref: '#/components/responses/AudioRecordingCreated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+
+  /api/v1/practice-sessions/{sessionId}/audio-recordings/{recordingId}/file:
+    get:
+      tags: [Audio Recordings]
+      operationId: streamAudioRecording
+      summary: Phát hoặc tải tệp audio private
+      description: |
+        Recording phải thuộc argument của đúng session và người dùng. Symfony
+        BinaryFileResponse hỗ trợ Range; client có thể nhận 206. Response luôn
+        `private, no-store` và không tiết lộ storage_path.
+      parameters:
+        - {$ref: '#/components/parameters/SessionId'}
+        - {$ref: '#/components/parameters/RecordingId'}
+        - name: Range
+          in: header
+          required: false
+          schema: {type: string}
+          example: bytes=0-65535
+      responses:
+        '200': {$ref: '#/components/responses/AudioFile'}
+        '206': {$ref: '#/components/responses/PartialAudioFile'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '416': {description: Range không thỏa mãn kích thước tệp.}
+
+  /api/v1/practice-sessions/{sessionId}/audio-recordings/{recordingId}/transcription:
+    post:
+      tags: [Transcription]
+      operationId: requestAudioTranscription
+      summary: Yêu cầu chuyển audio thành văn bản
+      description: |
+        POST không nhận audio/path/transcript. Yêu cầu mới hoặc đang chạy trả
+        202; completed trả 200 và không gọi Gemini lại. Job chạy queue
+        `transcription`: pending → processing → completed/failed. Tối đa 15 phút,
+        payload chuẩn hóa tối đa 10.000.000 byte. Lỗi/hạn mức nghiệp vụ trả 422.
+      parameters:
+        - {$ref: '#/components/parameters/SessionId'}
+        - {$ref: '#/components/parameters/RecordingId'}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: false}
+            example: {}
+      responses:
+        '200': {$ref: '#/components/responses/TranscriptionCompleted'}
+        '202': {$ref: '#/components/responses/TranscriptionAccepted'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    get:
+      tags: [Transcription]
+      operationId: getAudioTranscription
+      summary: Xem trạng thái chuyển lời nói
+      description: Trả trạng thái hiện tại và transcript khi hoàn tất; không trả provider payload hoặc storage_path.
+      parameters:
+        - {$ref: '#/components/parameters/SessionId'}
+        - {$ref: '#/components/parameters/RecordingId'}
+      responses:
+        '200': {$ref: '#/components/responses/AudioRecordingItem'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /api/v1/practice-sessions/{sessionId}/versions/{versionId}/ai-feedback:
+    post:
+      tags: [AI Questions/Feedback]
+      operationId: requestArgumentVersionAiFeedback
+      summary: Yêu cầu câu hỏi gợi mở cho phiên bản
+      description: |
+        Không nhận input từ client. Ưu tiên body_snapshot; nếu trống dùng transcript
+        completed của audio mà version tham chiếu. Yêu cầu mới/đang chạy trả 202,
+        completed trả 200 và không gọi lại provider. Job queue `ai-feedback` trả
+        đúng **ba** câu hỏi tiếng Việt theo implementation hiện tại; không chấm
+        điểm, khen/chê hoặc viết thay bài. Lỗi AI không sửa bài, revision hay lifecycle.
+      parameters:
+        - {$ref: '#/components/parameters/SessionId'}
+        - {$ref: '#/components/parameters/VersionId'}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: false}
+            example: {}
+      responses:
+        '200': {$ref: '#/components/responses/AiFeedbackCompleted'}
+        '202': {$ref: '#/components/responses/AiFeedbackAccepted'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    get:
+      tags: [AI Questions/Feedback]
+      operationId: getArgumentVersionAiFeedback
+      summary: Xem trạng thái hoặc kết quả câu hỏi AI
+      description: GET trước khi từng tạo yêu cầu trả 404; sau đó trả persisted state của đúng version thuộc người dùng.
+      parameters:
+        - {$ref: '#/components/parameters/SessionId'}
+        - {$ref: '#/components/parameters/VersionId'}
+      responses:
+        '200': {$ref: '#/components/responses/AiFeedbackItem'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /api/v1/admin/users:
+    get:
+      tags: [Admin Users]
+      operationId: listAdminUsers
+      summary: Quản trị danh sách tài khoản
+      description: Yêu cầu admin active, verified. Tìm theo full_name/email, lọc trạng thái và phân trang tối đa 50.
+      parameters:
+        - {$ref: '#/components/parameters/Search'}
+        - name: status
+          in: query
+          schema: {type: string, enum: [active, locked]}
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/PerPage'}
+      responses:
+        '200': {$ref: '#/components/responses/AdminUserPage'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/admin/users/{userId}:
+    get:
+      tags: [Admin Users]
+      operationId: getAdminUser
+      summary: Xem tài khoản theo ID
+      description: Không trả password, remember_token, session payload hoặc token.
+      parameters:
+        - {$ref: '#/components/parameters/UserId'}
+      responses:
+        '200': {$ref: '#/components/responses/AdminUserItem'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /api/v1/admin/users/{userId}/status:
+    patch:
+      tags: [Admin Users]
+      operationId: updateAdminUserStatus
+      summary: Khóa hoặc mở khóa tài khoản user
+      description: Chỉ đổi account role=user. Khóa thu hồi mọi session; mở khóa không khôi phục session. Không đổi được admin.
+      parameters:
+        - {$ref: '#/components/parameters/UserId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AdminUserStatusRequest'}
+            example: {status: locked}
+      responses:
+        '200': {$ref: '#/components/responses/AdminUserUpdated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/admin/practice-contents:
+    get:
+      tags: [Admin Practice Contents]
+      operationId: listAdminPracticeContents
+      summary: Danh sách nội dung dùng chung
+      description: Chỉ scope=shared; admin thấy cả available/unavailable, tìm title và lọc status.
+      parameters:
+        - {$ref: '#/components/parameters/Search'}
+        - name: status
+          in: query
+          schema: {type: string, enum: [available, unavailable]}
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/PerPage'}
+      responses:
+        '200': {$ref: '#/components/responses/AdminPracticeContentPage'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    post:
+      tags: [Admin Practice Contents]
+      operationId: createAdminPracticeContent
+      summary: Tạo nội dung dùng chung
+      description: Backend tự gán scope=shared, status=available và created_by là admin hiện tại.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PracticeContentWriteRequest'}
+            example: {title: Trí tuệ nhân tạo trong giáo dục, description: Phân tích lợi ích và rủi ro., guidance: Nêu quan điểm có dẫn chứng.}
+      responses:
+        '201': {$ref: '#/components/responses/AdminPracticeContentCreated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/admin/practice-contents/{contentId}:
+    get:
+      tags: [Admin Practice Contents]
+      operationId: getAdminPracticeContent
+      summary: Xem nội dung dùng chung
+      description: Private content luôn trả 404, kể cả do chính admin tạo.
+      parameters:
+        - {$ref: '#/components/parameters/ContentId'}
+      responses:
+        '200': {$ref: '#/components/responses/AdminPracticeContentItem'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      tags: [Admin Practice Contents]
+      operationId: updateAdminPracticeContent
+      summary: Cập nhật nội dung dùng chung
+      description: Mọi admin sửa được title, description, guidance; created_by giữ nguyên và status có endpoint riêng.
+      parameters:
+        - {$ref: '#/components/parameters/ContentId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PracticeContentPatchRequest'}
+            example: {guidance: Phân biệt tác động ngắn hạn và dài hạn.}
+      responses:
+        '200': {$ref: '#/components/responses/AdminPracticeContentUpdated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/admin/practice-contents/{contentId}/status:
+    patch:
+      tags: [Admin Practice Contents]
+      operationId: updateAdminPracticeContentStatus
+      summary: Đổi trạng thái nội dung dùng chung
+      description: Unavailable chặn phiên mới nhưng không sửa snapshot hoặc phiên đã tồn tại.
+      parameters:
+        - {$ref: '#/components/parameters/ContentId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PracticeContentStatusRequest'}
+            example: {status: unavailable}
+      responses:
+        '200': {$ref: '#/components/responses/AdminPracticeContentUpdated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+components:
+  securitySchemes:
+    sanctumCookie:
+      type: apiKey
+      in: cookie
+      name: mindup-session
+      description: Cookie phiên HttpOnly mặc định; tên thực tế lấy từ SESSION_COOKIE. Swagger gửi cookie qua browser, không nhập giá trị tại Authorize.
+
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      schema: {type: integer, minimum: 1}
+      example: 8
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema: {type: integer, minimum: 1}
+      example: 11
+    ContentId:
+      name: contentId
+      in: path
+      required: true
+      schema: {type: integer, minimum: 1}
+      example: 5
+    SessionId:
+      name: sessionId
+      in: path
+      required: true
+      schema: {type: integer, minimum: 1}
+      example: 8
+    VersionId:
+      name: versionId
+      in: path
+      required: true
+      description: Trường `id` của ArgumentVersion, không phải version_number hoặc session revision.
+      schema: {type: integer, minimum: 1}
+      example: 19
+    NoteId:
+      name: noteId
+      in: path
+      required: true
+      schema: {type: integer, minimum: 1}
+      example: 4
+    SourceId:
+      name: sourceId
+      in: path
+      required: true
+      schema: {type: integer, minimum: 1}
+      example: 3
+    RecordingId:
+      name: recordingId
+      in: path
+      required: true
+      schema: {type: integer, minimum: 1}
+      example: 11
+    Page:
+      name: page
+      in: query
+      schema: {type: integer, minimum: 1, default: 1}
+    PerPage:
+      name: per_page
+      in: query
+      schema: {type: integer, minimum: 1, maximum: 50, default: 12}
+    Search:
+      name: search
+      in: query
+      schema: {type: string, maxLength: 255}
+      example: sinh viên
+
+  responses:
+    BadRequest:
+      description: Request không đáp ứng điều kiện phiên web tin cậy.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorResponse'}
+          example: {message: Yêu cầu phải đến từ ứng dụng web được tin cậy.}
+    Unauthenticated:
+      description: Chưa đăng nhập hoặc phiên đã bị thu hồi.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorResponse'}
+          example: {message: Unauthenticated.}
+    Forbidden:
+      description: Tài khoản locked/chưa xác minh hoặc không đủ role.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorResponse'}
+          example: {message: Tài khoản không có quyền thực hiện thao tác này.}
+    NotFound:
+      description: Không tồn tại, ngoài quyền sở hữu hoặc sai quan hệ nested.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorResponse'}
+          example: {message: No query results for model.}
+    RevisionConflict:
+      description: Revision cũ; không có dữ liệu được ghi một phần.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorResponse'}
+          example: {message: Phiên đã được cập nhật từ một yêu cầu khác. Vui lòng tải lại phiên trước khi lưu.}
+    CsrfMismatch:
+      description: CSRF token thiếu/hết hạn/không khớp. Không tự gửi lại mutation; gọi lại CSRF rồi đăng nhập khi cần.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorResponse'}
+          example: {message: CSRF token mismatch.}
+    ValidationError:
+      description: Dữ liệu hoặc trạng thái nghiệp vụ không hợp lệ; quota ứng dụng AI hiện cũng dùng 422.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ValidationErrorResponse'}
+          example: {message: The given data was invalid., errors: {revision: [Thiếu số thứ tự cập nhật của phiên.]}}
+    TooManyRequests:
+      description: Vượt throttle HTTP của route.
+      headers:
+        Retry-After:
+          schema: {type: integer}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorResponse'}
+          example: {message: Too Many Attempts.}
+    MessageOnly:
+      description: Thành công.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/MessageResponse'}
+          example: {message: Thao tác thành công.}
+    CurrentUser:
+      description: Tài khoản hiện tại.
+      content: {application/json: {schema: {$ref: '#/components/schemas/UserEnvelope'}}}
+    UserCreated:
+      description: Đăng ký thành công.
+      content: {application/json: {schema: {$ref: '#/components/schemas/UserMessageEnvelope'}}}
+    UserAuthenticated:
+      description: Đăng nhập thành công và cookie session đã xoay.
+      content: {application/json: {schema: {$ref: '#/components/schemas/UserMessageEnvelope'}}}
+    UserUpdated:
+      description: Hồ sơ đã cập nhật.
+      content: {application/json: {schema: {$ref: '#/components/schemas/UserMessageEnvelope'}}}
+    PracticeContentItem:
+      description: Một nội dung luyện tập.
+      content: {application/json: {schema: {$ref: '#/components/schemas/PracticeContentEnvelope'}}}
+    PracticeContentPage:
+      description: Trang nội dung luyện tập.
+      content: {application/json: {schema: {$ref: '#/components/schemas/PracticeContentPage'}}}
+    PracticeContentCreated:
+      description: Nội dung cá nhân đã tạo.
+      content: {application/json: {schema: {$ref: '#/components/schemas/PracticeContentMessageEnvelope'}}}
+    PracticeContentUpdated:
+      description: Nội dung cá nhân đã cập nhật.
+      content: {application/json: {schema: {$ref: '#/components/schemas/PracticeContentMessageEnvelope'}}}
+    PracticeSessionItem:
+      description: Chi tiết phiên.
+      content: {application/json: {schema: {$ref: '#/components/schemas/PracticeSessionEnvelope'}}}
+    PracticeSessionPage:
+      description: Trang lịch sử phiên.
+      content: {application/json: {schema: {$ref: '#/components/schemas/PracticeSessionPage'}}}
+    PracticeSessionCreated:
+      description: Phiên mới đã tạo.
+      content: {application/json: {schema: {$ref: '#/components/schemas/PracticeSessionMessageEnvelope'}}}
+    PracticeSessionUpdated:
+      description: Phiên đã lưu hoặc hoàn thành.
+      content: {application/json: {schema: {$ref: '#/components/schemas/PracticeSessionMessageEnvelope'}}}
+    ArgumentVersionItem:
+      description: Một phiên bản lập luận.
+      content: {application/json: {schema: {$ref: '#/components/schemas/ArgumentVersionEnvelope'}}}
+    ArgumentVersionPage:
+      description: Trang phiên bản lập luận.
+      content: {application/json: {schema: {$ref: '#/components/schemas/ArgumentVersionPage'}}}
+    NoteCollection:
+      description: Danh sách ghi chú.
+      content: {application/json: {schema: {$ref: '#/components/schemas/NoteCollection'}}}
+    NoteCreated:
+      description: Ghi chú đã tạo và trả revision mới.
+      content: {application/json: {schema: {$ref: '#/components/schemas/NoteMutationEnvelope'}}}
+    NoteUpdated:
+      description: Ghi chú đã cập nhật và trả revision mới.
+      content: {application/json: {schema: {$ref: '#/components/schemas/NoteMutationEnvelope'}}}
+    ReferenceSourceCollection:
+      description: Danh sách tài liệu tham khảo.
+      content: {application/json: {schema: {$ref: '#/components/schemas/ReferenceSourceCollection'}}}
+    ReferenceSourceCreated:
+      description: Nguồn đã tạo và trả revision mới.
+      content: {application/json: {schema: {$ref: '#/components/schemas/ReferenceSourceMutationEnvelope'}}}
+    ReferenceSourceUpdated:
+      description: Nguồn đã cập nhật và trả revision mới.
+      content: {application/json: {schema: {$ref: '#/components/schemas/ReferenceSourceMutationEnvelope'}}}
+    RevisionUpdated:
+      description: Đã xóa và trả revision mới.
+      content: {application/json: {schema: {$ref: '#/components/schemas/RevisionMutationResponse'}}}
+    AudioRecordingItem:
+      description: Metadata audio và trạng thái transcription.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AudioRecordingEnvelope'}}}
+    AudioRecordingCreated:
+      description: Tải audio thành công.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AudioRecordingMessageEnvelope'}}}
+    TranscriptionAccepted:
+      description: Yêu cầu đang pending/processing.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AudioRecordingMessageEnvelope'}}}
+    TranscriptionCompleted:
+      description: Transcript đã có sẵn.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AudioRecordingMessageEnvelope'}}}
+    AudioFile:
+      description: Toàn bộ tệp audio private.
+      headers:
+        Cache-Control: {schema: {type: string}, example: 'private, no-store'}
+        Content-Disposition: {schema: {type: string}, example: 'inline; filename=recording-11.webm'}
+      content:
+        audio/mpeg: {schema: {type: string, format: binary}}
+        audio/wav: {schema: {type: string, format: binary}}
+        audio/ogg: {schema: {type: string, format: binary}}
+        audio/webm: {schema: {type: string, format: binary}}
+        audio/mp4: {schema: {type: string, format: binary}}
+    PartialAudioFile:
+      description: Một phần tệp theo Range.
+      headers:
+        Content-Range: {schema: {type: string}, example: bytes 0-65535/237618}
+        Accept-Ranges: {schema: {type: string}, example: bytes}
+      content:
+        application/octet-stream: {schema: {type: string, format: binary}}
+    AiFeedbackItem:
+      description: Trạng thái/kết quả feedback đã lưu.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AiFeedbackEnvelope'}}}
+    AiFeedbackAccepted:
+      description: Yêu cầu feedback pending/processing.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AiFeedbackEnvelope'}}}
+    AiFeedbackCompleted:
+      description: Ba câu hỏi đã hoàn tất.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AiFeedbackEnvelope'}}}
+    AdminUserItem:
+      description: Một tài khoản an toàn cho admin.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AdminUserEnvelope'}}}
+    AdminUserPage:
+      description: Trang tài khoản.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AdminUserPage'}}}
+    AdminUserUpdated:
+      description: Trạng thái tài khoản đã xử lý.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AdminUserMessageEnvelope'}}}
+    AdminPracticeContentItem:
+      description: Một shared content.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AdminPracticeContentEnvelope'}}}
+    AdminPracticeContentPage:
+      description: Trang shared content.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AdminPracticeContentPage'}}}
+    AdminPracticeContentCreated:
+      description: Shared content đã tạo.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AdminPracticeContentMessageEnvelope'}}}
+    AdminPracticeContentUpdated:
+      description: Shared content đã cập nhật.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AdminPracticeContentMessageEnvelope'}}}
+
+  schemas:
+    MessageResponse:
+      type: object
+      required: [message]
+      properties:
+        message: {type: string, example: Thao tác thành công.}
+    ErrorResponse:
+      type: object
+      required: [message]
+      properties:
+        message: {type: string}
+    ValidationErrorResponse:
+      type: object
+      required: [message, errors]
+      properties:
+        message: {type: string, example: The given data was invalid.}
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items: {type: string}
+
+    RegisterRequest:
+      type: object
+      additionalProperties: false
+      required: [full_name, email, password, password_confirmation]
+      properties:
+        full_name: {type: string, maxLength: 100}
+        email: {type: string, format: email, maxLength: 255}
+        password: {type: string, format: password, minLength: 8, maxLength: 72, writeOnly: true}
+        password_confirmation: {type: string, format: password, writeOnly: true}
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email: {type: string, format: email, maxLength: 255}
+        password: {type: string, format: password, writeOnly: true}
+    EmailRequest:
+      type: object
+      additionalProperties: false
+      required: [email]
+      properties:
+        email: {type: string, format: email, maxLength: 255}
+    ResetPasswordRequest:
+      type: object
+      additionalProperties: false
+      required: [email, token, password, password_confirmation]
+      properties:
+        email: {type: string, format: email, maxLength: 255}
+        token: {type: string, maxLength: 255, writeOnly: true}
+        password: {type: string, format: password, minLength: 8, maxLength: 72, writeOnly: true}
+        password_confirmation: {type: string, format: password, writeOnly: true}
+    UpdateProfileRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        full_name: {type: string, maxLength: 100}
+        email: {type: string, format: email, maxLength: 255}
+        current_password:
+          type: string
+          format: password
+          nullable: true
+          writeOnly: true
+          description: Bắt buộc khi email thực sự thay đổi.
+    ChangePasswordRequest:
+      type: object
+      additionalProperties: false
+      required: [current_password, password, password_confirmation]
+      properties:
+        current_password: {type: string, format: password, writeOnly: true}
+        password: {type: string, format: password, minLength: 8, maxLength: 72, writeOnly: true}
+        password_confirmation: {type: string, format: password, writeOnly: true}
+    User:
+      type: object
+      required: [id, full_name, email, role, status, email_verified_at]
+      properties:
+        id: {type: integer, readOnly: true, example: 11}
+        full_name: {type: string, readOnly: true, example: Quang Test}
+        email: {type: string, format: email, readOnly: true, example: quang@example.test}
+        role: {type: string, enum: [user, admin], readOnly: true}
+        status: {type: string, enum: [active, locked], readOnly: true}
+        email_verified_at: {type: string, format: date-time, nullable: true, readOnly: true}
+    Creator:
+      type: object
+      readOnly: true
+      required: [id, full_name]
+      properties:
+        id: {type: integer, example: 11}
+        full_name: {type: string, example: Quang Test}
+    UserEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: '#/components/schemas/User'}
+    UserMessageEnvelope:
+      allOf:
+        - {$ref: '#/components/schemas/MessageResponse'}
+        - {$ref: '#/components/schemas/UserEnvelope'}
+
+    PracticeContentWriteRequest:
+      type: object
+      additionalProperties: false
+      required: [title, description]
+      properties:
+        title: {type: string, maxLength: 255}
+        description: {type: string, maxLength: 10000}
+        guidance: {type: string, maxLength: 5000, nullable: true}
+    PracticeContentPatchRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title: {type: string, maxLength: 255}
+        description: {type: string, maxLength: 10000}
+        guidance: {type: string, maxLength: 5000, nullable: true}
+    PracticeContentStatusRequest:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: {type: string, enum: [available, unavailable]}
+    PracticeContent:
+      type: object
+      required: [id, title, description, guidance, scope, status, creator, created_at, updated_at]
+      properties:
+        id: {type: integer, readOnly: true, example: 5}
+        title: {type: string, readOnly: true, example: Sinh viên có nên đi làm thêm?}
+        description: {type: string, readOnly: true, example: Trình bày quan điểm và luận cứ.}
+        guidance: {type: string, nullable: true, readOnly: true}
+        scope: {type: string, enum: [shared, private], readOnly: true}
+        status: {type: string, enum: [available, unavailable], readOnly: true}
+        creator: {$ref: '#/components/schemas/Creator'}
+        created_at: {type: string, format: date-time, readOnly: true}
+        updated_at: {type: string, format: date-time, readOnly: true}
+    AdminPracticeContent:
+      allOf:
+        - {$ref: '#/components/schemas/PracticeContent'}
+        - type: object
+          required: [created_by]
+          properties:
+            created_by: {type: integer, readOnly: true, example: 2}
+    PracticeContentEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: '#/components/schemas/PracticeContent'}
+    PracticeContentMessageEnvelope:
+      allOf:
+        - {$ref: '#/components/schemas/MessageResponse'}
+        - {$ref: '#/components/schemas/PracticeContentEnvelope'}
+    AdminPracticeContentEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: '#/components/schemas/AdminPracticeContent'}
+    AdminPracticeContentMessageEnvelope:
+      allOf:
+        - {$ref: '#/components/schemas/MessageResponse'}
+        - {$ref: '#/components/schemas/AdminPracticeContentEnvelope'}
+
+    StartPracticeSessionRequest:
+      type: object
+      additionalProperties: false
+      required: [practice_content_id]
+      properties:
+        practice_content_id: {type: integer, minimum: 1}
+        target_duration_seconds: {type: integer, enum: [300, 600, 900], nullable: true}
+    RevisionRequest:
+      type: object
+      additionalProperties: false
+      required: [revision]
+      properties:
+        revision: {type: integer, minimum: 0, description: Revision hiện tại đọc từ session detail.}
+    NoteSyncItem:
+      type: object
+      additionalProperties: false
+      required: [body]
+      properties:
+        id: {type: integer, minimum: 1, description: Bỏ qua khi tạo mới trong sync.}
+        body: {type: string, maxLength: 10000}
+    ReferenceSourceSyncItem:
+      type: object
+      additionalProperties: false
+      required: [source_name]
+      properties:
+        id: {type: integer, minimum: 1, description: Bỏ qua khi tạo mới trong sync.}
+        source_name: {type: string, maxLength: 255}
+        url: {type: string, format: uri, maxLength: 2048, nullable: true}
+        citation: {type: string, maxLength: 10000, nullable: true}
+    SavePracticeSessionRequest:
+      type: object
+      additionalProperties: false
+      required: [revision]
+      properties:
+        revision: {type: integer, minimum: 0}
+        body: {type: string, maxLength: 50000, nullable: true}
+        current_recording_id: {type: integer, minimum: 1, nullable: true}
+        notes:
+          type: array
+          maxItems: 50
+          items: {$ref: '#/components/schemas/NoteSyncItem'}
+        reference_sources:
+          type: array
+          maxItems: 50
+          items: {$ref: '#/components/schemas/ReferenceSourceSyncItem'}
+    Argument:
+      type: object
+      required: [id, body, current_recording_id, creator]
+      properties:
+        id: {type: integer, readOnly: true, example: 15}
+        body: {type: string, nullable: true, readOnly: true}
+        current_recording_id: {type: integer, nullable: true, readOnly: true}
+        creator: {$ref: '#/components/schemas/Creator'}
+    PracticeSessionSummary:
+      type: object
+      required: [id, practice_content_id, content_title_snapshot, status, revision, target_duration_seconds, started_at, last_saved_at, completed_at, created_at, updated_at]
+      properties:
+        id: {type: integer, readOnly: true, example: 8}
+        practice_content_id: {type: integer, nullable: true, readOnly: true, example: 5}
+        content_title_snapshot: {type: string, readOnly: true}
+        status: {type: string, enum: [in_progress, completed], readOnly: true}
+        revision: {type: integer, minimum: 0, readOnly: true, example: 9}
+        target_duration_seconds: {type: integer, enum: [300, 600, 900], nullable: true, readOnly: true}
+        started_at: {type: string, format: date-time, readOnly: true}
+        last_saved_at: {type: string, format: date-time, nullable: true, readOnly: true}
+        completed_at: {type: string, format: date-time, nullable: true, readOnly: true}
+        created_at: {type: string, format: date-time, readOnly: true}
+        updated_at: {type: string, format: date-time, readOnly: true}
+    PracticeSession:
+      allOf:
+        - {$ref: '#/components/schemas/PracticeSessionSummary'}
+        - type: object
+          required: [content_description_snapshot, content_guidance_snapshot]
+          properties:
+            content_description_snapshot: {type: string, readOnly: true}
+            content_guidance_snapshot: {type: string, nullable: true, readOnly: true}
+            argument: {$ref: '#/components/schemas/Argument'}
+            notes:
+              type: array
+              items: {$ref: '#/components/schemas/Note'}
+            reference_sources:
+              type: array
+              items: {$ref: '#/components/schemas/ReferenceSource'}
+    PracticeSessionEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: '#/components/schemas/PracticeSession'}
+    PracticeSessionMessageEnvelope:
+      allOf:
+        - {$ref: '#/components/schemas/MessageResponse'}
+        - {$ref: '#/components/schemas/PracticeSessionEnvelope'}
+
+    ArgumentVersion:
+      type: object
+      required: [id, version_number, body_snapshot, audio_recording_id, creator, created_at]
+      properties:
+        id: {type: integer, readOnly: true, example: 19}
+        version_number: {type: integer, minimum: 1, readOnly: true, example: 4}
+        body_snapshot: {type: string, nullable: true, readOnly: true}
+        audio_recording_id: {type: integer, nullable: true, readOnly: true}
+        creator: {$ref: '#/components/schemas/Creator'}
+        created_at: {type: string, format: date-time, readOnly: true}
+    ArgumentVersionEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: '#/components/schemas/ArgumentVersion'}
+
+    NoteWriteRequest:
+      type: object
+      additionalProperties: false
+      required: [revision, body]
+      properties:
+        revision: {type: integer, minimum: 0}
+        body: {type: string, maxLength: 10000}
+    Note:
+      type: object
+      required: [id, body, created_at, updated_at]
+      properties:
+        id: {type: integer, readOnly: true}
+        body: {type: string, readOnly: true}
+        created_at: {type: string, format: date-time, readOnly: true}
+        updated_at: {type: string, format: date-time, readOnly: true}
+    NoteCollection:
+      type: object
+      required: [data]
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/Note'}}
+    SessionRevisionMeta:
+      type: object
+      required: [session_revision]
+      properties:
+        session_revision: {type: integer, minimum: 1, readOnly: true}
+    NoteMutationEnvelope:
+      type: object
+      required: [message, data, meta]
+      properties:
+        message: {type: string}
+        data: {$ref: '#/components/schemas/Note'}
+        meta: {$ref: '#/components/schemas/SessionRevisionMeta'}
+
+    ReferenceSourceWriteRequest:
+      type: object
+      additionalProperties: false
+      required: [revision, source_name]
+      properties:
+        revision: {type: integer, minimum: 0}
+        source_name: {type: string, maxLength: 255}
+        url: {type: string, format: uri, maxLength: 2048, nullable: true}
+        citation: {type: string, maxLength: 10000, nullable: true}
+    ReferenceSource:
+      type: object
+      required: [id, source_name, url, citation, created_at, updated_at]
+      properties:
+        id: {type: integer, readOnly: true}
+        source_name: {type: string, readOnly: true}
+        url: {type: string, format: uri, nullable: true, readOnly: true}
+        citation: {type: string, nullable: true, readOnly: true}
+        created_at: {type: string, format: date-time, readOnly: true}
+        updated_at: {type: string, format: date-time, readOnly: true}
+    ReferenceSourceCollection:
+      type: object
+      required: [data]
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/ReferenceSource'}}
+    ReferenceSourceMutationEnvelope:
+      type: object
+      required: [message, data, meta]
+      properties:
+        message: {type: string}
+        data: {$ref: '#/components/schemas/ReferenceSource'}
+        meta: {$ref: '#/components/schemas/SessionRevisionMeta'}
+    RevisionMutationResponse:
+      type: object
+      required: [message, data]
+      properties:
+        message: {type: string}
+        data: {$ref: '#/components/schemas/SessionRevisionMeta'}
+
+    SafeAsyncError:
+      type: object
+      nullable: true
+      required: [code, message, retryable]
+      properties:
+        code: {type: string, readOnly: true, example: provider_network_error}
+        message: {type: string, readOnly: true, example: Không thể kết nối dịch vụ.}
+        retryable: {type: boolean, readOnly: true}
+    AudioRecording:
+      type: object
+      required: [id, argument_id, mime_type, size_bytes, duration_seconds, transcription_status, transcript, transcription_error, requested_at, started_at, finished_at, created_at, updated_at]
+      properties:
+        id: {type: integer, readOnly: true, example: 11}
+        argument_id: {type: integer, readOnly: true, example: 15}
+        mime_type: {type: string, readOnly: true, example: audio/webm}
+        size_bytes: {type: integer, minimum: 1, readOnly: true, example: 237618}
+        duration_seconds:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Decimal được Laravel serialize thành chuỗi.
+          example: '14.700'
+        transcription_status: {type: string, enum: [pending, processing, completed, failed], readOnly: true}
+        transcript: {type: string, nullable: true, readOnly: true}
+        transcription_error: {$ref: '#/components/schemas/SafeAsyncError'}
+        requested_at: {type: string, format: date-time, nullable: true, readOnly: true}
+        started_at: {type: string, format: date-time, nullable: true, readOnly: true}
+        finished_at: {type: string, format: date-time, nullable: true, readOnly: true}
+        created_at: {type: string, format: date-time, readOnly: true}
+        updated_at: {type: string, format: date-time, readOnly: true}
+    AudioRecordingEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: '#/components/schemas/AudioRecording'}
+    AudioRecordingMessageEnvelope:
+      allOf:
+        - {$ref: '#/components/schemas/MessageResponse'}
+        - {$ref: '#/components/schemas/AudioRecordingEnvelope'}
+
+    AiFeedback:
+      type: object
+      required: [id, argument_version_id, status, input_source, input_text, questions, error, requested_at, started_at, finished_at]
+      properties:
+        id: {type: integer, readOnly: true, example: 3}
+        argument_version_id: {type: integer, readOnly: true, example: 19}
+        status: {type: string, enum: [pending, processing, completed, failed], readOnly: true}
+        input_source: {type: string, enum: [body_snapshot, audio_transcript], readOnly: true}
+        input_text:
+          type: string
+          readOnly: true
+          description: Snapshot đầu vào thực tế; không do client gửi.
+        questions:
+          type: array
+          nullable: true
+          minItems: 3
+          maxItems: 3
+          readOnly: true
+          items: {type: string}
+          example:
+            - Làm thế nào để xác định công việc phù hợp với lịch học?
+            - Dấu hiệu nào cho thấy việc làm thêm đang ảnh hưởng sức khỏe?
+            - Giả định mọi sinh viên đều cân đối thời gian tốt có luôn đúng không?
+        error: {$ref: '#/components/schemas/SafeAsyncError'}
+        requested_at: {type: string, format: date-time, nullable: true, readOnly: true}
+        started_at: {type: string, format: date-time, nullable: true, readOnly: true}
+        finished_at: {type: string, format: date-time, nullable: true, readOnly: true}
+    AiFeedbackEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: '#/components/schemas/AiFeedback'}
+
+    AdminUserStatusRequest:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: {type: string, enum: [active, locked]}
+    AdminUser:
+      allOf:
+        - {$ref: '#/components/schemas/User'}
+        - type: object
+          required: [created_at, updated_at]
+          properties:
+            created_at: {type: string, format: date-time, readOnly: true}
+            updated_at: {type: string, format: date-time, readOnly: true}
+    AdminUserEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: '#/components/schemas/AdminUser'}
+    AdminUserMessageEnvelope:
+      allOf:
+        - {$ref: '#/components/schemas/MessageResponse'}
+        - {$ref: '#/components/schemas/AdminUserEnvelope'}
+
+    PaginationLink:
+      type: object
+      required: [url, label, active]
+      properties:
+        url: {type: string, format: uri, nullable: true, readOnly: true}
+        label: {type: string, readOnly: true}
+        page: {type: integer, nullable: true, readOnly: true}
+        active: {type: boolean, readOnly: true}
+    PaginationLinks:
+      type: object
+      required: [first, last, prev, next]
+      properties:
+        first: {type: string, format: uri, readOnly: true}
+        last: {type: string, format: uri, readOnly: true}
+        prev: {type: string, format: uri, nullable: true, readOnly: true}
+        next: {type: string, format: uri, nullable: true, readOnly: true}
+    PaginationMeta:
+      type: object
+      required: [current_page, from, last_page, links, path, per_page, to, total]
+      properties:
+        current_page: {type: integer, readOnly: true}
+        from: {type: integer, nullable: true, readOnly: true}
+        last_page: {type: integer, readOnly: true}
+        links: {type: array, items: {$ref: '#/components/schemas/PaginationLink'}}
+        path: {type: string, format: uri, readOnly: true}
+        per_page: {type: integer, readOnly: true}
+        to: {type: integer, nullable: true, readOnly: true}
+        total: {type: integer, readOnly: true}
+    PracticeContentPage:
+      type: object
+      required: [data, links, meta]
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/PracticeContent'}}
+        links: {$ref: '#/components/schemas/PaginationLinks'}
+        meta: {$ref: '#/components/schemas/PaginationMeta'}
+    AdminPracticeContentPage:
+      type: object
+      required: [data, links, meta]
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/AdminPracticeContent'}}
+        links: {$ref: '#/components/schemas/PaginationLinks'}
+        meta: {$ref: '#/components/schemas/PaginationMeta'}
+    PracticeSessionPage:
+      type: object
+      required: [data, links, meta]
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/PracticeSessionSummary'}}
+        links: {$ref: '#/components/schemas/PaginationLinks'}
+        meta: {$ref: '#/components/schemas/PaginationMeta'}
+    ArgumentVersionPage:
+      type: object
+      required: [data, links, meta]
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/ArgumentVersion'}}
+        links: {$ref: '#/components/schemas/PaginationLinks'}
+        meta: {$ref: '#/components/schemas/PaginationMeta'}
+    AdminUserPage:
+      type: object
+      required: [data, links, meta]
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/AdminUser'}}
+        links: {$ref: '#/components/schemas/PaginationLinks'}
+        meta: {$ref: '#/components/schemas/PaginationMeta'}
