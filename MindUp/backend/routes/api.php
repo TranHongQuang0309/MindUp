@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\NoteController;
 use App\Http\Controllers\Api\V1\PersonalPracticeContentController;
 use App\Http\Controllers\Api\V1\PracticeContentController;
 use App\Http\Controllers\Api\V1\PracticeSessionController;
+use App\Http\Controllers\Api\V1\ReferenceSourceController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1/auth')->group(function (): void {
@@ -209,6 +210,34 @@ Route::prefix('v1')
         )
             ->whereNumber(['sessionId', 'noteId'])
             ->name('practice-sessions.notes.destroy');
+
+        Route::get(
+            '/practice-sessions/{sessionId}/reference-sources',
+            [ReferenceSourceController::class, 'index']
+        )
+            ->whereNumber('sessionId')
+            ->name('practice-sessions.reference-sources.index');
+
+        Route::post(
+            '/practice-sessions/{sessionId}/reference-sources',
+            [ReferenceSourceController::class, 'store']
+        )
+            ->whereNumber('sessionId')
+            ->name('practice-sessions.reference-sources.store');
+
+        Route::patch(
+            '/practice-sessions/{sessionId}/reference-sources/{sourceId}',
+            [ReferenceSourceController::class, 'update']
+        )
+            ->whereNumber(['sessionId', 'sourceId'])
+            ->name('practice-sessions.reference-sources.update');
+
+        Route::delete(
+            '/practice-sessions/{sessionId}/reference-sources/{sourceId}',
+            [ReferenceSourceController::class, 'destroy']
+        )
+            ->whereNumber(['sessionId', 'sourceId'])
+            ->name('practice-sessions.reference-sources.destroy');
 
         Route::post(
             '/practice-sessions/{sessionId}/audio-recordings',
