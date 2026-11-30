@@ -155,10 +155,16 @@ Requirements:
 ### FR-016: AI Feedback
 
 Requirements:
-- Phản hồi bài lập luận ở mức hỗ trợ tối thiểu.
-- Lưu phản hồi để người dùng xem lại.
-- Không hướng dẫn lập luận theo từng bước.
-- Khi AI lỗi, người dùng vẫn luyện tập được.
+- Người dùng chủ động yêu cầu phản hồi cho một phiên bản lập luận đã lưu thuộc phiên của mình.
+- Đầu vào ưu tiên `body_snapshot`; phiên bản chỉ có audio phải dùng transcript đã hoàn thành của đúng bản ghi được tham chiếu.
+- Mỗi kết quả gồm đúng ba câu hỏi gợi mở bằng tiếng Việt.
+- Không chấm điểm, khen chê, kết luận chất lượng, viết lại hoặc viết tiếp bài lập luận.
+- Lưu phiên bản, đầu vào thực tế, trạng thái và kết quả để người dùng xem lại.
+- Xử lý bất đồng bộ qua database queue và dùng chung Gemini provider/project quota với transcription.
+- Yêu cầu đang xử lý là idempotent; kết quả hoàn tất được tái sử dụng; lỗi được thử lại theo phân loại an toàn.
+- Các giới hạn yêu cầu, timeout và retry phải cấu hình được.
+- Lỗi AI không thay đổi bài lập luận, revision, argument versions hoặc lifecycle phiên.
+- Không triển khai hướng dẫn lập luận từng bước.
 
 ### FR-017: Audio Transcription
 

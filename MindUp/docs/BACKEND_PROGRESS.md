@@ -81,19 +81,19 @@ Quality check:
 
 ## 5. Current Task
 
-Task ID: BE-016
+Task ID: BE-013
 
-Task name: Backend Finalization
+Task name: AI Feedback
 
 Status: COMPLETED
 
 Verification:
-- PostgreSQL migrations, API regression, queue configuration, environment
-  template and deployment operations were verified.
-- Full suite: 83 passed, 923 assertions; no skipped tests.
-- Laravel Pint: passed.
-- Composer validation and Git diff checks: passed.
-- Regression fix commit: `71ff139`; finalization documentation commit is recorded in the final report.
+- Contract reconciled with argument versions, database queue and shared Gemini quota.
+- Version-scoped APIs, async processing, persisted inputs/results and safe retries are implemented.
+- Targeted suite: 7 passed, 63 assertions.
+- Full suite: 90 passed, 986 assertions; Pint and Composer validation passed.
+- Live Gemini provider check returned exactly three valid Vietnamese exploratory questions for synthetic input.
+- Commits: `2ea5921`, `26671f5`; documentation commit is recorded in the final report.
 
 ## 6. Verified Tasks
 
@@ -117,7 +117,6 @@ Verification:
 
 ## 7. Known Issues and Blockers
 
-- BE-013 remains blocked pending an approved AI provider and response contract.
 - Laravel HTTP tests disable CSRF validation; the browser-level Sanctum
   CSRF-cookie exchange requires manual HTTP/Postman verification.
 - Audio integration tests use fake storage, mocked file inspection and a fake
@@ -126,8 +125,8 @@ Verification:
 ## 8. Next Actions
 
 1. Perform the manual Sanctum cookie and CSRF verification checklist.
-2. Obtain technical approval before AI feedback integration.
-3. Integrate the frontend against the verified API contract.
+2. Integrate the frontend against the verified API contract.
+3. Deploy to staging and verify mail, workers and private storage.
 
 ## 9. Development Log
 
@@ -173,4 +172,13 @@ Do not invent test results or commit hashes.
 - Updated `.env.example` for PostgreSQL, Sanctum cookies, FFmpeg and Gemini operations.
 - Fixed manual transcription retry after provider configuration or credentials are corrected.
 - Full suite: 83 passed, 923 assertions; Pint and Composer validation passed.
-- BE-013 remains blocked pending an approved AI feedback contract.
+- BE-013 was subsequently approved and completed under its version-scoped contract.
+
+### 2026-11-30 - BE-013 AI Feedback
+
+- Added feedback requests for saved argument versions with nested ownership scoping.
+- Persisted the actual body snapshot or completed audio transcript used as input.
+- Added exactly three structured Vietnamese exploratory questions through Gemini.
+- Reused shared Gemini project quotas and added configurable per-user request limits.
+- Verified idempotency, audio prerequisites, stale-attempt protection and practice-state invariants.
+- Full suite: 90 passed, 986 assertions; Pint and Composer validation passed.

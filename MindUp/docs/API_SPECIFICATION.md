@@ -151,8 +151,8 @@ membership.
 
 ### 4.9 AI Integration
 
-Audio transcription is implemented with Gemini Developer API and a database
-queue. AI feedback (BE-013) remains blocked pending technical approval.
+Audio transcription and version-scoped AI feedback are implemented with the
+Gemini Developer API and database queues.
 
 | Method | Path | Status |
 |---|---|---|
@@ -170,6 +170,23 @@ a live-provider verification. A separate manual environment check completed a
 private WebM transcription successfully after PHP CA trust was configured.
 Configuration/authentication failures do not trigger blind job retries, but a
 user may submit a new attempt after an administrator corrects the provider setup.
+
+AI feedback contract (BE-013):
+
+| Method | Path | Status |
+|---|---|---|
+| POST | `/practice-sessions/{sessionId}/versions/{versionId}/ai-feedback` | VERIFIED |
+| GET | `/practice-sessions/{sessionId}/versions/{versionId}/ai-feedback` | VERIFIED |
+
+Both routes require an active verified Sanctum session and nested owner
+scoping. POST accepts no client-provided argument text. The backend snapshots
+`body_snapshot`, or the completed transcript of the version's audio recording
+when no text exists. A new/active request returns 202; a completed request
+returns 200 without another provider call. GET returns the persisted state.
+The completed response contains exactly three Vietnamese exploratory questions.
+It must not score, praise, criticize, rewrite or continue the argument.
+Automated tests mock Gemini; a separate live check with synthetic input verified
+the structured three-question response without using user data.
 
 ### 4.10 Administration
 

@@ -52,6 +52,7 @@ Run workers under a process supervisor that restarts them after deployment:
 
 ```bash
 php artisan queue:work database --queue=transcription --tries=3 --timeout=150
+php artisan queue:work database --queue=ai-feedback --tries=3 --timeout=150
 php artisan queue:work database --queue=file-cleanup --tries=3 --timeout=120
 ```
 
@@ -96,6 +97,5 @@ Minimum HTTP smoke test:
 
 ## 6. Current limitations
 
-- BE-013 AI Feedback is not implemented and remains blocked pending an approved contract.
 - Laravel feature tests do not constitute a browser-level CSRF test; perform the cookie flow above.
 - The verified live Gemini transcription is a manual environment check, not part of the automated suite.

@@ -35,7 +35,7 @@ tested, reviewed and committed where applicable.
 | BE-010 | Note Management | COMPLETED |
 | BE-011 | Reference Source | COMPLETED |
 | BE-012 | Transcription | COMPLETED |
-| BE-013 | AI Feedback | BLOCKED |
+| BE-013 | AI Feedback | COMPLETED |
 | BE-014 | Administration | COMPLETED |
 | BE-015 | Integration Testing | COMPLETED |
 | BE-016 | Backend Finalization | COMPLETED |
@@ -174,10 +174,10 @@ Verification summary (2026-11-30):
 
 ### BE-013: AI Feedback
 
-Status: BLOCKED
+Status: COMPLETED
 
 Prerequisite:
-Approve AI provider and response requirements.
+Gemini provider and the version-scoped exploratory-question contract are approved.
 
 Requirements:
 - Generate minimal argument feedback.
@@ -185,6 +185,21 @@ Requirements:
 - Allow feedback retrieval.
 - Handle service failures.
 - Preserve normal practice workflow.
+
+Approved design:
+- Request feedback for one saved argument version owned by the current user.
+- Prefer text snapshot; use a completed transcript only for audio-only versions.
+- Persist the actual input and exactly three Vietnamese exploratory questions.
+- Reuse the database queue and shared Gemini project quota from BE-012.
+- Keep per-user request limits, timeout and retry policy configurable.
+- Never mutate argument/session/version state as a feedback side effect.
+
+Verification summary (2026-11-30):
+- Added version-scoped POST/GET APIs, persisted input snapshots and asynchronous status.
+- Reused the Gemini client and shared project daily/RPM counters from BE-012.
+- Verified text and audio-transcript input, ownership, idempotency, stale attempts and safe retries.
+- Full suite: 90 passed, 986 assertions; no skipped tests.
+- A live Gemini check with synthetic input returned exactly three valid Vietnamese questions.
 
 ### BE-015: Integration Testing
 
@@ -209,7 +224,7 @@ Verification summary (2026-11-30):
 - Added deployment, queue-worker, TLS/CA, Sanctum and smoke-test operating guidance.
 - Corrected manual retry after an administrator fixes Gemini configuration or credentials.
 - Full suite: 83 passed, 923 assertions; no skipped tests.
-- BE-013 remains blocked and is not part of backend finalization.
+- BE-013 was completed after finalization under the subsequently approved contract.
 
 ## 5. Definition of Done
 
