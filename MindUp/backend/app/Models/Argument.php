@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['body'])]
 class Argument extends Model
 {
-    
     public function practiceSession(): BelongsTo
     {
         return $this->belongsTo(
@@ -21,34 +20,33 @@ class Argument extends Model
 
     public function audioRecordings(): HasMany
     {
-    return $this->hasMany(
-        AudioRecording::class,
-        'argument_id'
-    );
+        return $this->hasMany(
+            AudioRecording::class,
+            'argument_id'
+        );
     }
 
-
     public function currentRecording(): BelongsTo
-    {   
-    return $this->belongsTo(
-        AudioRecording::class,
-        'current_recording_id'
-    );
+    {
+        return $this->belongsTo(
+            AudioRecording::class,
+            'current_recording_id'
+        );
     }
 
     public function versions(): HasMany
     {
-    return $this->hasMany(
-        ArgumentVersion::class,
-        'argument_id'
-    );
+        return $this->hasMany(
+            ArgumentVersion::class,
+            'argument_id'
+        );
     }
 
     public function aiFeedbacks(): HasMany
     {
-    return $this->hasMany(
-        AIFeedback::class,
-        'argument_id'
-    );
+        return $this->hasMany(
+            AIFeedback::class,
+            'argument_id'
+        );
     }
 }

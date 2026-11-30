@@ -14,22 +14,22 @@ return new class extends Migration
             $table->integer('target_duration_seconds')->nullable();
         });
 
-        DB::statement("
+        DB::statement('
             ALTER TABLE practice_sessions
             ADD CONSTRAINT practice_sessions_target_duration_check
             CHECK (
                 target_duration_seconds IS NULL
                 OR target_duration_seconds IN (300, 600, 900)
             )
-        ");
+        ');
     }
 
     public function down(): void
     {
-        DB::statement("
+        DB::statement('
             ALTER TABLE practice_sessions
             DROP CONSTRAINT practice_sessions_target_duration_check
-        ");
+        ');
 
         Schema::table('practice_sessions', function (Blueprint $table) {
             $table->dropColumn([

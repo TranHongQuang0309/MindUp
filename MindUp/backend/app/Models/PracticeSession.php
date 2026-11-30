@@ -4,19 +4,17 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class PracticeSession extends Model
 {
     /**
-     *
      * @var array<string>
      */
     protected $guarded = ['*'];
 
     /**
-     *
      * @return array<string, string>
      */
     protected function casts(): array
@@ -30,13 +28,11 @@ class PracticeSession extends Model
         ];
     }
 
-    
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    
     public function practiceContent(): BelongsTo
     {
         return $this->belongsTo(
@@ -47,25 +43,25 @@ class PracticeSession extends Model
 
     public function argument(): HasOne
     {
-    return $this->hasOne(
-        Argument::class,
-        'practice_session_id'
-    );
+        return $this->hasOne(
+            Argument::class,
+            'practice_session_id'
+        );
     }
 
     public function notes(): HasMany
     {
-    return $this->hasMany(
-        Note::class,
-        'practice_session_id'
-    );
+        return $this->hasMany(
+            Note::class,
+            'practice_session_id'
+        );
     }
 
     public function referenceSources(): HasMany
     {
-    return $this->hasMany(
-        ReferenceSource::class,
-        'practice_session_id'
-    );
+        return $this->hasMany(
+            ReferenceSource::class,
+            'practice_session_id'
+        );
     }
 }

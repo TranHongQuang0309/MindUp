@@ -56,19 +56,14 @@ class UpdatePersonalPracticeContentRequest extends FormRequest
 
             'description.required' => 'Mô tả không được để trống.',
             'description.string' => 'Mô tả phải là chuỗi ký tự.',
-            'description.max' =>
-                'Mô tả không được vượt quá 10.000 ký tự.',
+            'description.max' => 'Mô tả không được vượt quá 10.000 ký tự.',
 
             'guidance.string' => 'Gợi ý phải là chuỗi ký tự.',
-            'guidance.max' =>
-                'Gợi ý không được vượt quá 5.000 ký tự.',
+            'guidance.max' => 'Gợi ý không được vượt quá 5.000 ký tự.',
 
-            'created_by.prohibited' =>
-                'Không được thay đổi người tạo nội dung.',
-            'scope.prohibited' =>
-                'Không được thay đổi phạm vi qua chức năng này.',
-            'status.prohibited' =>
-                'Không được thay đổi trạng thái qua chức năng này.',
+            'created_by.prohibited' => 'Không được thay đổi người tạo nội dung.',
+            'scope.prohibited' => 'Không được thay đổi phạm vi qua chức năng này.',
+            'status.prohibited' => 'Không được thay đổi trạng thái qua chức năng này.',
         ];
     }
 }

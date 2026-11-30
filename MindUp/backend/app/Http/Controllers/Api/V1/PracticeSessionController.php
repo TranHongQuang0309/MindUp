@@ -3,31 +3,25 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PracticeSession\CompletePracticeSessionRequest;
+use App\Http\Requests\PracticeSession\DeletePracticeSessionRequest;
+use App\Http\Requests\PracticeSession\IndexPracticeSessionRequest;
 use App\Http\Requests\PracticeSession\SavePracticeSessionRequest;
 use App\Http\Requests\PracticeSession\StorePracticeSessionRequest;
 use App\Http\Resources\PracticeSessionResource;
+use App\Http\Resources\PracticeSessionSummaryResource;
 use App\Models\PracticeSession;
+use App\Services\Practice\CompletePracticeSessionService;
+use App\Services\Practice\DeletePracticeSessionService;
 use App\Services\Practice\SavePracticeSessionService;
 use App\Services\Practice\StartPracticeSessionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-
-use App\Http\Requests\PracticeSession\CompletePracticeSessionRequest;
-use App\Services\Practice\CompletePracticeSessionService;
-
-
-use App\Http\Requests\PracticeSession\IndexPracticeSessionRequest;
-use App\Http\Resources\PracticeSessionSummaryResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-
-use App\Http\Requests\PracticeSession\DeletePracticeSessionRequest;
-use App\Services\Practice\DeletePracticeSessionService;
 use Illuminate\Http\Response;
 
 class PracticeSessionController extends Controller
 {
-
-
     public function index(
         IndexPracticeSessionRequest $request
     ): AnonymousResourceCollection {
@@ -123,39 +117,39 @@ class PracticeSessionController extends Controller
             ->response();
     }
 
-        public function complete(
-            CompletePracticeSessionRequest $request,
-            int $id,
-            CompletePracticeSessionService $service
-        ): JsonResponse {
-            $data = $request->validated();
+    public function complete(
+        CompletePracticeSessionRequest $request,
+        int $id,
+        CompletePracticeSessionService $service
+    ): JsonResponse {
+        $data = $request->validated();
 
-            $session = $service->complete(
-                $request->user(),
-                $id,
-                (int) $data['revision']
-            );
+        $session = $service->complete(
+            $request->user(),
+            $id,
+            (int) $data['revision']
+        );
 
-            return (new PracticeSessionResource($session))
-                ->additional([
-                    'message' => 'Phiên luyện tập đã hoàn thành.',
-                ])
-                ->response();
-        }
-        public function destroy(
-            DeletePracticeSessionRequest $request,
-            int $id,
-            DeletePracticeSessionService $service
-        ): Response {
-            $data = $request->validated();
+        return (new PracticeSessionResource($session))
+            ->additional([
+                'message' => 'Phiên luyện tập đã hoàn thành.',
+            ])
+            ->response();
+    }
 
-            $service->delete(
-                $request->user(),
-                $id,
-                (int) $data['revision']
-            );
+    public function destroy(
+        DeletePracticeSessionRequest $request,
+        int $id,
+        DeletePracticeSessionService $service
+    ): Response {
+        $data = $request->validated();
 
-            return response()->noContent();
-        }
+        $service->delete(
+            $request->user(),
+            $id,
+            (int) $data['revision']
+        );
 
+        return response()->noContent();
+    }
 }

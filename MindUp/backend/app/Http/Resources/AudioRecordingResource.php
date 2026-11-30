@@ -2,11 +2,12 @@
 
 namespace App\Http\Resources;
 
+use App\Models\AudioRecording;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * @mixin \App\Models\AudioRecording
+ * @mixin AudioRecording
  */
 class AudioRecordingResource extends JsonResource
 {

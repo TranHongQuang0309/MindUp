@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ArgumentVersion extends Model
 {
-    
     public const UPDATED_AT = null;
 
     /**
@@ -35,7 +34,6 @@ class ArgumentVersion extends Model
         );
     }
 
-    
     public function audioRecording(): BelongsTo
     {
         return $this->belongsTo(

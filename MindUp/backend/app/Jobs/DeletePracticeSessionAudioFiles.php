@@ -14,12 +14,11 @@ class DeletePracticeSessionAudioFiles implements ShouldQueue
     public int $tries = 3;
 
     /**
-     * @param array<int, string> $paths
+     * @param  array<int, string>  $paths
      */
     public function __construct(
         public array $paths
-    ) {
-    }
+    ) {}
 
     public function backoff(): array
     {

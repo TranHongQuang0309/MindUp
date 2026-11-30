@@ -33,23 +33,15 @@ class CompletePracticeSessionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'revision.required' =>
-                'Thiếu số thứ tự cập nhật của phiên.',
-            'revision.integer' =>
-                'Số thứ tự cập nhật phải là số nguyên.',
-            'revision.min' =>
-                'Số thứ tự cập nhật không được nhỏ hơn 0.',
+            'revision.required' => 'Thiếu số thứ tự cập nhật của phiên.',
+            'revision.integer' => 'Số thứ tự cập nhật phải là số nguyên.',
+            'revision.min' => 'Số thứ tự cập nhật không được nhỏ hơn 0.',
 
-            'body.prohibited' =>
-                'Vui lòng lưu bài trước khi hoàn thành phiên.',
-            'notes.prohibited' =>
-                'Vui lòng lưu ghi chú trước khi hoàn thành phiên.',
-            'reference_sources.prohibited' =>
-                'Vui lòng lưu tài liệu tham khảo trước khi hoàn thành phiên.',
-            'status.prohibited' =>
-                'Không được tự chỉ định trạng thái.',
-            'completed_at.prohibited' =>
-                'Không được tự chỉ định thời điểm hoàn thành.',
+            'body.prohibited' => 'Vui lòng lưu bài trước khi hoàn thành phiên.',
+            'notes.prohibited' => 'Vui lòng lưu ghi chú trước khi hoàn thành phiên.',
+            'reference_sources.prohibited' => 'Vui lòng lưu tài liệu tham khảo trước khi hoàn thành phiên.',
+            'status.prohibited' => 'Không được tự chỉ định trạng thái.',
+            'completed_at.prohibited' => 'Không được tự chỉ định thời điểm hoàn thành.',
         ];
     }
 }

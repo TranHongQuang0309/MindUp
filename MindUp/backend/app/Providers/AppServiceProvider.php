@@ -2,9 +2,9 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -26,13 +26,13 @@ class AppServiceProvider extends ServiceProvider
             User $user,
             string $token
         ): string {
-    $query = http_build_query([
-        'token' => $token,
-        'email' => $user->getEmailForPasswordReset(),
-        ], '', '&', PHP_QUERY_RFC3986);
+            $query = http_build_query([
+                'token' => $token,
+                'email' => $user->getEmailForPasswordReset(),
+            ], '', '&', PHP_QUERY_RFC3986);
 
-    return rtrim(config('app.frontend_url'), '/')
-        .'/reset-password?'.$query;
+            return rtrim(config('app.frontend_url'), '/')
+                .'/reset-password?'.$query;
         });
     }
 }

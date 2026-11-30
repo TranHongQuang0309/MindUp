@@ -18,8 +18,7 @@ class StoreAudioRecordingService
 {
     public function __construct(
         private InspectAudioFileService $inspector
-    ) {
-    }
+    ) {}
 
     public function store(
         User $user,
@@ -91,7 +90,7 @@ class StoreAudioRecordingService
 
                 $argument = $session->argument()->firstOrFail();
 
-                $recording = new AudioRecording();
+                $recording = new AudioRecording;
                 $recording->argument()->associate($argument);
                 $recording->storage_path = $storedPath;
                 $recording->mime_type = $metadata['mime_type'];

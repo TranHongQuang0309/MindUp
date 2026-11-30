@@ -2,11 +2,12 @@
 
 namespace App\Http\Resources;
 
+use App\Models\PracticeSession;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * @mixin \App\Models\PracticeSession
+ * @mixin PracticeSession
  */
 class PracticeSessionResource extends JsonResource
 {
@@ -20,10 +21,8 @@ class PracticeSessionResource extends JsonResource
             'practice_content_id' => $this->practice_content_id,
 
             'content_title_snapshot' => $this->content_title_snapshot,
-            'content_description_snapshot' =>
-                $this->content_description_snapshot,
-            'content_guidance_snapshot' =>
-                $this->content_guidance_snapshot,
+            'content_description_snapshot' => $this->content_description_snapshot,
+            'content_guidance_snapshot' => $this->content_guidance_snapshot,
 
             'status' => $this->status,
             'revision' => $this->revision,
@@ -39,8 +38,7 @@ class PracticeSessionResource extends JsonResource
                 return [
                     'id' => $this->argument->id,
                     'body' => $this->argument->body,
-                    'current_recording_id' =>
-                        $this->argument->current_recording_id,
+                    'current_recording_id' => $this->argument->current_recording_id,
                 ];
             }),
 

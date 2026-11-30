@@ -24,7 +24,7 @@ return new class extends Migration
 
         DB::statement("ALTER TABLE ai_feedbacks ADD CONSTRAINT ai_feedbacks_response_check CHECK (btrim(response_text) <> '')");
 
-        DB::statement("ALTER TABLE ai_feedbacks ADD CONSTRAINT ai_feedbacks_time_check CHECK (responded_at >= requested_at)");
+        DB::statement('ALTER TABLE ai_feedbacks ADD CONSTRAINT ai_feedbacks_time_check CHECK (responded_at >= requested_at)');
     }
 
     public function down(): void

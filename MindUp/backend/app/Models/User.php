@@ -4,15 +4,13 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-
-use Illuminate\Database\Eloquent\Relations\HasMany;
-
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 #[Fillable(['full_name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -36,10 +34,10 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function practiceContents(): HasMany
     {
-    return $this->hasMany(
-        PracticeContent::class,
-        'created_by'
-    );
+        return $this->hasMany(
+            PracticeContent::class,
+            'created_by'
+        );
     }
 
     public function practiceSessions(): HasMany
@@ -49,5 +47,4 @@ class User extends Authenticatable implements MustVerifyEmail
             'user_id'
         );
     }
-    
 }

@@ -25,9 +25,9 @@ return new class extends Migration
             $table->unique(['argument_id', 'id'], 'audio_recordings_argument_id_id_unique');
         });
 
-        DB::statement("ALTER TABLE audio_recordings ADD CONSTRAINT audio_recordings_size_check CHECK (size_bytes > 0)");
+        DB::statement('ALTER TABLE audio_recordings ADD CONSTRAINT audio_recordings_size_check CHECK (size_bytes > 0)');
 
-        DB::statement("ALTER TABLE audio_recordings ADD CONSTRAINT audio_recordings_duration_check CHECK (duration_seconds IS NULL OR duration_seconds >= 0)");
+        DB::statement('ALTER TABLE audio_recordings ADD CONSTRAINT audio_recordings_duration_check CHECK (duration_seconds IS NULL OR duration_seconds >= 0)');
 
         DB::statement("ALTER TABLE audio_recordings ADD CONSTRAINT audio_recordings_status_check CHECK (transcription_status IN ('pending', 'processing', 'completed', 'failed'))");
 

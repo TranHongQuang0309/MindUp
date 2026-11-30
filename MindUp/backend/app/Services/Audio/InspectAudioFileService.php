@@ -135,7 +135,7 @@ class InspectAudioFileService
     }
 
     /**
-     * @param array<int, string> $formats
+     * @param  array<int, string>  $formats
      * @return array{extension: string, mime_type: string}
      */
     private function resolveFileType(array $formats): array

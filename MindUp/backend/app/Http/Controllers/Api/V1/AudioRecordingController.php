@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PracticeSession\StoreAudioRecordingRequest;
 use App\Http\Resources\AudioRecordingResource;
+use App\Models\PracticeSession;
 use App\Services\Audio\StoreAudioRecordingService;
 use Illuminate\Http\JsonResponse;
-
-use App\Models\PracticeSession;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -20,7 +20,7 @@ class AudioRecordingController extends Controller
         int $sessionId,
         StoreAudioRecordingService $service
     ): JsonResponse {
-        /** @var \Illuminate\Http\UploadedFile $file */
+        /** @var UploadedFile $file */
         $file = $request->file('audio');
 
         $recording = $service->store(
@@ -36,47 +36,48 @@ class AudioRecordingController extends Controller
             ->response()
             ->setStatusCode(201);
     }
-        public function file(
-    Request $request,
-    int $sessionId,
-    int $recordingId
-): BinaryFileResponse {
-    $session = PracticeSession::query()
-        ->where('user_id', $request->user()->id)
-        ->findOrFail($sessionId);
 
-    $argument = $session->argument()->firstOrFail();
+    public function file(
+        Request $request,
+        int $sessionId,
+        int $recordingId
+    ): BinaryFileResponse {
+        $session = PracticeSession::query()
+            ->where('user_id', $request->user()->id)
+            ->findOrFail($sessionId);
 
-    $recording = $argument->audioRecordings()
-        ->findOrFail($recordingId);
+        $argument = $session->argument()->firstOrFail();
 
-    $disk = Storage::disk(
-        config('media.audio_disk', 'local')
-    );
+        $recording = $argument->audioRecordings()
+            ->findOrFail($recordingId);
 
-    if (! $disk->exists($recording->storage_path)) {
-        abort(404, 'Tệp âm thanh không còn tồn tại.');
+        $disk = Storage::disk(
+            config('media.audio_disk', 'local')
+        );
+
+        if (! $disk->exists($recording->storage_path)) {
+            abort(404, 'Tệp âm thanh không còn tồn tại.');
+        }
+
+        $extension = pathinfo(
+            $recording->storage_path,
+            PATHINFO_EXTENSION
+        );
+
+        $response = response()->file(
+            $disk->path($recording->storage_path),
+            [
+                'Content-Type' => $recording->mime_type,
+                'Cache-Control' => 'private, no-store',
+                'X-Content-Type-Options' => 'nosniff',
+            ]
+        );
+
+        $response->setContentDisposition(
+            'inline',
+            'recording-'.$recording->id.'.'.$extension
+        );
+
+        return $response;
     }
-
-    $extension = pathinfo(
-        $recording->storage_path,
-        PATHINFO_EXTENSION
-    );
-
-    $response = response()->file(
-        $disk->path($recording->storage_path),
-        [
-            'Content-Type' => $recording->mime_type,
-            'Cache-Control' => 'private, no-store',
-            'X-Content-Type-Options' => 'nosniff',
-        ]
-    );
-
-    $response->setContentDisposition(
-        'inline',
-        'recording-'.$recording->id.'.'.$extension
-    );
-
-    return $response;
-}
 }

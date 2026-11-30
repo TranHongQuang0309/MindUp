@@ -80,7 +80,7 @@ class PracticeContentVerificationSeeder extends Seeder
                 ->first();
 
             if (! $content) {
-                $content = new PracticeContent();
+                $content = new PracticeContent;
             }
 
             $content->creator()->associate($item['owner']);

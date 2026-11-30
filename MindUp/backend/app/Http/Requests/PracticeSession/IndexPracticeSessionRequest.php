@@ -51,11 +51,9 @@ class IndexPracticeSessionRequest extends FormRequest
             'per_page.max' => 'Mỗi trang không được vượt quá 50 phiên.',
 
             'status.string' => 'Trạng thái phải là chuỗi ký tự.',
-            'status.in' =>
-                'Trạng thái chỉ được là in_progress hoặc completed.',
+            'status.in' => 'Trạng thái chỉ được là in_progress hoặc completed.',
 
-            'user_id.prohibited' =>
-                'Không được chỉ định tài khoản khác để xem lịch sử.',
+            'user_id.prohibited' => 'Không được chỉ định tài khoản khác để xem lịch sử.',
         ];
     }
 }

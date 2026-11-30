@@ -25,7 +25,7 @@ class StartPracticeSessionService
                 ->sharedLock()
                 ->findOrFail($contentId);
 
-            $session = new PracticeSession();
+            $session = new PracticeSession;
             $session->user()->associate($user);
             $session->practiceContent()->associate($content);
 
@@ -41,7 +41,7 @@ class StartPracticeSessionService
             $session->completed_at = null;
             $session->save();
 
-            $argument = new Argument();
+            $argument = new Argument;
             $argument->practiceSession()->associate($session);
             $argument->body = null;
             $argument->current_recording_id = null;

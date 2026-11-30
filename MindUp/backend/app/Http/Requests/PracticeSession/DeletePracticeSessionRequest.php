@@ -27,12 +27,9 @@ class DeletePracticeSessionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'revision.required' =>
-                'Thiếu số thứ tự cập nhật của phiên.',
-            'revision.integer' =>
-                'Số thứ tự cập nhật phải là số nguyên.',
-            'revision.min' =>
-                'Số thứ tự cập nhật không được nhỏ hơn 0.',
+            'revision.required' => 'Thiếu số thứ tự cập nhật của phiên.',
+            'revision.integer' => 'Số thứ tự cập nhật phải là số nguyên.',
+            'revision.min' => 'Số thứ tự cập nhật không được nhỏ hơn 0.',
         ];
     }
 }

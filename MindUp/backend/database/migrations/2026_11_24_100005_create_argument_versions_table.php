@@ -20,7 +20,7 @@ return new class extends Migration
             $table->unique(['argument_id', 'version_number']);
         });
 
-        DB::statement("ALTER TABLE argument_versions ADD CONSTRAINT argument_versions_number_check CHECK (version_number > 0)");
+        DB::statement('ALTER TABLE argument_versions ADD CONSTRAINT argument_versions_number_check CHECK (version_number > 0)');
 
         DB::statement("ALTER TABLE argument_versions ADD CONSTRAINT argument_versions_content_check CHECK (COALESCE(btrim(body_snapshot), '') <> '' OR audio_recording_id IS NOT NULL)");
     }

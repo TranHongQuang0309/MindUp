@@ -51,21 +51,16 @@ class StorePersonalPracticeContentRequest extends FormRequest
             'title.string' => 'Tiêu đề phải là chuỗi ký tự.',
             'title.max' => 'Tiêu đề không được vượt quá 255 ký tự.',
 
-            'description.required' =>
-                'Vui lòng nhập mô tả nội dung luyện tập.',
+            'description.required' => 'Vui lòng nhập mô tả nội dung luyện tập.',
             'description.string' => 'Mô tả phải là chuỗi ký tự.',
-            'description.max' =>
-                'Mô tả không được vượt quá 10.000 ký tự.',
+            'description.max' => 'Mô tả không được vượt quá 10.000 ký tự.',
 
             'guidance.string' => 'Gợi ý phải là chuỗi ký tự.',
             'guidance.max' => 'Gợi ý không được vượt quá 5.000 ký tự.',
 
-            'created_by.prohibited' =>
-                'Không được tự chỉ định người tạo nội dung.',
-            'scope.prohibited' =>
-                'Không được tự chỉ định phạm vi nội dung.',
-            'status.prohibited' =>
-                'Không được tự chỉ định trạng thái khi tạo nội dung.',
+            'created_by.prohibited' => 'Không được tự chỉ định người tạo nội dung.',
+            'scope.prohibited' => 'Không được tự chỉ định phạm vi nội dung.',
+            'status.prohibited' => 'Không được tự chỉ định trạng thái khi tạo nội dung.',
         ];
     }
 }

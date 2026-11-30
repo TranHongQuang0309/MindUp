@@ -83,10 +83,8 @@ class ResetPasswordRequest extends FormRequest
             'password.string' => 'Mật khẩu phải là chuỗi ký tự.',
             'password.confirmed' => 'Mật khẩu xác nhận không khớp.',
 
-            'password_confirmation.required' =>
-                'Vui lòng nhập lại mật khẩu mới.',
-            'password_confirmation.string' =>
-                'Mật khẩu xác nhận phải là chuỗi ký tự.',
+            'password_confirmation.required' => 'Vui lòng nhập lại mật khẩu mới.',
+            'password_confirmation.string' => 'Mật khẩu xác nhận phải là chuỗi ký tự.',
         ];
     }
 }

@@ -14,7 +14,7 @@ class RegisterController extends Controller
     {
         $data = $request->validated();
 
-        $user = new User();
+        $user = new User;
         $user->full_name = $data['full_name'];
         $user->email = $data['email'];
         $user->password = $data['password'];

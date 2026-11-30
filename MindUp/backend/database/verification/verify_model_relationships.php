@@ -29,7 +29,7 @@ use Illuminate\Support\Str;
 
     try {
         // 1. Tạo tài khoản thử, không sử dụng tài khoản hiện có.
-        $user = new User();
+        $user = new User;
         $user->full_name = 'Kiểm thử quan hệ MindUp';
         $user->email = 'model-check-'.Str::uuid().'@example.invalid';
         $user->password = Str::random(40);
@@ -38,7 +38,7 @@ use Illuminate\Support\Str;
         $user->save();
 
         // 2. Tạo nội dung luyện tập.
-        $content = new PracticeContent();
+        $content = new PracticeContent;
         $content->creator()->associate($user);
         $content->title = 'Sinh viên có nên đi làm thêm?';
         $content->description = 'Trình bày quan điểm của bạn.';
@@ -48,7 +48,7 @@ use Illuminate\Support\Str;
         $content->save();
 
         // 3. Tạo phiên và ghi nhận nội dung tại thời điểm bắt đầu.
-        $session = new PracticeSession();
+        $session = new PracticeSession;
         $session->user()->associate($user);
         $session->practiceContent()->associate($content);
         $session->content_title_snapshot = $content->title;
@@ -61,7 +61,7 @@ use Illuminate\Support\Str;
         $session->save();
 
         // 4. Tạo bài lập luận hiện tại.
-        $argument = new Argument();
+        $argument = new Argument;
         $argument->practiceSession()->associate($session);
         $argument->body = 'Theo tôi, sinh viên có thể đi làm thêm '
             .'nếu cân đối được thời gian học.';
@@ -69,7 +69,7 @@ use Illuminate\Support\Str;
 
         // 5. Tạo thông tin bản ghi âm thử.
         // Không tạo hoặc đọc tệp âm thanh trên ổ đĩa.
-        $recording = new AudioRecording();
+        $recording = new AudioRecording;
         $recording->argument()->associate($argument);
         $recording->storage_path = 'verification/not-a-real-file.webm';
         $recording->mime_type = 'audio/webm';
@@ -83,7 +83,7 @@ use Illuminate\Support\Str;
         $argument->save();
 
         // 6. Ghi nhận phiên bản bài lập luận.
-        $version = new ArgumentVersion();
+        $version = new ArgumentVersion;
         $version->argument()->associate($argument);
         $version->version_number = 1;
         $version->body_snapshot = $argument->body;
@@ -102,7 +102,7 @@ use Illuminate\Support\Str;
         ]);
 
         // 8. Lưu kết quả AI giả lập, không gọi dịch vụ bên ngoài.
-        $feedback = new AIFeedback();
+        $feedback = new AIFeedback;
         $feedback->argument()->associate($argument);
         $feedback->input_text = $argument->body;
         $feedback->response_text =
@@ -135,52 +135,42 @@ use Illuminate\Support\Str;
             ->findOrFail($session->id);
 
         $checks = [
-            'Tài khoản sở hữu phiên' =>
-                $loaded->user->is($user),
+            'Tài khoản sở hữu phiên' => $loaded->user->is($user),
 
-            'Nội dung và người tạo' =>
-                $loaded->practiceContent->is($content)
+            'Nội dung và người tạo' => $loaded->practiceContent->is($content)
                 && $loaded->practiceContent->creator->is($user),
 
-            'Bài lập luận và phiên' =>
-                $loaded->argument->is($argument)
+            'Bài lập luận và phiên' => $loaded->argument->is($argument)
                 && $loaded->argument->practiceSession->is($session),
 
-            'Bản ghi âm hiện tại' =>
-                $loaded->argument->currentRecording->is($recording),
+            'Bản ghi âm hiện tại' => $loaded->argument->currentRecording->is($recording),
 
-            'Danh sách bản ghi và bài sở hữu' =>
-                $loaded->argument->audioRecordings->count() === 1
+            'Danh sách bản ghi và bài sở hữu' => $loaded->argument->audioRecordings->count() === 1
                 && $loaded->argument->audioRecordings
                     ->first()->argument->is($argument),
 
-            'Phiên bản và bản ghi âm' =>
-                $loaded->argument->versions->count() === 1
+            'Phiên bản và bản ghi âm' => $loaded->argument->versions->count() === 1
                 && $loaded->argument->versions
                     ->first()->audioRecording->is($recording)
                 && $loaded->argument->versions
                     ->first()->argument->is($argument),
 
-            'Ghi chú của phiên' =>
-                $loaded->notes->count() === 1
+            'Ghi chú của phiên' => $loaded->notes->count() === 1
                 && $loaded->notes->first()->is($note)
                 && $loaded->notes->first()->practiceSession->is($session),
 
-            'Nguồn tham khảo của phiên' =>
-                $loaded->referenceSources->count() === 1
+            'Nguồn tham khảo của phiên' => $loaded->referenceSources->count() === 1
                 && $loaded->referenceSources->first()->is($source)
                 && $loaded->referenceSources
                     ->first()->practiceSession->is($session),
 
-            'Câu hỏi AI và nội dung đã gửi' =>
-                $loaded->argument->aiFeedbacks->count() === 1
+            'Câu hỏi AI và nội dung đã gửi' => $loaded->argument->aiFeedbacks->count() === 1
                 && $loaded->argument->aiFeedbacks
                     ->first()->argument->is($argument)
                 && $loaded->argument->aiFeedbacks
                     ->first()->input_text === $argument->body,
 
-            'Các quan hệ ngược' =>
-                $user->practiceContents()->whereKey($content->id)->exists()
+            'Các quan hệ ngược' => $user->practiceContents()->whereKey($content->id)->exists()
                 && $user->practiceSessions()->whereKey($session->id)->exists()
                 && $content->practiceSessions()->whereKey($session->id)->exists()
                 && $recording->argumentVersions()

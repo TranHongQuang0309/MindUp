@@ -27,13 +27,13 @@ return new class extends Migration
 
         DB::statement("ALTER TABLE practice_sessions ADD CONSTRAINT practice_sessions_status_check CHECK (status IN ('in_progress', 'completed'))");
 
-        DB::statement("ALTER TABLE practice_sessions ADD CONSTRAINT practice_sessions_revision_check CHECK (revision >= 0)");
+        DB::statement('ALTER TABLE practice_sessions ADD CONSTRAINT practice_sessions_revision_check CHECK (revision >= 0)');
 
         DB::statement("ALTER TABLE practice_sessions ADD CONSTRAINT practice_sessions_completion_check CHECK ((status = 'completed') = (completed_at IS NOT NULL))");
 
-        DB::statement("ALTER TABLE practice_sessions ADD CONSTRAINT practice_sessions_last_saved_check CHECK (last_saved_at IS NULL OR last_saved_at >= started_at)");
+        DB::statement('ALTER TABLE practice_sessions ADD CONSTRAINT practice_sessions_last_saved_check CHECK (last_saved_at IS NULL OR last_saved_at >= started_at)');
 
-        DB::statement("ALTER TABLE practice_sessions ADD CONSTRAINT practice_sessions_completed_time_check CHECK (completed_at IS NULL OR completed_at >= started_at)");
+        DB::statement('ALTER TABLE practice_sessions ADD CONSTRAINT practice_sessions_completed_time_check CHECK (completed_at IS NULL OR completed_at >= started_at)');
 
         DB::statement("ALTER TABLE practice_sessions ADD CONSTRAINT practice_sessions_title_check CHECK (btrim(content_title_snapshot) <> '')");
 

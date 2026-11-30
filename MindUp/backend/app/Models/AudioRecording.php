@@ -37,12 +37,12 @@ class AudioRecording extends Model
             'argument_id'
         );
     }
+
     public function argumentVersions(): HasMany
     {
-    return $this->hasMany(
-        ArgumentVersion::class,
-        'audio_recording_id'
-    );
+        return $this->hasMany(
+            ArgumentVersion::class,
+            'audio_recording_id'
+        );
     }
-    
 }

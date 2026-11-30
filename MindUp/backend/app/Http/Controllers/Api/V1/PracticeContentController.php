@@ -51,5 +51,4 @@ class PracticeContentController extends Controller
 
         return new PracticeContentResource($content);
     }
-    
 }

@@ -60,7 +60,7 @@ class DeletePracticeSessionService
     }
 
     /**
-     * @param array<int, string> $paths
+     * @param  array<int, string>  $paths
      */
     private function enqueueFileCleanup(array $paths): void
     {

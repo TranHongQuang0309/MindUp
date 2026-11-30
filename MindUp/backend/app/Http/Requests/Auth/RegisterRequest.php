@@ -79,8 +79,7 @@ class RegisterRequest extends FormRequest
 
             'role.prohibited' => 'Không được tự chỉ định quyền tài khoản.',
             'status.prohibited' => 'Không được tự chỉ định trạng thái tài khoản.',
-            'email_verified_at.prohibited' =>
-                'Không được tự xác định trạng thái xác minh email.',
+            'email_verified_at.prohibited' => 'Không được tự xác định trạng thái xác minh email.',
         ];
     }
 }

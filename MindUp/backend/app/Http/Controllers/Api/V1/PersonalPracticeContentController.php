@@ -3,44 +3,41 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PracticeContent\IndexPracticeContentRequest;
 use App\Http\Requests\PracticeContent\StorePersonalPracticeContentRequest;
+use App\Http\Requests\PracticeContent\UpdatePersonalPracticeContentRequest;
+use App\Http\Requests\PracticeContent\UpdatePersonalPracticeContentStatusRequest;
 use App\Http\Resources\PracticeContentResource;
 use App\Models\PracticeContent;
 use Illuminate\Http\JsonResponse;
-
-use App\Http\Requests\PracticeContent\IndexPracticeContentRequest;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-
-use App\Http\Requests\PracticeContent\UpdatePersonalPracticeContentRequest;
 use Illuminate\Http\Request;
-
-use App\Http\Requests\PracticeContent\UpdatePersonalPracticeContentStatusRequest;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class PersonalPracticeContentController extends Controller
 {
-
     public function index(
         IndexPracticeContentRequest $request
-        ): AnonymousResourceCollection {
-            $data = $request->validated();
-            $perPage = (int) ($data['per_page'] ?? 12);
+    ): AnonymousResourceCollection {
+        $data = $request->validated();
+        $perPage = (int) ($data['per_page'] ?? 12);
 
-            $contents = PracticeContent::query()
-                ->where('created_by', $request->user()->id)
-                ->where('scope', 'private')
-                ->orderByDesc('created_at')
-                ->orderByDesc('id')
-                ->paginate($perPage)
-                ->withQueryString();
+        $contents = PracticeContent::query()
+            ->where('created_by', $request->user()->id)
+            ->where('scope', 'private')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate($perPage)
+            ->withQueryString();
 
-            return PracticeContentResource::collection($contents);
-        }
+        return PracticeContentResource::collection($contents);
+    }
+
     public function store(
         StorePersonalPracticeContentRequest $request
     ): JsonResponse {
         $data = $request->validated();
 
-        $content = new PracticeContent();
+        $content = new PracticeContent;
         $content->creator()->associate($request->user());
         $content->title = $data['title'];
         $content->description = $data['description'];
@@ -122,7 +119,6 @@ class PersonalPracticeContentController extends Controller
             ->response();
     }
 
-
     private function findOwnedContent(
         int $id,
         int $userId
@@ -132,5 +128,4 @@ class PersonalPracticeContentController extends Controller
             ->where('scope', 'private')
             ->findOrFail($id);
     }
-    
 }

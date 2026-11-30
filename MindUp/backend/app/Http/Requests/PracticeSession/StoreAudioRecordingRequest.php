@@ -42,19 +42,14 @@ class StoreAudioRecordingRequest extends FormRequest
         return [
             'audio.required' => 'Vui lòng cung cấp tệp âm thanh.',
             'audio.file' => 'Dữ liệu tải lên phải là một tệp.',
-            'audio.uploaded' =>
-                'Không thể nhận tệp. Vui lòng kiểm tra dung lượng và thử lại.',
+            'audio.uploaded' => 'Không thể nhận tệp. Vui lòng kiểm tra dung lượng và thử lại.',
             'audio.max' => 'Tệp âm thanh không được vượt quá 25 MiB.',
-            'audio.mimetypes' =>
-                'Định dạng tệp chưa được hỗ trợ. '
+            'audio.mimetypes' => 'Định dạng tệp chưa được hỗ trợ. '
                 .'Vui lòng dùng MP3, WAV, OGG, WebM hoặc M4A/MP4.',
 
-            'argument_id.prohibited' =>
-                'Không được tự chỉ định bài lập luận.',
-            'storage_path.prohibited' =>
-                'Không được tự chỉ định đường dẫn lưu tệp.',
-            'transcription_status.prohibited' =>
-                'Không được tự chỉ định trạng thái chuyển lời nói thành văn bản.',
+            'argument_id.prohibited' => 'Không được tự chỉ định bài lập luận.',
+            'storage_path.prohibited' => 'Không được tự chỉ định đường dẫn lưu tệp.',
+            'transcription_status.prohibited' => 'Không được tự chỉ định trạng thái chuyển lời nói thành văn bản.',
         ];
     }
 }
