@@ -81,19 +81,23 @@ Quality check:
 
 ## 5. Current Task
 
-Task ID: BE-013
+Task ID: DOC-API
 
-Task name: AI Feedback
+Task name: OpenAPI and Swagger UI
 
 Status: COMPLETED
 
 Verification:
-- Contract reconciled with argument versions, database queue and shared Gemini quota.
-- Version-scoped APIs, async processing, persisted inputs/results and safe retries are implemented.
-- Targeted suite: 7 passed, 63 assertions.
-- Full suite: 90 passed, 986 assertions; Pint and Composer validation passed.
-- Live Gemini provider check returned exactly three valid Vietnamese exploratory questions for synthetic input.
-- Commits: `2ea5921`, `26671f5`; documentation commit is recorded in the final report.
+- OpenAPI 3.0.3 covers all 48 registered `/api/v1` operations plus Sanctum CSRF.
+- Swagger UI and the YAML endpoint are served from the Laravel origin.
+- Local/testing access is enabled by default; non-local access is disabled by default
+  and requires an active, verified admin whenever explicitly enabled.
+- Redocly validation and automated route/operationId coverage passed.
+- Documentation Feature Tests: 3 passed, 27 assertions.
+- Full suite: 93 passed, 1013 assertions; Pint, Composer validation and Vite build passed.
+- Browser automation was blocked by a local Windows runtime permission error;
+  direct HTTP checks returned 200 for both UI and YAML.
+- Commit hashes are recorded in the final report.
 
 ## 6. Verified Tasks
 
@@ -182,3 +186,14 @@ Do not invent test results or commit hashes.
 - Reused shared Gemini project quotas and added configurable per-user request limits.
 - Verified idempotency, audio prerequisites, stale-attempt protection and practice-state invariants.
 - Full suite: 90 passed, 986 assertions; Pint and Composer validation passed.
+
+### 2026-12-01 - OpenAPI and Swagger UI
+
+- Added OpenAPI 3.0.3 as the single machine-readable API contract.
+- Documented authentication, ownership, validation, pagination, multipart audio,
+  async Transcription/AI states and administration APIs.
+- Added same-origin Swagger UI with a CSRF request interceptor and no external validator.
+- Added production-safe documentation access control and private/no-store YAML delivery.
+- Added Redocly validation, route coverage checks and documentation Feature Tests.
+- Verified 93 tests with 1013 assertions on isolated PostgreSQL; Pint, Composer,
+  OpenAPI validation, route coverage and Vite build passed.

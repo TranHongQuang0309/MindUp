@@ -1,39 +1,59 @@
 
-# MindUp - REST API Specification
+# MindUp API Documentation
 
-## 1. API Overview
+## 1. Nguồn hợp đồng API
 
-Backend: Laravel PHP
+Đặc tả [OpenAPI 3.0.3](./openapi.yaml) là nguồn tài liệu máy đọc duy nhất cho
+Backend MindUp. Swagger UI đọc trực tiếp tệp này; repository không duy trì một
+bộ PHP annotations song song.
 
-Format: JSON
+- Swagger UI: `/api/documentation`
+- OpenAPI YAML: `/api/documentation/openapi.yaml`
+- Base API: `/api/v1`
+- Format: JSON; riêng audio file trả binary.
+- Authentication: Laravel Sanctum stateful cookie/session.
 
-Base URL:
-`/api/v1`
+Danh sách module bên dưới chỉ là bản tóm tắt để định hướng. Method, validation,
+request/response schema, status code và ví dụ chính xác nằm trong OpenAPI.
 
-Authentication:
-Laravel Sanctum stateful session authentication. Business routes require
-`auth:sanctum`, an active account and a verified email address.
+## 2. Khởi chạy Swagger UI
 
-## 2. API Conventions
+Từ thư mục `backend`:
 
-Document existing conventions for:
+```bash
+npm install
+npm run build
+php artisan serve
+```
 
-- Authentication headers or cookies.
-- Request validation.
-- Success responses.
-- Error responses.
-- Pagination.
-- Revision conflicts.
-- Resource ownership.
-- File upload.
-- Private audio access.
+Mở `http://localhost:8000/api/documentation`. Documentation mặc định bật ở
+local/testing và tắt ở môi trường khác. Cấu hình tùy chọn:
 
-Do not introduce new response formats
-without reviewing existing API contracts.
+```dotenv
+API_DOCUMENTATION_ENABLED=true
+```
+
+Ở môi trường không phải local/testing, khi được bật, cả UI lẫn YAML luôn chỉ
+cho phiên admin active, verified truy cập.
+
+### Sanctum cookie và CSRF
+
+MindUp không dùng Bearer/JWT. Cookie phiên mặc định hiện tại là
+`mindup-session`, có thể đổi bằng `SESSION_COOKIE`.
+
+1. Gọi `GET /sanctum/csrf-cookie`.
+2. Gọi `POST /api/v1/auth/login`.
+3. Thử API bảo vệ trong cùng cửa sổ Swagger.
+4. Gọi `POST /api/v1/auth/logout`.
+5. Gọi lại endpoint CSRF trước lần đăng nhập tiếp theo.
+
+Swagger đọc cookie `XSRF-TOKEN` hiện tại, URL-decode và gắn header
+`X-XSRF-TOKEN` cho POST/PUT/PATCH/DELETE cùng origin. UI không tự gán Cookie
+hoặc Origin, không lưu token vào localStorage và không tự gửi lại mutation khi
+gặp 419. Postman và trình duyệt dùng cookie jar riêng. Host/port đang mở Swagger
+phải nằm trong `SANCTUM_STATEFUL_DOMAINS`.
 
 ## 3. HTTP Status Codes
-
-Document actual usage in the implementation.
 
 Common HTTP status codes:
 
@@ -51,8 +71,9 @@ Common HTTP status codes:
 
 ## 4. API Modules
 
-Audit date: 2026-11-30. Routes below are registered in `routes/api.php`.
-Implementation status does not imply automated business-test coverage.
+Routes dưới đây được đăng ký trong `routes/api.php`. OpenAPI hiện đối chiếu đủ
+48 method/path `/api/v1` từ `route:list`, đồng thời mô tả route CSRF của Sanctum.
+Chủ ý loại trừ `/`, `/up`, UI/spec documentation và asset nội bộ.
 
 ### 4.1 Authentication
 
@@ -227,57 +248,35 @@ the same safe `creator` shape (`id`, `full_name`) as the current argument.
 - Audio upload is multipart form data, limited to 25 MiB and validated by
   MIME type plus server-side file inspection.
 - Business modules have feature-test and cross-module integration evidence on
-  isolated PostgreSQL. The verified code milestone is `160d41e`.
+  isolated PostgreSQL.
 - Laravel HTTP tests disable CSRF validation. Sanctum's browser-level
   `/sanctum/csrf-cookie` exchange must be verified manually with HTTP/Postman;
   successful feature tests are not treated as CSRF evidence.
 - Deployment and queue operating requirements are documented in
   `docs/BACKEND_DEPLOYMENT.md`.
 
-## 5. Endpoint Documentation Template
+## 5. Validate và cập nhật OpenAPI
 
-### Endpoint Name
+Chạy từ `backend`:
 
-Status: UNVERIFIED
+```bash
+npm run openapi:check
+php artisan test tests/Feature/Documentation/ApiDocumentationTest.php
+```
 
-Method:
-Actual HTTP method.
+`openapi:check` chạy Redocly để kiểm tra syntax, schema và `$ref`, sau đó kiểm
+tra operationId duy nhất và so sánh mọi method/path với `route:list`.
 
-Path:
-Actual route URI.
+Khi API thay đổi:
 
-Controller:
-Actual controller and method.
+1. Cập nhật route/controller/FormRequest/Resource và tests.
+2. Cập nhật `docs/openapi.yaml` trong cùng thay đổi.
+3. Chạy OpenAPI checks, targeted tests, full suite, Pint và Vite build.
+4. Kiểm thử browser/Swagger thủ công cho cookie, CSRF, upload, audio Range hoặc
+   queue khi contract liên quan các phần này.
 
-Authentication:
-Actual middleware.
-
-Authorization:
-Actual permission and ownership rules.
-
-Path Parameters:
-Document name, type and constraints.
-
-Query Parameters:
-Document pagination and filters.
-
-Request Body:
-Actual JSON or multipart schema.
-
-Validation:
-Rules from implementation.
-
-Success Response:
-Actual HTTP status and response schema.
-
-Error Responses:
-Actual status codes and error payloads.
-
-Business Rules:
-Relevant business constraints.
-
-Automated Tests:
-Actual test file and test methods.
+BE-013 hiện trả đúng ba câu hỏi trong `data.questions`. Đây là contract thực tế
+được xác nhận bởi provider, Resource và tests; không phải một câu hỏi mỗi request.
 
 ## 6. Synchronization Rules
 
@@ -290,3 +289,5 @@ Actual test file and test methods.
 - Do not document an endpoint as implemented
   unless verified from source code.
 - Update documentation whenever an API changes.
+- Redocly/Feature Tests không thay thế browser test cho Sanctum cookie, CSRF,
+  upload file, audio Range hoặc Gemini thật.
