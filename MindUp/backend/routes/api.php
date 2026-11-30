@@ -86,11 +86,6 @@ Route::prefix('v1')
             ->whereNumber('id')
             ->name('practice-contents.show');
 
-        Route::post(
-            '/my/practice-contents',
-            [PersonalPracticeContentController::class, 'store']
-        )->name('my.practice-contents.store');
-
         Route::get(
             '/my/practice-contents',
             [PersonalPracticeContentController::class, 'index']
