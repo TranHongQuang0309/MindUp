@@ -23,21 +23,21 @@ tested, reviewed and committed where applicable.
 | ID | Module | Status |
 |---|---|---|
 | BE-000 | Backend Audit | COMPLETED |
-| BE-001 | Foundation | UNVERIFIED |
-| BE-002 | Authentication | UNVERIFIED |
-| BE-003 | User Management | UNVERIFIED |
-| BE-004 | Practice Content | UNVERIFIED |
-| BE-005 | Practice Session | UNVERIFIED |
-| BE-006 | Argument | UNVERIFIED |
-| BE-007 | Argument Version | UNVERIFIED |
-| BE-008 | Practice History | UNVERIFIED |
-| BE-009 | Audio Recording | UNVERIFIED |
-| BE-010 | Note Management | TODO |
-| BE-011 | Reference Source | TODO |
+| BE-001 | Foundation | COMPLETED |
+| BE-002 | Authentication | COMPLETED |
+| BE-003 | User Management | COMPLETED |
+| BE-004 | Practice Content | COMPLETED |
+| BE-005 | Practice Session | COMPLETED |
+| BE-006 | Argument | COMPLETED |
+| BE-007 | Argument Version | COMPLETED |
+| BE-008 | Practice History | COMPLETED |
+| BE-009 | Audio Recording | COMPLETED |
+| BE-010 | Note Management | COMPLETED |
+| BE-011 | Reference Source | COMPLETED |
 | BE-012 | Transcription | BLOCKED |
 | BE-013 | AI Feedback | BLOCKED |
-| BE-014 | Administration | TODO |
-| BE-015 | Integration Testing | TODO |
+| BE-014 | Administration | COMPLETED |
+| BE-015 | Integration Testing | COMPLETED |
 | BE-016 | Backend Finalization | TODO |
 
 ## 4. Task Specifications
@@ -154,7 +154,7 @@ Acceptance Criteria:
 
 ### BE-012: Speech Transcription
 
-Status: UNVERIFIED
+Status: BLOCKED
 
 Prerequisite:
 Approve transcription engine and integration design.
@@ -168,7 +168,7 @@ Requirements:
 
 ### BE-013: AI Feedback
 
-Status: UNVERIFIED
+Status: BLOCKED
 
 Prerequisite:
 Approve AI provider and response requirements.
@@ -179,6 +179,19 @@ Requirements:
 - Allow feedback retrieval.
 - Handle service failures.
 - Preserve normal practice workflow.
+
+### BE-015: Integration Testing
+
+Status: COMPLETED
+
+Verification summary (2026-11-30):
+- Cross-module practice workflow, snapshots, lifecycle and revisions verified.
+- Shared-content availability transitions verified against existing sessions.
+- Text, audio and combined arguments verified with recording isolation.
+- Session deletion queues cleanup only for files owned by the deleted session.
+- Real HTTP session logout, account locking and password-reset revocation verified.
+- Browser-level Sanctum CSRF exchange still requires manual HTTP verification.
+- Verified code milestone: `160d41e`.
 
 ## 5. Definition of Done
 

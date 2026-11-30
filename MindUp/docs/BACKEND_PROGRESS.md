@@ -8,8 +8,8 @@ Project: MindUp
 Last known branch:
 feature/backend-setup
 
-Last known commit:
-8e1fcb3
+Last verified code milestone:
+160d41e
 
 Actual branch and HEAD must be verified
 at the beginning of each development session.
@@ -81,16 +81,19 @@ Quality check:
 
 ## 5. Current Task
 
-Task ID: BE-001
+Task ID: BE-015
 
-Task name: Foundation
+Task name: Integration Testing
 
-Status: TODO
+Status: COMPLETED
 
-Objectives:
-- Provide a working isolated database test runtime.
-- Verify migrations and model relationships.
-- Establish business feature test infrastructure.
+Verification:
+- Isolated PostgreSQL `mindup_testing` guard is active.
+- Cross-module workflows, revisions, audio cleanup isolation and real HTTP
+  session revocation are covered.
+- Full suite: 70 passed, 781 assertions; no skipped tests.
+- Laravel Pint: passed.
+- Commits: `dbc000e`, `160d41e`.
 
 ## 6. Verified Tasks
 
@@ -114,25 +117,18 @@ Objectives:
 
 ## 7. Known Issues and Blockers
 
-- Database-backed tests are blocked because PDO SQLite is unavailable.
-- Existing migrations contain PostgreSQL-specific constraint statements;
-  compatibility with the configured SQLite test connection is unverified.
-- The route file registers `POST /api/v1/my/practice-contents` twice.
-- No automated tests cover authentication or business APIs.
-- Note and reference source standalone CRUD endpoints are missing.
-- User profile management and administration endpoints are missing.
-- Transcription engine requires verification
-  or an approved technical decision.
-- AI integration requires verification
-  or an approved technical decision.
+- BE-012 remains blocked pending an approved transcription engine and design.
+- BE-013 remains blocked pending an approved AI provider and response contract.
+- Laravel HTTP tests disable CSRF validation; the browser-level Sanctum
+  CSRF-cookie exchange requires manual HTTP/Postman verification.
+- Audio integration tests use fake storage, mocked file inspection and a fake
+  queue bus; no real recording or paid external service is used.
 
 ## 8. Next Actions
 
-1. Complete BE-001 by enabling an isolated database-backed test runtime.
-2. Add migration and relationship verification tests.
-3. Verify implemented modules in dependency order.
-4. Implement missing standalone note and reference source APIs.
-5. Obtain technical approval before transcription or AI integration.
+1. Perform the manual Sanctum cookie and CSRF verification checklist.
+2. Obtain technical approval before transcription or AI integration.
+3. Complete BE-016 finalization after remaining approved modules.
 
 ## 9. Development Log
 
@@ -147,3 +143,13 @@ Do not invent test results or commit hashes.
 - Confirmed PHPUnit isolation settings but found PDO SQLite unavailable.
 - Identified missing APIs and duplicated personal-content route.
 - Normalized the existing PHP codebase with Laravel Pint.
+
+### 2026-11-30 - BE-015 Integration Testing
+
+- Verified the complete practice workflow through history and completion.
+- Verified shared-content availability transitions and snapshot preservation.
+- Verified atomic revision conflicts across sessions, notes and references.
+- Verified text/audio combinations, ownership isolation and scoped cleanup jobs.
+- Verified logout, lock/unlock and password-reset revocation with real sessions.
+- Fixed PostgreSQL timestamp round trips by setting the connection timezone UTC.
+- Verified code milestone: `160d41e`.

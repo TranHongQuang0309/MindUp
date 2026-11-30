@@ -58,34 +58,36 @@ Implementation status does not imply automated business-test coverage.
 
 | Method | Path | Status |
 |---|---|---|
-| POST | `/auth/register` | IMPLEMENTED, UNVERIFIED |
-| POST | `/auth/login` | IMPLEMENTED, UNVERIFIED |
-| POST | `/auth/logout` | IMPLEMENTED, UNVERIFIED |
-| GET | `/auth/me` | IMPLEMENTED, UNVERIFIED |
-| POST | `/auth/email/verification-notification` | IMPLEMENTED, UNVERIFIED |
-| GET | `/auth/email/verify/{id}/{hash}` | IMPLEMENTED, UNVERIFIED |
-| POST | `/auth/forgot-password` | IMPLEMENTED, UNVERIFIED |
-| POST | `/auth/reset-password` | IMPLEMENTED, UNVERIFIED |
+| POST | `/auth/register` | VERIFIED |
+| POST | `/auth/login` | VERIFIED |
+| POST | `/auth/logout` | VERIFIED |
+| GET | `/auth/me` | VERIFIED |
+| POST | `/auth/email/verification-notification` | VERIFIED |
+| GET | `/auth/email/verify/{id}/{hash}` | VERIFIED |
+| POST | `/auth/forgot-password` | VERIFIED |
+| POST | `/auth/reset-password` | VERIFIED |
 
 ### 4.2 User Management
 
-- Current account data is returned by `GET /auth/me`.
-- Dedicated profile update and authenticated password-change APIs are missing.
+- `GET /auth/me` returns the current account.
+- `PATCH /auth/me` updates `full_name` and email under the approved rules.
+- `PUT /auth/password` changes the password and revokes other sessions while
+  preserving the current session.
 
 ### 4.3 Practice Content
 
 | Method | Path | Status |
 |---|---|---|
-| GET | `/practice-contents` | IMPLEMENTED, UNVERIFIED |
-| GET | `/practice-contents/random` | IMPLEMENTED, UNVERIFIED |
-| GET | `/practice-contents/{id}` | IMPLEMENTED, UNVERIFIED |
-| GET | `/my/practice-contents` | IMPLEMENTED, UNVERIFIED |
-| POST | `/my/practice-contents` | IMPLEMENTED, UNVERIFIED; route duplicated in source |
-| GET | `/my/practice-contents/{id}` | IMPLEMENTED, UNVERIFIED |
-| PATCH | `/my/practice-contents/{id}` | IMPLEMENTED, UNVERIFIED |
-| PATCH | `/my/practice-contents/{id}/status` | IMPLEMENTED, UNVERIFIED |
+| GET | `/practice-contents` | VERIFIED |
+| GET | `/practice-contents/random` | VERIFIED |
+| GET | `/practice-contents/{id}` | VERIFIED |
+| GET | `/my/practice-contents` | VERIFIED |
+| POST | `/my/practice-contents` | VERIFIED |
+| GET | `/my/practice-contents/{id}` | VERIFIED |
+| PATCH | `/my/practice-contents/{id}` | VERIFIED |
+| PATCH | `/my/practice-contents/{id}/status` | VERIFIED |
 
-Shared-content administration is missing.
+Shared-content administration is available under `/admin/practice-contents`.
 
 Practice-content responses include a safe `creator` object containing only
 `id` and `full_name`. The existing scalar `created_by` field remains in admin
@@ -95,12 +97,12 @@ responses for backward compatibility.
 
 | Method | Path | Status |
 |---|---|---|
-| POST | `/practice-sessions` | IMPLEMENTED, UNVERIFIED |
-| GET | `/practice-sessions/{id}` | IMPLEMENTED, UNVERIFIED |
-| PATCH | `/practice-sessions/{id}` | IMPLEMENTED, UNVERIFIED |
-| POST | `/practice-sessions/{id}/complete` | IMPLEMENTED, UNVERIFIED |
-| DELETE | `/practice-sessions/{id}` | IMPLEMENTED, UNVERIFIED |
-| GET | `/practice-sessions` | IMPLEMENTED, UNVERIFIED |
+| POST | `/practice-sessions` | VERIFIED |
+| GET | `/practice-sessions/{id}` | VERIFIED |
+| PATCH | `/practice-sessions/{id}` | VERIFIED |
+| POST | `/practice-sessions/{id}/complete` | VERIFIED |
+| DELETE | `/practice-sessions/{id}` | VERIFIED |
+| GET | `/practice-sessions` | VERIFIED |
 
 ### 4.5 Argument
 
@@ -116,8 +118,8 @@ responses for backward compatibility.
 
 | Method | Path | Status |
 |---|---|---|
-| POST | `/practice-sessions/{sessionId}/audio-recordings` | IMPLEMENTED, UNVERIFIED |
-| GET | `/practice-sessions/{sessionId}/audio-recordings/{recordingId}/file` | IMPLEMENTED, UNVERIFIED |
+| POST | `/practice-sessions/{sessionId}/audio-recordings` | VERIFIED |
+| GET | `/practice-sessions/{sessionId}/audio-recordings/{recordingId}/file` | VERIFIED |
 
 Selection and deselection use `current_recording_id` in the session update
 payload. Files use the private local disk and retrieval applies ownership
@@ -125,15 +127,27 @@ scoping plus `private, no-store` response caching.
 
 ### 4.7 Note Management
 
-No standalone routes exist. Notes are currently synchronized as a complete
-collection through `PATCH /practice-sessions/{id}`. This does not satisfy the
-approved standalone CRUD requirement.
+| Method | Path | Status |
+|---|---|---|
+| GET | `/practice-sessions/{sessionId}/notes` | VERIFIED |
+| POST | `/practice-sessions/{sessionId}/notes` | VERIFIED |
+| PATCH | `/practice-sessions/{sessionId}/notes/{noteId}` | VERIFIED |
+| DELETE | `/practice-sessions/{sessionId}/notes/{noteId}` | VERIFIED |
+
+Mutations are owner-scoped, revision-protected and remain available for
+completed sessions without changing their lifecycle timestamps.
 
 ### 4.8 Reference Source
 
-No standalone routes exist. Reference sources are currently synchronized as
-a complete collection through `PATCH /practice-sessions/{id}`. This does not
-satisfy the approved standalone CRUD requirement.
+| Method | Path | Status |
+|---|---|---|
+| GET | `/practice-sessions/{sessionId}/reference-sources` | VERIFIED |
+| POST | `/practice-sessions/{sessionId}/reference-sources` | VERIFIED |
+| PATCH | `/practice-sessions/{sessionId}/reference-sources/{sourceId}` | VERIFIED |
+| DELETE | `/practice-sessions/{sessionId}/reference-sources/{sourceId}` | VERIFIED |
+
+Mutations are owner-scoped, revision-protected and validate nested session
+membership.
 
 ### 4.9 AI Integration
 
@@ -142,14 +156,26 @@ but providers and integration designs still require approval.
 
 ### 4.10 Administration
 
-No administration routes exist.
+All routes below require `auth:sanctum`, an active verified account and the
+admin role.
+
+| Method | Path | Status |
+|---|---|---|
+| GET | `/admin/users` | VERIFIED |
+| GET | `/admin/users/{userId}` | VERIFIED |
+| PATCH | `/admin/users/{userId}/status` | VERIFIED |
+| GET | `/admin/practice-contents` | VERIFIED |
+| GET | `/admin/practice-contents/{contentId}` | VERIFIED |
+| POST | `/admin/practice-contents` | VERIFIED |
+| PATCH | `/admin/practice-contents/{contentId}` | VERIFIED |
+| PATCH | `/admin/practice-contents/{contentId}/status` | VERIFIED |
 
 ### 4.11 Argument Versions
 
 | Method | Path | Status |
 |---|---|---|
-| GET | `/practice-sessions/{sessionId}/versions` | IMPLEMENTED, UNVERIFIED |
-| GET | `/practice-sessions/{sessionId}/versions/{versionId}` | IMPLEMENTED, UNVERIFIED |
+| GET | `/practice-sessions/{sessionId}/versions` | VERIFIED |
+| GET | `/practice-sessions/{sessionId}/versions/{versionId}` | VERIFIED |
 
 Both queries scope the session to the authenticated owner. Listing is
 paginated and ordered by descending version number. Version responses expose
@@ -166,7 +192,11 @@ the same safe `creator` shape (`id`, `full_name`) as the current argument.
 - Creation endpoints return 201; deletion returns 204.
 - Audio upload is multipart form data, limited to 25 MiB and validated by
   MIME type plus server-side file inspection.
-- No business endpoint currently has automated feature-test evidence.
+- Business modules have feature-test and cross-module integration evidence on
+  isolated PostgreSQL. The verified code milestone is `160d41e`.
+- Laravel HTTP tests disable CSRF validation. Sanctum's browser-level
+  `/sanctum/csrf-cookie` exchange must be verified manually with HTTP/Postman;
+  successful feature tests are not treated as CSRF evidence.
 
 ## 5. Endpoint Documentation Template
 
