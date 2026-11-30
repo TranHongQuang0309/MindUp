@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\V1\Auth\SendEmailVerificationController;
 use App\Http\Controllers\Api\V1\Auth\UserProfileController;
 use App\Http\Controllers\Api\V1\Auth\VerifyEmailController;
+use App\Http\Controllers\Api\V1\NoteController;
 use App\Http\Controllers\Api\V1\PersonalPracticeContentController;
 use App\Http\Controllers\Api\V1\PracticeContentController;
 use App\Http\Controllers\Api\V1\PracticeSessionController;
@@ -180,6 +181,34 @@ Route::prefix('v1')
         )
             ->whereNumber('id')
             ->name('practice-sessions.destroy');
+
+        Route::get(
+            '/practice-sessions/{sessionId}/notes',
+            [NoteController::class, 'index']
+        )
+            ->whereNumber('sessionId')
+            ->name('practice-sessions.notes.index');
+
+        Route::post(
+            '/practice-sessions/{sessionId}/notes',
+            [NoteController::class, 'store']
+        )
+            ->whereNumber('sessionId')
+            ->name('practice-sessions.notes.store');
+
+        Route::patch(
+            '/practice-sessions/{sessionId}/notes/{noteId}',
+            [NoteController::class, 'update']
+        )
+            ->whereNumber(['sessionId', 'noteId'])
+            ->name('practice-sessions.notes.update');
+
+        Route::delete(
+            '/practice-sessions/{sessionId}/notes/{noteId}',
+            [NoteController::class, 'destroy']
+        )
+            ->whereNumber(['sessionId', 'noteId'])
+            ->name('practice-sessions.notes.destroy');
 
         Route::post(
             '/practice-sessions/{sessionId}/audio-recordings',
