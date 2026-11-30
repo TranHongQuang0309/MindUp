@@ -24,6 +24,11 @@ class AudioRecording extends Model
         return [
             'size_bytes' => 'integer',
             'duration_seconds' => 'decimal:3',
+            'transcription_requested_at' => 'datetime',
+            'transcription_started_at' => 'datetime',
+            'transcription_finished_at' => 'datetime',
+            'transcription_provider_calls' => 'integer',
+            'transcription_retryable' => 'boolean',
         ];
     }
 

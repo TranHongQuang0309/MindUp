@@ -24,6 +24,16 @@ class AudioRecordingResource extends JsonResource
             'duration_seconds' => $this->duration_seconds,
             'transcription_status' => $this->transcription_status,
             'transcript' => $this->transcript,
+            'transcription_error' => $this->transcription_error_code === null
+                ? null
+                : [
+                    'code' => $this->transcription_error_code,
+                    'message' => $this->transcription_error,
+                    'retryable' => $this->transcription_retryable,
+                ],
+            'requested_at' => $this->transcription_requested_at?->toISOString(),
+            'started_at' => $this->transcription_started_at?->toISOString(),
+            'finished_at' => $this->transcription_finished_at?->toISOString(),
             'created_at' => $this->created_at->toISOString(),
             'updated_at' => $this->updated_at->toISOString(),
         ];

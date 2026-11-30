@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\Admin\PracticeContentController as AdminPractice
 use App\Http\Controllers\Api\V1\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\V1\ArgumentVersionController;
 use App\Http\Controllers\Api\V1\AudioRecordingController;
+use App\Http\Controllers\Api\V1\AudioTranscriptionController;
 use App\Http\Controllers\Api\V1\Auth\ForgotPasswordController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
@@ -255,6 +256,20 @@ Route::prefix('v1')
         )
             ->whereNumber(['sessionId', 'recordingId'])
             ->name('practice-sessions.audio-recordings.file');
+
+        Route::post(
+            '/practice-sessions/{sessionId}/audio-recordings/{recordingId}/transcription',
+            [AudioTranscriptionController::class, 'store']
+        )
+            ->whereNumber(['sessionId', 'recordingId'])
+            ->name('practice-sessions.audio-recordings.transcription.store');
+
+        Route::get(
+            '/practice-sessions/{sessionId}/audio-recordings/{recordingId}/transcription',
+            [AudioTranscriptionController::class, 'show']
+        )
+            ->whereNumber(['sessionId', 'recordingId'])
+            ->name('practice-sessions.audio-recordings.transcription.show');
     });
 
 Route::prefix('v1/admin')
