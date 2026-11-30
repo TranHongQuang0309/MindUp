@@ -30,4 +30,15 @@ class TestingDatabaseIsolationTest extends TestCase
         $this->assertTrue(Schema::hasTable('reference_sources'));
         $this->assertTrue(Schema::hasTable('ai_feedbacks'));
     }
+
+    public function test_postgresql_connection_uses_utc_for_timestamp_round_trips(): void
+    {
+        $timezone = DB::selectOne('show timezone');
+
+        $this->assertSame('UTC', $timezone->TimeZone);
+        $this->assertSame(
+            'UTC',
+            config('database.connections.pgsql.timezone')
+        );
+    }
 }
