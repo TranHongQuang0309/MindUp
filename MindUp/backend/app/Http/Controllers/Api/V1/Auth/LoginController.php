@@ -12,6 +12,13 @@ class LoginController extends Controller
 {
     public function __invoke(LoginRequest $request): JsonResponse
     {
+        if (! $request->hasSession()) {
+            abort(
+                400,
+                'Yêu cầu đăng nhập phải đến từ ứng dụng web được tin cậy.'
+            );
+        }
+
         $data = $request->validated();
 
         $authenticated = Auth::guard('web')->attempt([
