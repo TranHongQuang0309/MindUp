@@ -1,11 +1,13 @@
 "use client";
 
-import { ArrowLeft, CalendarDays, Lightbulb, LockKeyhole, RefreshCw, UsersRound } from "lucide-react";
+import { ArrowLeft, CalendarDays, Lightbulb, LockKeyhole, Pencil, Power, RefreshCw, RotateCcw, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { PageSkeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api/client";
 import { practiceContentApi } from "@/lib/practice-contents/practice-content-api";
 import type { PracticeContent } from "@/lib/practice-contents/types";
@@ -17,7 +19,11 @@ const formatDate = (value: string) => new Intl.DateTimeFormat("vi-VN", {
 }).format(new Date(value));
 
 export function PracticeContentDetail({ contentId, mode }: { contentId: number; mode: DetailMode }) {
+  const { pushToast } = useToast();
   const [reloadKey, setReloadKey] = useState(0);
+  const [statusDialogOpen, setStatusDialogOpen] = useState(false);
+  const [statusBusy, setStatusBusy] = useState(false);
+  const [mutationError, setMutationError] = useState<string | null>(null);
   const requestKey = `${mode}:${contentId}:${reloadKey}`;
   const invalidContentId = !Number.isInteger(contentId) || contentId < 1;
   const [requestState, setRequestState] = useState<{
@@ -90,11 +96,33 @@ export function PracticeContentDetail({ contentId, mode }: { contentId: number; 
   if (!content) return null;
   const shared = content.scope === "shared";
 
+  async function changeStatus() {
+    if (!content) return;
+    const nextStatus = content.status === "available" ? "unavailable" : "available";
+    setStatusBusy(true);
+    setMutationError(null);
+    try {
+      const response = await practiceContentApi.updatePersonalStatus(content.id, nextStatus);
+      setRequestState({ key: requestKey, content: response.data, error: null });
+      setStatusDialogOpen(false);
+      pushToast(response.message ?? (nextStatus === "available" ? "Nội dung đã được khôi phục." : "Nội dung đã ngừng sử dụng."));
+    } catch (requestError) {
+      const message = requestError instanceof ApiError && requestError.status === 404
+        ? "Nội dung không tồn tại hoặc không còn thuộc tài khoản của bạn."
+        : requestError instanceof ApiError ? requestError.message : "Không thể thay đổi trạng thái nội dung.";
+      setMutationError(message);
+    } finally {
+      setStatusBusy(false);
+    }
+  }
+
   return (
     <article className="mx-auto max-w-4xl">
       <Link href={backPath} className="inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-bold text-brand hover:underline">
         <ArrowLeft className="size-4" aria-hidden="true" /> Quay lại danh sách
       </Link>
+
+      {mutationError && <div className="mt-4"><Banner tone="error">{mutationError}</Banner></div>}
 
       <div className="paper-shadow mt-4 overflow-hidden rounded-[2rem] border border-line bg-surface">
         <header className="border-b border-line bg-subtle px-6 py-7 sm:px-9 sm:py-9">
@@ -135,6 +163,32 @@ export function PracticeContentDetail({ contentId, mode }: { contentId: number; 
           )}
         </div>
       </div>
+
+      {mode === "personal" && (
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:justify-end">
+          <Link href={`/noi-dung-cua-toi/${content.id}/chinh-sua`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-4 text-sm font-bold text-ink hover:bg-warm">
+            <Pencil className="size-4" aria-hidden="true" /> Chỉnh sửa
+          </Link>
+          <Button
+            variant={content.status === "available" ? "destructive" : "brand"}
+            icon={content.status === "available" ? <Power className="size-4" /> : <RotateCcw className="size-4" />}
+            onClick={() => { setMutationError(null); setStatusDialogOpen(true); }}
+          >
+            {content.status === "available" ? "Ngừng sử dụng" : "Khôi phục"}
+          </Button>
+        </div>
+      )}
+
+      <Dialog
+        open={statusDialogOpen}
+        title={content.status === "available" ? "Ngừng sử dụng nội dung?" : "Khôi phục nội dung?"}
+        description={content.status === "available" ? "Nội dung sẽ không xuất hiện khi bắt đầu phiên mới. Dữ liệu hiện có vẫn được giữ nguyên." : "Nội dung sẽ có thể được chọn cho phiên luyện tập mới."}
+        confirmLabel={content.status === "available" ? "Ngừng sử dụng" : "Khôi phục"}
+        destructive={content.status === "available"}
+        busy={statusBusy}
+        onConfirm={() => { void changeStatus(); }}
+        onClose={() => { if (!statusBusy) setStatusDialogOpen(false); }}
+      />
     </article>
   );
 }

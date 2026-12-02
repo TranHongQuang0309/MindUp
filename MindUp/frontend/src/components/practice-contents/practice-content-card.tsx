@@ -1,4 +1,4 @@
-import { ArrowRight, LockKeyhole, UsersRound } from "lucide-react";
+import { ArrowRight, CalendarClock, LockKeyhole, UsersRound } from "lucide-react";
 import Link from "next/link";
 import type { PracticeContent } from "@/lib/practice-contents/types";
 
@@ -6,6 +6,10 @@ const scopeLabels = {
   shared: { label: "Dùng chung", icon: UsersRound, style: "bg-brand-soft text-brand" },
   private: { label: "Của bạn", icon: LockKeyhole, style: "bg-butter/70 text-butter-ink" },
 };
+
+const formatUpdatedAt = (value: string) => new Intl.DateTimeFormat("vi-VN", {
+  dateStyle: "medium",
+}).format(new Date(value));
 
 export function PracticeContentCard({
   content,
@@ -42,6 +46,12 @@ export function PracticeContentCard({
       <p className="mt-4 text-xs text-ink-muted">
         Tạo bởi <span className="font-bold text-ink-secondary">{content.creator.full_name}</span>
       </p>
+      {showStatus && (
+        <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-ink-muted">
+          <CalendarClock className="size-3.5" aria-hidden="true" />
+          Cập nhật {formatUpdatedAt(content.updated_at)}
+        </p>
+      )}
 
       <Link
         href={`${detailBasePath}/${content.id}`}

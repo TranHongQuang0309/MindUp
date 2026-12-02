@@ -1,6 +1,7 @@
 "use client";
 
-import { BookOpenText, FolderHeart, RefreshCw } from "lucide-react";
+import { BookOpenText, FolderHeart, Plus, RefreshCw } from "lucide-react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Banner } from "@/components/ui/banner";
@@ -97,12 +98,19 @@ export function PracticeContentList({ mode }: { mode: ListMode }) {
 
   return (
     <section>
-      <div className="max-w-3xl">
-        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-brand">{text.eyebrow}</p>
-        <h1 className="mt-3 text-balance font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
-          {text.title}
-        </h1>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-ink-secondary">{text.description}</p>
+      <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
+        <div className="max-w-3xl">
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-brand">{text.eyebrow}</p>
+          <h1 className="mt-3 text-balance font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
+            {text.title}
+          </h1>
+          <p className="mt-4 max-w-2xl text-base leading-7 text-ink-secondary">{text.description}</p>
+        </div>
+        {mode === "personal" && (
+          <Link href="/noi-dung-cua-toi/moi" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-coral px-4 text-sm font-bold text-white shadow-sm transition-colors hover:bg-coral-hover">
+            <Plus className="size-4" aria-hidden="true" /> Tạo nội dung
+          </Link>
+        )}
       </div>
 
       <div className="mt-8 flex items-end justify-between gap-4 border-b border-line pb-4">
@@ -137,6 +145,11 @@ export function PracticeContentList({ mode }: { mode: ListMode }) {
             title={text.emptyTitle}
             description={text.emptyDescription}
             icon={mode === "available" ? <BookOpenText className="size-5" /> : <FolderHeart className="size-5" />}
+            action={mode === "personal" ? (
+              <Link href="/noi-dung-cua-toi/moi" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-coral px-4 text-sm font-bold text-white hover:bg-coral-hover">
+                <Plus className="size-4" aria-hidden="true" /> Tạo nội dung
+              </Link>
+            ) : undefined}
           />
         )}
 

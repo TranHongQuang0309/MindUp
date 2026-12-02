@@ -16,6 +16,12 @@ export type PracticeContent = {
   updated_at: string;
 };
 
+export type PersonalPracticeContentInput = {
+  title: string;
+  description: string;
+  guidance: string | null;
+};
+
 export type PaginationMeta = {
   current_page: number;
   from: number | null;
@@ -36,4 +42,4 @@ export type PaginatedResponse<T> = {
   meta: PaginationMeta;
 };
 
-export type DataResponse<T> = { data: T };
+export type DataResponse<T> = { data: T; message?: string };
