@@ -26,3 +26,8 @@ export type StartPracticeSessionInput = {
   practice_content_id: number;
   target_duration_seconds: 300 | 600 | 900 | null;
 };
+
+export type SavePracticeSessionInput = {
+  revision: number;
+  body: string | null;
+};
