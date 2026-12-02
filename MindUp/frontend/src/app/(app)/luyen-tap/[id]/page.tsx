@@ -1,16 +1,12 @@
 import { Suspense } from "react";
-import { PracticeContentDetail } from "@/components/practice-contents/practice-content-detail";
+import { PracticeStartPanel } from "@/components/practice-sessions/practice-start-panel";
 import { PageSkeleton } from "@/components/ui/skeleton";
 
-async function DetailRoute({ params }: { params: Promise<{ id: string }> }) {
+async function StartRoute({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <PracticeContentDetail contentId={Number(id)} mode="available" />;
+  return <PracticeStartPanel initialContentId={Number(id)} />;
 }
 
-export default function PracticeContentDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <DetailRoute params={params} />
-    </Suspense>
-  );
+export default function PracticeStartPage({ params }: { params: Promise<{ id: string }> }) {
+  return <Suspense fallback={<PageSkeleton />}><StartRoute params={params} /></Suspense>;
 }

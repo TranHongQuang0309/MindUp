@@ -15,10 +15,12 @@ export function PracticeContentCard({
   content,
   detailBasePath,
   showStatus = false,
+  actionLabel = "Xem chi tiết",
 }: {
   content: PracticeContent;
   detailBasePath: string;
   showStatus?: boolean;
+  actionLabel?: string;
 }) {
   const scope = scopeLabels[content.scope];
   const ScopeIcon = scope.icon;
@@ -56,9 +58,9 @@ export function PracticeContentCard({
       <Link
         href={`${detailBasePath}/${content.id}`}
         className="mt-5 inline-flex min-h-11 items-center justify-between gap-3 rounded-xl border border-line-strong px-4 text-sm font-bold text-ink transition-colors hover:border-brand hover:bg-brand-soft hover:text-brand"
-        aria-label={`Xem chi tiết: ${content.title}`}
+        aria-label={`${actionLabel}: ${content.title}`}
       >
-        Xem chi tiết
+        {actionLabel}
         <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
       </Link>
     </article>

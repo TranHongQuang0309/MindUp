@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/client";
 import { PracticeContentList } from "./practice-content-list";
 
@@ -10,6 +10,7 @@ const apiMocks = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams("page=1"),
+  useRouter: () => ({ push: vi.fn() }),
 }));
 
 vi.mock("@/lib/practice-contents/practice-content-api", () => ({
@@ -17,6 +18,7 @@ vi.mock("@/lib/practice-contents/practice-content-api", () => ({
     ...apiMocks,
     getAvailable: vi.fn(),
     getPersonal: vi.fn(),
+    random: vi.fn(),
   },
 }));
 
@@ -27,6 +29,8 @@ const emptyResponse = {
 };
 
 describe("PracticeContentList", () => {
+  afterEach(cleanup);
+
   beforeEach(() => {
     apiMocks.listAvailable.mockReset();
     apiMocks.listPersonal.mockReset();
@@ -34,26 +38,20 @@ describe("PracticeContentList", () => {
 
   it("shows a loading state while the API request is pending", () => {
     apiMocks.listAvailable.mockReturnValue(new Promise(() => undefined));
-
     render(<PracticeContentList mode="available" />);
-
     expect(screen.getByLabelText("Đang tải danh sách nội dung")).toHaveAttribute("aria-busy", "true");
   });
 
   it("shows the personal empty state from an empty API page", async () => {
     apiMocks.listPersonal.mockResolvedValue(emptyResponse);
-
     render(<PracticeContentList mode="personal" />);
-
     expect(await screen.findByRole("heading", { name: "Bạn chưa có nội dung riêng" })).toBeInTheDocument();
     expect(apiMocks.listPersonal).toHaveBeenCalledWith(1);
   });
 
   it("shows a safe error and a retry action when the API fails", async () => {
     apiMocks.listAvailable.mockRejectedValue(new ApiError(0, "Không thể kết nối máy chủ."));
-
     render(<PracticeContentList mode="available" />);
-
     expect(await screen.findByRole("alert")).toHaveTextContent("Không thể kết nối máy chủ.");
     expect(screen.getByRole("button", { name: "Thử lại" })).toBeInTheDocument();
   });

@@ -17,6 +17,8 @@ export const practiceContentApi = {
     ),
   getAvailable: (id: number) =>
     apiRequest<DataResponse<PracticeContent>>(`/api/v1/practice-contents/${id}`),
+  random: () =>
+    apiRequest<DataResponse<PracticeContent>>("/api/v1/practice-contents/random"),
   listPersonal: (page = 1, perPage = 12) =>
     apiRequest<PaginatedResponse<PracticeContent>>(
       `/api/v1/my/practice-contents?${paginationQuery(page, perPage)}`,

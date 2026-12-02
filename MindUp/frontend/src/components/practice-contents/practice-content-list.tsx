@@ -1,8 +1,8 @@
 "use client";
 
-import { BookOpenText, FolderHeart, Plus, RefreshCw } from "lucide-react";
+import { BookOpenText, Dices, FolderHeart, Plus, RefreshCw } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
@@ -57,9 +57,12 @@ function ListSkeleton() {
 }
 
 export function PracticeContentList({ mode }: { mode: ListMode }) {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const page = parsePage(searchParams.get("page"));
   const [reloadKey, setReloadKey] = useState(0);
+  const [randomBusy, setRandomBusy] = useState(false);
+  const [randomError, setRandomError] = useState<string | null>(null);
   const requestKey = `${mode}:${page}:${reloadKey}`;
   const [requestState, setRequestState] = useState<{
     key: string;
@@ -96,6 +99,21 @@ export function PracticeContentList({ mode }: { mode: ListMode }) {
     };
   }, [mode, page, requestKey]);
 
+  async function chooseRandom() {
+    setRandomBusy(true);
+    setRandomError(null);
+    try {
+      const response = await practiceContentApi.random();
+      router.push(`/luyen-tap/${response.data.id}`);
+    } catch (requestError) {
+      setRandomError(requestError instanceof ApiError && requestError.status === 404
+        ? "Hiện chưa có nội dung khả dụng để chọn ngẫu nhiên."
+        : requestError instanceof ApiError ? requestError.message : "Không thể chọn nội dung ngẫu nhiên.");
+    } finally {
+      setRandomBusy(false);
+    }
+  }
+
   return (
     <section>
       <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
@@ -106,12 +124,23 @@ export function PracticeContentList({ mode }: { mode: ListMode }) {
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-7 text-ink-secondary">{text.description}</p>
         </div>
-        {mode === "personal" && (
+        {mode === "personal" ? (
           <Link href="/noi-dung-cua-toi/moi" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-coral px-4 text-sm font-bold text-white shadow-sm transition-colors hover:bg-coral-hover">
             <Plus className="size-4" aria-hidden="true" /> Tạo nội dung
           </Link>
+        ) : (
+          <Button
+            variant="secondary"
+            icon={<Dices className="size-4" />}
+            loading={randomBusy}
+            onClick={() => { void chooseRandom(); }}
+          >
+            Chọn ngẫu nhiên
+          </Button>
         )}
       </div>
+
+      {randomError && <div className="mt-5"><Banner tone="error">{randomError}</Banner></div>}
 
       <div className="mt-8 flex items-end justify-between gap-4 border-b border-line pb-4">
         <div>
@@ -162,6 +191,7 @@ export function PracticeContentList({ mode }: { mode: ListMode }) {
                   content={content}
                   detailBasePath={text.detailBasePath}
                   showStatus={mode === "personal"}
+                  actionLabel={mode === "available" ? "Chọn nội dung" : undefined}
                 />
               ))}
             </div>
