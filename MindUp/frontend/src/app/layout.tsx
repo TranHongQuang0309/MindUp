@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro, Fraunces, Literata } from "next/font/google";
 import "./globals.css";
+import { ToastProvider } from "@/components/ui/toast";
 
 const beVietnamPro = Be_Vietnam_Pro({
   variable: "--font-be-vietnam-pro",
@@ -13,17 +14,19 @@ const fraunces = Fraunces({
   variable: "--font-fraunces",
   subsets: ["latin", "vietnamese"],
   display: "swap",
+  weight: ["600", "700"],
 });
 
 const literata = Literata({
   variable: "--font-literata",
   subsets: ["latin", "vietnamese"],
   display: "swap",
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "MindUp — Mở một góc nhìn",
+    default: "MindUp — Luyện tập tư duy và lập luận",
     template: "%s | MindUp",
   },
   description:
@@ -36,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="vi"
       className={`${beVietnamPro.variable} ${fraunces.variable} ${literata.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col"><ToastProvider>{children}</ToastProvider></body>
     </html>
   );
 }

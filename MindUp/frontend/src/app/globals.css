@@ -22,7 +22,10 @@
   --border: #ded8cd;
   --border-strong: #c9c0b1;
   --danger: #b42318;
+  --danger-hover: #912018;
+  --danger-soft: #fef0ee;
   --success: #147d64;
+  --warning: #8a5a00;
 }
 
 @theme inline {
@@ -47,7 +50,10 @@
   --color-line: var(--border);
   --color-line-strong: var(--border-strong);
   --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-soft: var(--danger-soft);
   --color-success: var(--success);
+  --color-warning: var(--warning);
   --font-sans: var(--font-be-vietnam-pro);
   --font-display: var(--font-fraunces);
   --font-reading: var(--font-literata);
@@ -66,6 +72,18 @@ body {
   background: var(--canvas);
   color: var(--ink);
   font-family: var(--font-be-vietnam-pro), system-ui, sans-serif;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
 }
 
 button,
@@ -97,6 +115,14 @@ select {
   box-shadow:
     0 1px 1px rgb(24 38 58 / 0.04),
     0 18px 50px rgb(24 38 58 / 0.08);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.safe-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 
 @media (prefers-reduced-motion: reduce) {
