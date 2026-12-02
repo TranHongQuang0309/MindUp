@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Be_Vietnam_Pro, Fraunces, Literata } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/toast";
+import { AuthProvider } from "@/components/auth/auth-provider";
+
+export const instant = false;
 
 const beVietnamPro = Be_Vietnam_Pro({
   variable: "--font-be-vietnam-pro",
@@ -39,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="vi"
       className={`${beVietnamPro.variable} ${fraunces.variable} ${literata.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col"><ToastProvider>{children}</ToastProvider></body>
+      <body className="min-h-full flex flex-col"><ToastProvider><AuthProvider>{children}</AuthProvider></ToastProvider></body>
     </html>
   );
 }
