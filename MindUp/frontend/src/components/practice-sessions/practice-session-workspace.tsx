@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check, ChevronDown, Clock3, FileClock, Mic, PenLine, RefreshCw, Save } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Clock3, FileClock, Library, Mic, PenLine, RefreshCw, Save, Sparkles, StickyNote } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Banner } from "@/components/ui/banner";
@@ -10,7 +10,10 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api/client";
 import { ArgumentVersionsPanel } from "./argument-versions-panel";
+import { AiQuestionsPanel } from "./ai-questions-panel";
 import { PracticeAudioPanel } from "./practice-audio-panel";
+import { ReferenceSourcesPanel } from "./reference-sources-panel";
+import { SessionNotesPanel } from "./session-notes-panel";
 import { practiceSessionApi } from "@/lib/practice-sessions/practice-session-api";
 import type { PracticeSession } from "@/lib/practice-sessions/types";
 
@@ -41,7 +44,7 @@ export function PracticeSessionWorkspace({ sessionId }: { sessionId: number }) {
   const [now, setNow] = useState(() => Date.now());
   const [latestSession, setLatestSession] = useState<PracticeSession | null>(null);
   const [conflictOpen, setConflictOpen] = useState(false);
-  const [view, setView] = useState<"write" | "audio" | "versions">("write");
+  const [view, setView] = useState<"write" | "audio" | "notes" | "sources" | "versions" | "questions">("write");
   const [versionsKey, setVersionsKey] = useState(0);
   const invalidId = !Number.isInteger(sessionId) || sessionId < 1;
   const displayError = invalidId ? "Phiên luyện tập không hợp lệ." : loadError;
@@ -183,7 +186,10 @@ export function PracticeSessionWorkspace({ sessionId }: { sessionId: number }) {
   const views = [
     { id: "write" as const, label: "Viết", icon: PenLine },
     { id: "audio" as const, label: "Ghi âm", icon: Mic },
+    { id: "notes" as const, label: "Ghi chú", icon: StickyNote },
+    { id: "sources" as const, label: "Tài liệu", icon: Library },
     { id: "versions" as const, label: "Các phiên bản", icon: FileClock },
+    { id: "questions" as const, label: "Gợi mở", icon: Sparkles },
   ];
 
   return (
@@ -260,6 +266,9 @@ export function PracticeSessionWorkspace({ sessionId }: { sessionId: number }) {
           }}
         />}
         {view === "versions" && <ArgumentVersionsPanel sessionId={session.id} refreshKey={versionsKey} />}
+        {view === "notes" && <SessionNotesPanel sessionId={session.id} revision={session.revision} onRevisionChange={(revision) => setSession((current) => current ? { ...current, revision } : current)} onConflict={handleConflict} />}
+        {view === "sources" && <ReferenceSourcesPanel sessionId={session.id} revision={session.revision} onRevisionChange={(revision) => setSession((current) => current ? { ...current, revision } : current)} onConflict={handleConflict} />}
+        {view === "questions" && <AiQuestionsPanel sessionId={session.id} />}
       </div>
 
       <Dialog open={conflictOpen} title="Bài đã thay đổi ở một nơi khác" description="Bản bạn đang soạn vẫn được giữ. Hãy chọn cách tiếp tục." onClose={() => setConflictOpen(false)}>

@@ -57,3 +57,32 @@ export type ArgumentVersion = {
   creator: { id: number; full_name: string };
   created_at: string;
 };
+
+export type SessionNote = {
+  id: number;
+  body: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ReferenceSource = {
+  id: number;
+  source_name: string;
+  url: string | null;
+  citation: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AiFeedback = {
+  id: number;
+  argument_version_id: number;
+  status: "pending" | "processing" | "completed" | "failed";
+  input_source: "body_snapshot" | "audio_transcript";
+  input_text: string;
+  questions: string[] | null;
+  error: { code: string; message: string; retryable: boolean } | null;
+  requested_at: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+};
