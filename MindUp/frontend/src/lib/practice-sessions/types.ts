@@ -1,11 +1,9 @@
 export type PracticeSessionStatus = "in_progress" | "completed";
 
-export type PracticeSession = {
+export type PracticeSessionSummary = {
   id: number;
   practice_content_id: number;
   content_title_snapshot: string;
-  content_description_snapshot: string;
-  content_guidance_snapshot: string | null;
   status: PracticeSessionStatus;
   revision: number;
   target_duration_seconds: number | null;
@@ -14,12 +12,19 @@ export type PracticeSession = {
   completed_at: string | null;
   created_at: string;
   updated_at: string;
+};
+
+export type PracticeSession = PracticeSessionSummary & {
+  content_description_snapshot: string;
+  content_guidance_snapshot: string | null;
   argument?: {
     id: number;
     body: string | null;
     current_recording_id: number | null;
     creator: { id: number; full_name: string };
   };
+  notes?: SessionNote[];
+  reference_sources?: ReferenceSource[];
 };
 
 export type StartPracticeSessionInput = {

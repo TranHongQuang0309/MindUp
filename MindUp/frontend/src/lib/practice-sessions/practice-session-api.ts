@@ -1,8 +1,19 @@
 import { apiRequest } from "@/lib/api/client";
-import type { DataResponse } from "@/lib/practice-contents/types";
-import type { PracticeSession, SavePracticeSessionInput, StartPracticeSessionInput } from "./types";
+import type { DataResponse, PaginatedResponse } from "@/lib/practice-contents/types";
+import type {
+  PracticeSession,
+  PracticeSessionStatus,
+  PracticeSessionSummary,
+  SavePracticeSessionInput,
+  StartPracticeSessionInput,
+} from "./types";
 
 export const practiceSessionApi = {
+  list: (page = 1, status?: PracticeSessionStatus) => {
+    const query = new URLSearchParams({ page: String(page) });
+    if (status) query.set("status", status);
+    return apiRequest<PaginatedResponse<PracticeSessionSummary>>(`/api/v1/practice-sessions?${query.toString()}`);
+  },
   start: (input: StartPracticeSessionInput) =>
     apiRequest<DataResponse<PracticeSession>>("/api/v1/practice-sessions", {
       method: "POST",
@@ -18,6 +29,11 @@ export const practiceSessionApi = {
   complete: (id: number, revision: number) =>
     apiRequest<DataResponse<PracticeSession>>(`/api/v1/practice-sessions/${id}/complete`, {
       method: "POST",
+      body: JSON.stringify({ revision }),
+    }),
+  remove: (id: number, revision: number) =>
+    apiRequest<void>(`/api/v1/practice-sessions/${id}`, {
+      method: "DELETE",
       body: JSON.stringify({ revision }),
     }),
 };
