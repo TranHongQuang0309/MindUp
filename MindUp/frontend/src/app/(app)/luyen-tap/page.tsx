@@ -1,3 +1,11 @@
-import { BookOpenText } from "lucide-react";
-import { FeaturePlaceholder } from "@/components/layout/feature-placeholder";
-export default function PracticePage() { return <FeaturePlaceholder eyebrow="Luyện tập" title="Chọn nội dung" description="Màn hình này sẽ tải từng trang nội dung từ API và chỉ tạo phiên khi bạn xác nhận bắt đầu." icon={<BookOpenText className="size-5"/>}/>; }
+import { Suspense } from "react";
+import { PracticeContentList } from "@/components/practice-contents/practice-content-list";
+import { PageSkeleton } from "@/components/ui/skeleton";
+
+export default function PracticePage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PracticeContentList mode="available" />
+    </Suspense>
+  );
+}

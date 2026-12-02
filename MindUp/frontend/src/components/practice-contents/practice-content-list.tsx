@@ -1,0 +1,167 @@
+"use client";
+
+import { BookOpenText, FolderHeart, RefreshCw } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Banner } from "@/components/ui/banner";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Pagination } from "@/components/ui/pagination";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ApiError } from "@/lib/api/client";
+import { practiceContentApi } from "@/lib/practice-contents/practice-content-api";
+import type { PaginatedResponse, PracticeContent } from "@/lib/practice-contents/types";
+import { PracticeContentCard } from "./practice-content-card";
+
+type ListMode = "available" | "personal";
+
+const copy = {
+  available: {
+    eyebrow: "Bắt đầu từ một góc nhìn",
+    title: "Chọn nội dung luyện tập",
+    description: "Khám phá nội dung dùng chung và những chủ đề cá nhân đang khả dụng của bạn.",
+    emptyTitle: "Chưa có nội dung để luyện tập",
+    emptyDescription: "Nội dung dùng chung hoặc nội dung cá nhân khả dụng sẽ xuất hiện tại đây.",
+    detailBasePath: "/luyen-tap",
+  },
+  personal: {
+    eyebrow: "Thư viện cá nhân",
+    title: "Nội dung của tôi",
+    description: "Xem các chủ đề riêng bạn đã tạo, bao gồm cả nội dung đang dùng và đã tạm ngừng.",
+    emptyTitle: "Bạn chưa có nội dung riêng",
+    emptyDescription: "Khi bạn tạo nội dung luyện tập cá nhân, nội dung đó sẽ xuất hiện tại đây.",
+    detailBasePath: "/noi-dung-cua-toi",
+  },
+};
+
+const parsePage = (value: string | null) => {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
+};
+
+function ListSkeleton() {
+  return (
+    <div aria-label="Đang tải danh sách nội dung" aria-busy="true" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {Array.from({ length: 6 }, (_, index) => (
+        <div key={index} className="rounded-3xl border border-line bg-surface p-5">
+          <Skeleton className="h-6 w-24" />
+          <Skeleton className="mt-5 h-7 w-4/5" />
+          <Skeleton className="mt-4 h-4 w-full" />
+          <Skeleton className="mt-2 h-4 w-5/6" />
+          <Skeleton className="mt-7 h-11 w-full" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function PracticeContentList({ mode }: { mode: ListMode }) {
+  const searchParams = useSearchParams();
+  const page = parsePage(searchParams.get("page"));
+  const [reloadKey, setReloadKey] = useState(0);
+  const requestKey = `${mode}:${page}:${reloadKey}`;
+  const [requestState, setRequestState] = useState<{
+    key: string;
+    result: PaginatedResponse<PracticeContent> | null;
+    error: string | null;
+  }>({ key: "", result: null, error: null });
+  const text = copy[mode];
+  const currentState = requestState.key === requestKey ? requestState : null;
+  const result = currentState?.result ?? null;
+  const error = currentState?.error ?? null;
+
+  useEffect(() => {
+    let active = true;
+
+    const request = mode === "available"
+      ? practiceContentApi.listAvailable(page)
+      : practiceContentApi.listPersonal(page);
+
+    request
+      .then((response) => {
+        if (active) setRequestState({ key: requestKey, result: response, error: null });
+      })
+      .catch((requestError: unknown) => {
+        if (!active) return;
+        setRequestState({
+          key: requestKey,
+          result: null,
+          error: requestError instanceof ApiError ? requestError.message : "Không thể tải nội dung luyện tập.",
+        });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [mode, page, requestKey]);
+
+  return (
+    <section>
+      <div className="max-w-3xl">
+        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-brand">{text.eyebrow}</p>
+        <h1 className="mt-3 text-balance font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
+          {text.title}
+        </h1>
+        <p className="mt-4 max-w-2xl text-base leading-7 text-ink-secondary">{text.description}</p>
+      </div>
+
+      <div className="mt-8 flex items-end justify-between gap-4 border-b border-line pb-4">
+        <div>
+          <h2 className="font-display text-2xl font-semibold text-ink">Danh sách nội dung</h2>
+          {result && <p className="mt-1 text-sm text-ink-muted">{result.meta.total} nội dung</p>}
+        </div>
+        <p className="hidden max-w-sm text-right text-xs leading-5 text-ink-muted sm:block">
+          Chọn một chủ đề phù hợp để xem đầy đủ nội dung và gợi ý triển khai.
+        </p>
+      </div>
+
+      <div className="mt-6" aria-live="polite">
+        {!result && !error && <ListSkeleton />}
+
+        {error && (
+          <Banner
+            tone="error"
+            title="Không tải được nội dung"
+            action={(
+              <Button variant="secondary" size="sm" icon={<RefreshCw className="size-4" />} onClick={() => setReloadKey((key) => key + 1)}>
+                Thử lại
+              </Button>
+            )}
+          >
+            {error}
+          </Banner>
+        )}
+
+        {result?.data.length === 0 && (
+          <EmptyState
+            title={text.emptyTitle}
+            description={text.emptyDescription}
+            icon={mode === "available" ? <BookOpenText className="size-5" /> : <FolderHeart className="size-5" />}
+          />
+        )}
+
+        {result && result.data.length > 0 && (
+          <>
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {result.data.map((content) => (
+                <PracticeContentCard
+                  key={content.id}
+                  content={content}
+                  detailBasePath={text.detailBasePath}
+                  showStatus={mode === "personal"}
+                />
+              ))}
+            </div>
+            <div className="mt-8">
+              <Pagination
+                page={result.meta.current_page}
+                lastPage={result.meta.last_page}
+                makeHref={(nextPage) => `${text.detailBasePath}?page=${nextPage}`}
+              />
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
