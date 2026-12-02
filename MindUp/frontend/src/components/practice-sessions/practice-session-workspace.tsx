@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check, ChevronDown, Clock3, RefreshCw, Save } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Clock3, FileClock, Mic, PenLine, RefreshCw, Save } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Banner } from "@/components/ui/banner";
@@ -9,6 +9,8 @@ import { Dialog } from "@/components/ui/dialog";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api/client";
+import { ArgumentVersionsPanel } from "./argument-versions-panel";
+import { PracticeAudioPanel } from "./practice-audio-panel";
 import { practiceSessionApi } from "@/lib/practice-sessions/practice-session-api";
 import type { PracticeSession } from "@/lib/practice-sessions/types";
 
@@ -39,6 +41,8 @@ export function PracticeSessionWorkspace({ sessionId }: { sessionId: number }) {
   const [now, setNow] = useState(() => Date.now());
   const [latestSession, setLatestSession] = useState<PracticeSession | null>(null);
   const [conflictOpen, setConflictOpen] = useState(false);
+  const [view, setView] = useState<"write" | "audio" | "versions">("write");
+  const [versionsKey, setVersionsKey] = useState(0);
   const invalidId = !Number.isInteger(sessionId) || sessionId < 1;
   const displayError = invalidId ? "Phiên luyện tập không hợp lệ." : loadError;
   const dirty = session !== null && draft !== savedBody;
@@ -112,6 +116,7 @@ export function PracticeSessionWorkspace({ sessionId }: { sessionId: number }) {
       });
       setSession(response.data);
       setSavedBody(bodyToSave);
+      setVersionsKey((value) => value + 1);
       pushToast("Bài của bạn đã được lưu.");
     } catch (requestError) {
       if (requestError instanceof ApiError && requestError.status === 409) {
@@ -175,6 +180,11 @@ export function PracticeSessionWorkspace({ sessionId }: { sessionId: number }) {
 
   const completed = session.status === "completed";
   const saveState = !online ? "Đang offline" : saving ? "Đang lưu…" : dirty ? "Có thay đổi chưa lưu" : "Đã lưu";
+  const views = [
+    { id: "write" as const, label: "Viết", icon: PenLine },
+    { id: "audio" as const, label: "Ghi âm", icon: Mic },
+    { id: "versions" as const, label: "Các phiên bản", icon: FileClock },
+  ];
 
   return (
     <section className="mx-auto max-w-7xl">
@@ -192,6 +202,13 @@ export function PracticeSessionWorkspace({ sessionId }: { sessionId: number }) {
       {!online && <div className="mt-5"><Banner tone="warning">Kết nối mạng đang gián đoạn. Nội dung bạn đang soạn vẫn được giữ trên màn hình.</Banner></div>}
       {actionError && <div className="mt-5"><Banner tone="error">{actionError}</Banner></div>}
 
+      <nav aria-label="Cách luyện tập" className="mt-5 flex gap-2 overflow-x-auto rounded-2xl border border-line bg-surface p-2 shadow-sm">
+        {views.map((item) => {
+          const Icon = item.icon;
+          return <button key={item.id} type="button" aria-current={view === item.id ? "page" : undefined} onClick={() => setView(item.id)} className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-bold transition-colors ${view === item.id ? "bg-brand text-white" : "text-ink-secondary hover:bg-warm hover:text-ink"}`}><Icon className="size-4" />{item.label}</button>;
+        })}
+      </nav>
+
       <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(17rem,0.72fr)_minmax(0,1.55fr)]">
         <aside className="h-fit rounded-3xl border border-line bg-surface p-5 shadow-sm xl:sticky xl:top-24">
           <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-brand">Góc nhìn hôm nay</p>
@@ -205,7 +222,7 @@ export function PracticeSessionWorkspace({ sessionId }: { sessionId: number }) {
           )}
         </aside>
 
-        <div className="rounded-3xl border border-line bg-surface p-5 shadow-sm sm:p-7">
+        {view === "write" && <div className="rounded-3xl border border-line bg-surface p-5 shadow-sm sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div><h2 className="font-display text-3xl font-semibold text-ink">Bài của bạn</h2><p className={`mt-1 text-xs font-semibold ${dirty ? "text-coral" : "text-ink-muted"}`}>{saveState}</p></div>
             <div className="flex flex-wrap gap-2">
@@ -229,7 +246,20 @@ export function PracticeSessionWorkspace({ sessionId }: { sessionId: number }) {
             <span className={fieldError ? "font-semibold text-danger" : ""}>{fieldError ?? "Nhấn Ctrl/⌘ + S để lưu nhanh."}</span>
             <span>{draft.length.toLocaleString("vi-VN")} / 50.000</span>
           </div>
-        </div>
+        </div>}
+        {view === "audio" && <PracticeAudioPanel
+          session={session}
+          draftDirty={dirty}
+          onSessionChange={setSession}
+          onConflict={handleConflict}
+          onVersionsChanged={() => setVersionsKey((value) => value + 1)}
+          onInsertTranscript={(text, mode) => {
+            setDraft((current) => mode === "replace" ? text : `${current.trimEnd()}${current.trim() ? "\n\n" : ""}${text}`);
+            setView("write");
+            pushToast("Bản chép lời đã được đưa vào bài. Hãy xem lại trước khi lưu.", "info");
+          }}
+        />}
+        {view === "versions" && <ArgumentVersionsPanel sessionId={session.id} refreshKey={versionsKey} />}
       </div>
 
       <Dialog open={conflictOpen} title="Bài đã thay đổi ở một nơi khác" description="Bản bạn đang soạn vẫn được giữ. Hãy chọn cách tiếp tục." onClose={() => setConflictOpen(false)}>

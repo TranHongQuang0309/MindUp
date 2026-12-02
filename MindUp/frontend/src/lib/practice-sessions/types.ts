@@ -29,5 +29,31 @@ export type StartPracticeSessionInput = {
 
 export type SavePracticeSessionInput = {
   revision: number;
-  body: string | null;
+  body?: string | null;
+  current_recording_id?: number | null;
+};
+
+export type AudioRecording = {
+  id: number;
+  argument_id: number;
+  mime_type: string;
+  size_bytes: number;
+  duration_seconds: number | string | null;
+  transcription_status: "pending" | "processing" | "completed" | "failed";
+  transcript: string | null;
+  transcription_error: { code: string; message: string; retryable: boolean } | null;
+  requested_at: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ArgumentVersion = {
+  id: number;
+  version_number: number;
+  body_snapshot: string | null;
+  audio_recording_id: number | null;
+  creator: { id: number; full_name: string };
+  created_at: string;
 };
