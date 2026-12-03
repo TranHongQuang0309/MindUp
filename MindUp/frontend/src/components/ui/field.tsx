@@ -21,7 +21,7 @@ export type FieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> & { i
 export function Field({ id, label, hint, error, optional, className = "", ...props }: FieldProps) {
   return (
     <FieldFrame id={id} label={label} hint={hint} error={error} optional={optional}>
-      <input id={id} aria-invalid={Boolean(error)} aria-describedby={hint || error ? `${id}-description` : undefined} className={`min-h-11 w-full rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-ink shadow-sm transition-colors placeholder:text-ink-muted/75 disabled:bg-warm disabled:text-ink-muted ${error ? "border-danger" : "border-line-strong hover:border-ink-muted focus:border-brand"} ${className}`} {...props} />
+      <input {...props} id={id} name={props.name ?? id} aria-invalid={Boolean(error)} aria-describedby={hint || error ? `${id}-description` : undefined} className={`min-h-11 w-full rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-ink shadow-sm transition-colors placeholder:text-ink-muted/75 disabled:bg-warm disabled:text-ink-muted ${error ? "border-danger" : "border-line-strong hover:border-ink-muted focus:border-brand"} ${className}`} />
     </FieldFrame>
   );
 }
@@ -31,7 +31,7 @@ export type TextareaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "i
 export function Textarea({ id, label, hint, error, optional, className = "", ...props }: TextareaProps) {
   return (
     <FieldFrame id={id} label={label} hint={hint} error={error} optional={optional}>
-      <textarea id={id} aria-invalid={Boolean(error)} aria-describedby={hint || error ? `${id}-description` : undefined} className={`min-h-32 w-full resize-y rounded-xl border bg-surface px-3.5 py-3 text-sm leading-6 text-ink shadow-sm transition-colors placeholder:text-ink-muted/75 ${error ? "border-danger" : "border-line-strong hover:border-ink-muted focus:border-brand"} ${className}`} {...props} />
+      <textarea {...props} id={id} name={props.name ?? id} aria-invalid={Boolean(error)} aria-describedby={hint || error ? `${id}-description` : undefined} className={`min-h-32 w-full resize-y rounded-xl border bg-surface px-3.5 py-3 text-sm leading-6 text-ink shadow-sm transition-colors placeholder:text-ink-muted/75 ${error ? "border-danger" : "border-line-strong hover:border-ink-muted focus:border-brand"} ${className}`} />
     </FieldFrame>
   );
 }
