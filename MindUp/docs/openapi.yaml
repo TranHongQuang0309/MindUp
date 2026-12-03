@@ -35,6 +35,10 @@ tags:
     description: Gửi và xử lý liên kết xác minh email.
   - name: Profile & Password
     description: Hồ sơ, đổi mật khẩu và đặt lại mật khẩu.
+  - name: Topics
+    description: Danh mục chủ đề đang hoạt động dùng để lọc và phân loại nội dung luyện tập.
+  - name: Argument Structures
+    description: Cấu trúc lập luận đang hoạt động và các bước hướng dẫn tương ứng.
   - name: Practice Contents
     description: Nội dung người dùng được phép chọn để luyện tập.
   - name: Personal Practice Contents
@@ -55,6 +59,10 @@ tags:
     description: Tạo câu hỏi gợi mở cho argument version qua Gemini.
   - name: Admin Users
     description: Quản trị trạng thái tài khoản người dùng.
+  - name: Admin Topics
+    description: Quản trị danh mục chủ đề dùng trong nội dung luyện tập.
+  - name: Admin Argument Structures
+    description: Quản trị cấu trúc và các bước hướng dẫn lập luận.
   - name: Admin Practice Contents
     description: Quản trị nội dung luyện tập dùng chung.
 security:
@@ -252,13 +260,36 @@ paths:
         '422': {$ref: '#/components/responses/ValidationError'}
         '429': {$ref: '#/components/responses/TooManyRequests'}
 
+  /api/v1/topics:
+    get:
+      tags: [Topics]
+      operationId: listActiveTopics
+      summary: Danh sách chủ đề đang hoạt động
+      description: Yêu cầu đăng nhập, tài khoản active và email đã xác minh. Kết quả được sắp xếp theo tên.
+      responses:
+        '200': {$ref: '#/components/responses/TopicCollection'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /api/v1/argument-structures:
+    get:
+      tags: [Argument Structures]
+      operationId: listActiveArgumentStructures
+      summary: Danh sách cấu trúc lập luận đang hoạt động
+      description: Trả cấu trúc cùng các bước theo đúng thứ tự để người dùng lựa chọn khi tạo nội dung.
+      responses:
+        '200': {$ref: '#/components/responses/ArgumentStructureCollection'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
   /api/v1/practice-contents:
     get:
       tags: [Practice Contents]
       operationId: listAvailablePracticeContents
       summary: Danh sách nội dung có thể luyện tập
-      description: Trả shared available và private available thuộc người dùng; yêu cầu active, verified và đăng nhập.
+      description: Trả shared available và private available thuộc người dùng; có thể lọc theo tối đa 10 chủ đề đang hoạt động.
       parameters:
+        - {$ref: '#/components/parameters/TopicIds'}
         - {$ref: '#/components/parameters/Page'}
         - {$ref: '#/components/parameters/PerPage'}
       responses:
@@ -272,7 +303,9 @@ paths:
       tags: [Practice Contents]
       operationId: getRandomPracticeContent
       summary: Lấy ngẫu nhiên nội dung có thể luyện tập
-      description: Chỉ chọn trong phạm vi nội dung người dùng hiện tại được phép dùng.
+      description: Chỉ chọn trong phạm vi nội dung người dùng hiện tại được phép dùng và các chủ đề được chỉ định.
+      parameters:
+        - {$ref: '#/components/parameters/TopicIds'}
       responses:
         '200': {$ref: '#/components/responses/PracticeContentItem'}
         '401': {$ref: '#/components/responses/Unauthenticated'}
@@ -311,13 +344,13 @@ paths:
       tags: [Personal Practice Contents]
       operationId: createPersonalPracticeContent
       summary: Tạo nội dung luyện tập cá nhân
-      description: Backend tự gán creator, scope `private` và status `available`.
+      description: Backend tự gán creator, scope `private` và status `available`. Chủ đề và cấu trúc được chọn phải đang active.
       requestBody:
         required: true
         content:
           application/json:
             schema: {$ref: '#/components/schemas/PracticeContentWriteRequest'}
-            example: {title: Sinh viên có nên đi làm thêm?, description: Trình bày quan điểm và luận cứ., guidance: 'Cân nhắc thời gian, sức khỏe và tài chính.'}
+            example: {title: Sinh viên có nên đi làm thêm?, description: Trình bày quan điểm và luận cứ., guidance: 'Cân nhắc thời gian, sức khỏe và tài chính.', topic_ids: [2, 5], argument_structure_id: 3}
       responses:
         '201': {$ref: '#/components/responses/PracticeContentCreated'}
         '401': {$ref: '#/components/responses/Unauthenticated'}
@@ -342,7 +375,7 @@ paths:
       tags: [Personal Practice Contents]
       operationId: updatePersonalPracticeContent
       summary: Cập nhật nội dung cá nhân
-      description: Chỉ nhận title, description, guidance; status có endpoint riêng.
+      description: Chỉ nhận nội dung, danh sách chủ đề và cấu trúc lập luận; status có endpoint riêng.
       parameters:
         - {$ref: '#/components/parameters/ResourceId'}
       requestBody:
@@ -889,6 +922,194 @@ paths:
         '419': {$ref: '#/components/responses/CsrfMismatch'}
         '422': {$ref: '#/components/responses/ValidationError'}
 
+  /api/v1/admin/topics:
+    get:
+      tags: [Admin Topics]
+      operationId: listAdminTopics
+      summary: Danh sách chủ đề
+      description: Admin có thể tìm theo tên/mô tả, lọc trạng thái và phân trang tối đa 50 bản ghi.
+      parameters:
+        - {$ref: '#/components/parameters/Search'}
+        - name: status
+          in: query
+          schema: {type: string, enum: [active, inactive]}
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/PerPage'}
+      responses:
+        '200': {$ref: '#/components/responses/AdminTopicPage'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    post:
+      tags: [Admin Topics]
+      operationId: createAdminTopic
+      summary: Tạo chủ đề
+      description: Backend tạo slug từ tên, gán trạng thái active và người tạo là admin hiện tại.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TopicWriteRequest'}
+            example: {name: Giáo dục và học tập, description: Các vấn đề về phương pháp học và môi trường giáo dục.}
+      responses:
+        '201': {$ref: '#/components/responses/AdminTopicCreated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/admin/topics/{topicId}:
+    get:
+      tags: [Admin Topics]
+      operationId: getAdminTopic
+      summary: Xem chi tiết chủ đề
+      parameters:
+        - {$ref: '#/components/parameters/TopicId'}
+      responses:
+        '200': {$ref: '#/components/responses/AdminTopicItem'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      tags: [Admin Topics]
+      operationId: updateAdminTopic
+      summary: Cập nhật chủ đề
+      description: Chỉ nhận tên và mô tả; slug được cập nhật tự động khi tên thay đổi.
+      parameters:
+        - {$ref: '#/components/parameters/TopicId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TopicPatchRequest'}
+            example: {description: 'Các chủ đề về học tập, kỹ năng và chính sách giáo dục.'}
+      responses:
+        '200': {$ref: '#/components/responses/AdminTopicUpdated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/admin/topics/{topicId}/status:
+    patch:
+      tags: [Admin Topics]
+      operationId: updateAdminTopicStatus
+      summary: Ngừng hoặc khôi phục chủ đề
+      description: Chuyển trạng thái active/inactive; yêu cầu cùng trạng thái không cập nhật updated_at.
+      parameters:
+        - {$ref: '#/components/parameters/TopicId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ActiveStatusRequest'}
+            example: {status: inactive}
+      responses:
+        '200': {$ref: '#/components/responses/AdminTopicUpdated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/admin/argument-structures:
+    get:
+      tags: [Admin Argument Structures]
+      operationId: listAdminArgumentStructures
+      summary: Danh sách cấu trúc lập luận
+      description: Admin có thể tìm theo tên/mô tả, lọc trạng thái và xem các bước đã sắp thứ tự.
+      parameters:
+        - {$ref: '#/components/parameters/Search'}
+        - name: status
+          in: query
+          schema: {type: string, enum: [active, inactive]}
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/PerPage'}
+      responses:
+        '200': {$ref: '#/components/responses/AdminArgumentStructurePage'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    post:
+      tags: [Admin Argument Structures]
+      operationId: createAdminArgumentStructure
+      summary: Tạo cấu trúc lập luận
+      description: Tạo cấu trúc active với 1–10 bước; backend tự gán vị trí theo thứ tự mảng.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ArgumentStructureWriteRequest'}
+            example:
+              name: PREP
+              description: Trình bày quan điểm ngắn gọn và có lý do.
+              steps:
+                - {title: Luận điểm, prompt: Nêu rõ quan điểm chính của bạn.}
+                - {title: Lý do, prompt: Giải thích vì sao bạn giữ quan điểm đó.}
+                - {title: Minh chứng, prompt: Đưa ra ví dụ hoặc dẫn chứng phù hợp.}
+      responses:
+        '201': {$ref: '#/components/responses/AdminArgumentStructureCreated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/admin/argument-structures/{structureId}:
+    get:
+      tags: [Admin Argument Structures]
+      operationId: getAdminArgumentStructure
+      summary: Xem chi tiết cấu trúc lập luận
+      parameters:
+        - {$ref: '#/components/parameters/StructureId'}
+      responses:
+        '200': {$ref: '#/components/responses/AdminArgumentStructureItem'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      tags: [Admin Argument Structures]
+      operationId: updateAdminArgumentStructure
+      summary: Cập nhật cấu trúc lập luận
+      description: Có thể sửa tên, mô tả hoặc thay toàn bộ danh sách bước; status có endpoint riêng.
+      parameters:
+        - {$ref: '#/components/parameters/StructureId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ArgumentStructurePatchRequest'}
+            example: {description: 'Cấu trúc trình bày quan điểm, lý do và minh chứng.'}
+      responses:
+        '200': {$ref: '#/components/responses/AdminArgumentStructureUpdated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/admin/argument-structures/{structureId}/status:
+    patch:
+      tags: [Admin Argument Structures]
+      operationId: updateAdminArgumentStructureStatus
+      summary: Ngừng hoặc khôi phục cấu trúc lập luận
+      description: Chuyển trạng thái active/inactive; yêu cầu cùng trạng thái không cập nhật updated_at.
+      parameters:
+        - {$ref: '#/components/parameters/StructureId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ActiveStatusRequest'}
+            example: {status: inactive}
+      responses:
+        '200': {$ref: '#/components/responses/AdminArgumentStructureUpdated'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '419': {$ref: '#/components/responses/CsrfMismatch'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
   /api/v1/admin/practice-contents:
     get:
       tags: [Admin Practice Contents]
@@ -897,6 +1118,7 @@ paths:
       description: Chỉ scope=shared; admin thấy cả available/unavailable, tìm trong title/description không phân biệt hoa thường hoặc dấu tiếng Việt, và lọc status.
       parameters:
         - {$ref: '#/components/parameters/Search'}
+        - {$ref: '#/components/parameters/TopicIds'}
         - name: status
           in: query
           schema: {type: string, enum: [available, unavailable]}
@@ -911,13 +1133,13 @@ paths:
       tags: [Admin Practice Contents]
       operationId: createAdminPracticeContent
       summary: Tạo nội dung dùng chung
-      description: Backend tự gán scope=shared, status=available và created_by là admin hiện tại.
+      description: Backend tự gán scope=shared, status=available và created_by là admin hiện tại; chủ đề/cấu trúc được chọn phải active.
       requestBody:
         required: true
         content:
           application/json:
             schema: {$ref: '#/components/schemas/PracticeContentWriteRequest'}
-            example: {title: Trí tuệ nhân tạo trong giáo dục, description: Phân tích lợi ích và rủi ro., guidance: Nêu quan điểm có dẫn chứng.}
+            example: {title: Trí tuệ nhân tạo trong giáo dục, description: Phân tích lợi ích và rủi ro., guidance: Nêu quan điểm có dẫn chứng., topic_ids: [2], argument_structure_id: 3}
       responses:
         '201': {$ref: '#/components/responses/AdminPracticeContentCreated'}
         '401': {$ref: '#/components/responses/Unauthenticated'}
@@ -942,7 +1164,7 @@ paths:
       tags: [Admin Practice Contents]
       operationId: updateAdminPracticeContent
       summary: Cập nhật nội dung dùng chung
-      description: Mọi admin sửa được title, description, guidance; created_by giữ nguyên và status có endpoint riêng.
+      description: Mọi admin sửa được nội dung, chủ đề và cấu trúc; created_by giữ nguyên và status có endpoint riêng.
       parameters:
         - {$ref: '#/components/parameters/ContentId'}
       requestBody:
@@ -1008,6 +1230,18 @@ components:
       required: true
       schema: {type: integer, minimum: 1}
       example: 5
+    TopicId:
+      name: topicId
+      in: path
+      required: true
+      schema: {type: integer, minimum: 1}
+      example: 2
+    StructureId:
+      name: structureId
+      in: path
+      required: true
+      schema: {type: integer, minimum: 1}
+      example: 3
     SessionId:
       name: sessionId
       in: path
@@ -1052,6 +1286,18 @@ components:
       in: query
       schema: {type: string, maxLength: 255}
       example: sinh viên
+    TopicIds:
+      name: topic_ids[]
+      in: query
+      description: Lọc theo một hoặc nhiều chủ đề; gửi lặp tham số, tối đa 10 ID.
+      style: form
+      explode: true
+      schema:
+        type: array
+        maxItems: 10
+        uniqueItems: true
+        items: {type: integer, minimum: 1}
+      example: [2, 5]
 
   responses:
     BadRequest:
@@ -1114,6 +1360,12 @@ components:
     CurrentUser:
       description: Tài khoản hiện tại.
       content: {application/json: {schema: {$ref: '#/components/schemas/UserEnvelope'}}}
+    TopicCollection:
+      description: Danh sách chủ đề active.
+      content: {application/json: {schema: {$ref: '#/components/schemas/TopicCollection'}}}
+    ArgumentStructureCollection:
+      description: Danh sách cấu trúc lập luận active.
+      content: {application/json: {schema: {$ref: '#/components/schemas/ArgumentStructureCollection'}}}
     UserCreated:
       description: Đăng ký thành công.
       content: {application/json: {schema: {$ref: '#/components/schemas/UserMessageEnvelope'}}}
@@ -1222,6 +1474,30 @@ components:
     AdminUserUpdated:
       description: Trạng thái tài khoản đã xử lý.
       content: {application/json: {schema: {$ref: '#/components/schemas/AdminUserMessageEnvelope'}}}
+    AdminTopicItem:
+      description: Một chủ đề cho admin.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AdminTopicEnvelope'}}}
+    AdminTopicPage:
+      description: Trang chủ đề.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AdminTopicPage'}}}
+    AdminTopicCreated:
+      description: Chủ đề đã tạo.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AdminTopicMessageEnvelope'}}}
+    AdminTopicUpdated:
+      description: Chủ đề đã cập nhật.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AdminTopicMessageEnvelope'}}}
+    AdminArgumentStructureItem:
+      description: Một cấu trúc lập luận cho admin.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AdminArgumentStructureEnvelope'}}}
+    AdminArgumentStructurePage:
+      description: Trang cấu trúc lập luận.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AdminArgumentStructurePage'}}}
+    AdminArgumentStructureCreated:
+      description: Cấu trúc lập luận đã tạo.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AdminArgumentStructureMessageEnvelope'}}}
+    AdminArgumentStructureUpdated:
+      description: Cấu trúc lập luận đã cập nhật.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AdminArgumentStructureMessageEnvelope'}}}
     AdminPracticeContentItem:
       description: Một shared content.
       content: {application/json: {schema: {$ref: '#/components/schemas/AdminPracticeContentEnvelope'}}}
@@ -1336,6 +1612,136 @@ components:
         - {$ref: '#/components/schemas/MessageResponse'}
         - {$ref: '#/components/schemas/UserEnvelope'}
 
+    Topic:
+      type: object
+      required: [id, name, slug, description, status, created_at, updated_at]
+      properties:
+        id: {type: integer, readOnly: true, example: 2}
+        name: {type: string, readOnly: true, example: Giáo dục và học tập}
+        slug: {type: string, readOnly: true, example: giao-duc-va-hoc-tap}
+        description: {type: string, nullable: true, readOnly: true}
+        status: {type: string, enum: [active, inactive], readOnly: true}
+        created_at: {type: string, format: date-time, readOnly: true}
+        updated_at: {type: string, format: date-time, readOnly: true}
+    AdminTopic:
+      allOf:
+        - {$ref: '#/components/schemas/Topic'}
+        - type: object
+          required: [created_by, creator]
+          properties:
+            created_by: {type: integer, readOnly: true, example: 2}
+            creator: {$ref: '#/components/schemas/Creator'}
+    TopicWriteRequest:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: {type: string, maxLength: 100, example: Giáo dục và học tập}
+        description: {type: string, maxLength: 1000, nullable: true}
+    TopicPatchRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: {type: string, maxLength: 100}
+        description: {type: string, maxLength: 1000, nullable: true}
+    ActiveStatusRequest:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: {type: string, enum: [active, inactive]}
+    TopicCollection:
+      type: object
+      required: [data]
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/Topic'}}
+    AdminTopicEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: '#/components/schemas/AdminTopic'}
+    AdminTopicMessageEnvelope:
+      allOf:
+        - {$ref: '#/components/schemas/MessageResponse'}
+        - {$ref: '#/components/schemas/AdminTopicEnvelope'}
+
+    ArgumentStructureStepWrite:
+      type: object
+      additionalProperties: false
+      required: [title, prompt]
+      properties:
+        title: {type: string, maxLength: 150, example: Luận điểm}
+        prompt: {type: string, maxLength: 1000, example: Nêu rõ quan điểm chính của bạn.}
+    ArgumentStructureStep:
+      type: object
+      required: [id, position, title, prompt]
+      properties:
+        id: {type: integer, readOnly: true, example: 7}
+        position: {type: integer, minimum: 1, readOnly: true, example: 1}
+        title: {type: string, readOnly: true, example: Luận điểm}
+        prompt: {type: string, readOnly: true, example: Nêu rõ quan điểm chính của bạn.}
+    ArgumentStructure:
+      type: object
+      required: [id, name, description, status, steps, created_at, updated_at]
+      properties:
+        id: {type: integer, readOnly: true, example: 3}
+        name: {type: string, readOnly: true, example: PREP}
+        description: {type: string, nullable: true, readOnly: true}
+        status: {type: string, enum: [active, inactive], readOnly: true}
+        steps:
+          type: array
+          readOnly: true
+          items: {$ref: '#/components/schemas/ArgumentStructureStep'}
+        created_at: {type: string, format: date-time, readOnly: true}
+        updated_at: {type: string, format: date-time, readOnly: true}
+    AdminArgumentStructure:
+      allOf:
+        - {$ref: '#/components/schemas/ArgumentStructure'}
+        - type: object
+          required: [created_by, creator]
+          properties:
+            created_by: {type: integer, readOnly: true, example: 2}
+            creator: {$ref: '#/components/schemas/Creator'}
+    ArgumentStructureWriteRequest:
+      type: object
+      additionalProperties: false
+      required: [name, steps]
+      properties:
+        name: {type: string, maxLength: 120, example: PREP}
+        description: {type: string, maxLength: 2000, nullable: true}
+        steps:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items: {$ref: '#/components/schemas/ArgumentStructureStepWrite'}
+    ArgumentStructurePatchRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: {type: string, maxLength: 120}
+        description: {type: string, maxLength: 2000, nullable: true}
+        steps:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items: {$ref: '#/components/schemas/ArgumentStructureStepWrite'}
+    ArgumentStructureCollection:
+      type: object
+      required: [data]
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/ArgumentStructure'}}
+    AdminArgumentStructureEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: '#/components/schemas/AdminArgumentStructure'}
+    AdminArgumentStructureMessageEnvelope:
+      allOf:
+        - {$ref: '#/components/schemas/MessageResponse'}
+        - {$ref: '#/components/schemas/AdminArgumentStructureEnvelope'}
+
     PracticeContentWriteRequest:
       type: object
       additionalProperties: false
@@ -1344,6 +1750,12 @@ components:
         title: {type: string, maxLength: 255}
         description: {type: string, maxLength: 10000}
         guidance: {type: string, maxLength: 5000, nullable: true}
+        topic_ids:
+          type: array
+          maxItems: 10
+          uniqueItems: true
+          items: {type: integer, minimum: 1}
+        argument_structure_id: {type: integer, minimum: 1, nullable: true}
     PracticeContentPatchRequest:
       type: object
       additionalProperties: false
@@ -1352,6 +1764,12 @@ components:
         title: {type: string, maxLength: 255}
         description: {type: string, maxLength: 10000}
         guidance: {type: string, maxLength: 5000, nullable: true}
+        topic_ids:
+          type: array
+          maxItems: 10
+          uniqueItems: true
+          items: {type: integer, minimum: 1}
+        argument_structure_id: {type: integer, minimum: 1, nullable: true}
     PracticeContentStatusRequest:
       type: object
       additionalProperties: false
@@ -1360,7 +1778,7 @@ components:
         status: {type: string, enum: [available, unavailable]}
     PracticeContent:
       type: object
-      required: [id, title, description, guidance, scope, status, creator, created_at, updated_at]
+      required: [id, title, description, guidance, scope, status, topics, argument_structure, creator, created_at, updated_at]
       properties:
         id: {type: integer, readOnly: true, example: 5}
         title: {type: string, readOnly: true, example: Sinh viên có nên đi làm thêm?}
@@ -1368,6 +1786,16 @@ components:
         guidance: {type: string, nullable: true, readOnly: true}
         scope: {type: string, enum: [shared, private], readOnly: true}
         status: {type: string, enum: [available, unavailable], readOnly: true}
+        topics:
+          type: array
+          readOnly: true
+          items: {$ref: '#/components/schemas/Topic'}
+        argument_structure:
+          type: object
+          allOf:
+            - {$ref: '#/components/schemas/ArgumentStructure'}
+          nullable: true
+          readOnly: true
         creator: {$ref: '#/components/schemas/Creator'}
         created_at: {type: string, format: date-time, readOnly: true}
         updated_at: {type: string, format: date-time, readOnly: true}
@@ -1714,6 +2142,20 @@ components:
       required: [data, links, meta]
       properties:
         data: {type: array, items: {$ref: '#/components/schemas/AdminPracticeContent'}}
+        links: {$ref: '#/components/schemas/PaginationLinks'}
+        meta: {$ref: '#/components/schemas/PaginationMeta'}
+    AdminTopicPage:
+      type: object
+      required: [data, links, meta]
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/AdminTopic'}}
+        links: {$ref: '#/components/schemas/PaginationLinks'}
+        meta: {$ref: '#/components/schemas/PaginationMeta'}
+    AdminArgumentStructurePage:
+      type: object
+      required: [data, links, meta]
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/AdminArgumentStructure'}}
         links: {$ref: '#/components/schemas/PaginationLinks'}
         meta: {$ref: '#/components/schemas/PaginationMeta'}
     PracticeSessionPage:

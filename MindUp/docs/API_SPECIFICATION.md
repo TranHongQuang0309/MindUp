@@ -72,7 +72,7 @@ Common HTTP status codes:
 ## 4. API Modules
 
 Routes dưới đây được đăng ký trong `routes/api.php`. OpenAPI hiện đối chiếu đủ
-48 method/path `/api/v1` từ `route:list`, đồng thời mô tả route CSRF của Sanctum.
+60 method/path `/api/v1` từ `route:list`, đồng thời mô tả route CSRF của Sanctum.
 Chủ ý loại trừ `/`, `/up`, UI/spec documentation và asset nội bộ.
 
 ### 4.1 Authentication
@@ -96,6 +96,17 @@ Chủ ý loại trừ `/`, `/up`, UI/spec documentation và asset nội bộ.
   preserving the current session.
 
 ### 4.3 Practice Content
+
+Danh mục lựa chọn dùng chung:
+
+| Method | Path | Status |
+|---|---|---|
+| GET | `/topics` | VERIFIED |
+| GET | `/argument-structures` | VERIFIED |
+
+Hai endpoint chỉ trả tài nguyên `active`. Nội dung luyện tập có thể gắn tối đa
+10 chủ đề và một cấu trúc lập luận active. Danh sách và lựa chọn ngẫu nhiên hỗ
+trợ lọc bằng mảng query `topic_ids[]`.
 
 | Method | Path | Status |
 |---|---|---|
@@ -221,6 +232,16 @@ admin role.
 | GET | `/admin/users` | VERIFIED |
 | GET | `/admin/users/{userId}` | VERIFIED |
 | PATCH | `/admin/users/{userId}/status` | VERIFIED |
+| GET | `/admin/topics` | VERIFIED |
+| POST | `/admin/topics` | VERIFIED |
+| GET | `/admin/topics/{topicId}` | VERIFIED |
+| PATCH | `/admin/topics/{topicId}` | VERIFIED |
+| PATCH | `/admin/topics/{topicId}/status` | VERIFIED |
+| GET | `/admin/argument-structures` | VERIFIED |
+| POST | `/admin/argument-structures` | VERIFIED |
+| GET | `/admin/argument-structures/{structureId}` | VERIFIED |
+| PATCH | `/admin/argument-structures/{structureId}` | VERIFIED |
+| PATCH | `/admin/argument-structures/{structureId}/status` | VERIFIED |
 | GET | `/admin/practice-contents` | VERIFIED |
 | GET | `/admin/practice-contents/{contentId}` | VERIFIED |
 | POST | `/admin/practice-contents` | VERIFIED |
