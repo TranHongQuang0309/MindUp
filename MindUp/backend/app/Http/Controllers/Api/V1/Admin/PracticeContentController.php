@@ -29,7 +29,7 @@ class PracticeContentController extends Controller
 
         $contents = PracticeContent::query()
             ->where('scope', 'shared')
-            ->with(['creator:id,full_name', 'topics'])
+            ->with(['creator:id,full_name', 'topics', 'argumentStructure.steps'])
             ->when(
                 ($data['search'] ?? '') !== '',
                 function (Builder $query) use ($data): void {
@@ -88,12 +88,19 @@ class PracticeContentController extends Controller
             $content->title = $data['title'];
             $content->description = $data['description'];
             $content->guidance = $data['guidance'] ?? null;
+            $content->argumentStructure()->associate(
+                $data['argument_structure_id'] ?? null
+            );
             $content->scope = 'shared';
             $content->status = 'available';
             $content->save();
             $content->topics()->sync($data['topic_ids'] ?? []);
 
-            return $content->load(['creator:id,full_name', 'topics']);
+            return $content->load([
+                'creator:id,full_name',
+                'topics',
+                'argumentStructure.steps',
+            ]);
         });
 
         return (new AdminPracticeContentResource($content))
@@ -114,11 +121,15 @@ class PracticeContentController extends Controller
             'guidance',
         ]);
         $topicIds = $request->validated('topic_ids');
+        $replaceStructure = $request->has('argument_structure_id');
+        $structureId = $request->validated('argument_structure_id');
 
         $content = DB::transaction(function () use (
             $contentId,
             $data,
-            $topicIds
+            $topicIds,
+            $replaceStructure,
+            $structureId
         ): PracticeContent {
             $content = $this->lockSharedContent($contentId);
             $content->fill($data);
@@ -131,7 +142,15 @@ class PracticeContentController extends Controller
                 $content->topics()->sync($topicIds);
             }
 
-            return $content->load('topics');
+            if ($replaceStructure) {
+                $content->argumentStructure()->associate($structureId);
+
+                if ($content->isDirty('argument_structure_id')) {
+                    $content->save();
+                }
+            }
+
+            return $content->load(['topics', 'argumentStructure.steps']);
         });
 
         return (new AdminPracticeContentResource($content))
@@ -172,7 +191,7 @@ class PracticeContentController extends Controller
     {
         return PracticeContent::query()
             ->where('scope', 'shared')
-            ->with(['creator:id,full_name', 'topics'])
+            ->with(['creator:id,full_name', 'topics', 'argumentStructure.steps'])
             ->findOrFail($contentId);
     }
 
@@ -180,7 +199,7 @@ class PracticeContentController extends Controller
     {
         return PracticeContent::query()
             ->where('scope', 'shared')
-            ->with(['creator:id,full_name', 'topics'])
+            ->with(['creator:id,full_name', 'topics', 'argumentStructure.steps'])
             ->lockForUpdate()
             ->findOrFail($contentId);
     }

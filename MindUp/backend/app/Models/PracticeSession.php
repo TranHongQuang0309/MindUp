@@ -22,6 +22,7 @@ class PracticeSession extends Model
         return [
             'revision' => 'integer',
             'target_duration_seconds' => 'integer',
+            'argument_structure_snapshot' => 'array',
             'started_at' => 'datetime',
             'last_saved_at' => 'datetime',
             'completed_at' => 'datetime',

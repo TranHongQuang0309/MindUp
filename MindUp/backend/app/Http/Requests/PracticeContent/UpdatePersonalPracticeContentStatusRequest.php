@@ -31,6 +31,8 @@ class UpdatePersonalPracticeContentStatusRequest extends FormRequest
             'guidance' => ['prohibited'],
             'topic_ids' => ['prohibited'],
             'topics' => ['prohibited'],
+            'argument_structure_id' => ['prohibited'],
+            'argument_structure' => ['prohibited'],
         ];
     }
 
@@ -51,6 +53,8 @@ class UpdatePersonalPracticeContentStatusRequest extends FormRequest
             'guidance.prohibited' => 'Không được chỉnh sửa gợi ý qua chức năng này.',
             'topic_ids.prohibited' => 'Không được chỉnh sửa chủ đề qua chức năng này.',
             'topics.prohibited' => 'Không được chỉnh sửa chủ đề qua chức năng này.',
+            'argument_structure_id.prohibited' => 'Không được chỉnh sửa cấu trúc lập luận qua chức năng này.',
+            'argument_structure.prohibited' => 'Không được chỉnh sửa cấu trúc lập luận qua chức năng này.',
         ];
     }
 }

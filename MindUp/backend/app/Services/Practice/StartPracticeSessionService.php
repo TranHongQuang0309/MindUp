@@ -22,6 +22,7 @@ class StartPracticeSessionService
         ): PracticeSession {
             $content = PracticeContent::query()
                 ->availableTo($user->id)
+                ->with('argumentStructure.steps')
                 ->sharedLock()
                 ->findOrFail($contentId);
 
@@ -32,6 +33,19 @@ class StartPracticeSessionService
             $session->content_title_snapshot = $content->title;
             $session->content_description_snapshot = $content->description;
             $session->content_guidance_snapshot = $content->guidance;
+            $session->argument_structure_snapshot = $content->argumentStructure
+                ? [
+                    'name' => $content->argumentStructure->name,
+                    'description' => $content->argumentStructure->description,
+                    'steps' => $content->argumentStructure->steps->map(
+                        fn ($step): array => [
+                            'position' => $step->position,
+                            'title' => $step->title,
+                            'prompt' => $step->prompt,
+                        ]
+                    )->all(),
+                ]
+                : null;
 
             $session->status = 'in_progress';
             $session->revision = 0;

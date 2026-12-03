@@ -29,6 +29,9 @@ class AdminPracticeContentResource extends JsonResource
             'scope' => $this->scope,
             'status' => $this->status,
             'topics' => TopicResource::collection($this->whenLoaded('topics')),
+            'argument_structure' => ArgumentStructureResource::make(
+                $this->whenLoaded('argumentStructure')
+            ),
             'created_at' => $this->created_at->toISOString(),
             'updated_at' => $this->updated_at->toISOString(),
         ];

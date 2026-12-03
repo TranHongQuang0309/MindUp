@@ -21,7 +21,7 @@ class PracticeContentController extends Controller
 
         $contents = PracticeContent::query()
             ->availableTo($request->user()->id)
-            ->with(['creator:id,full_name', 'topics'])
+            ->with(['creator:id,full_name', 'topics', 'argumentStructure.steps'])
             ->when(
                 ! empty($data['topic_ids']),
                 fn (Builder $query) => $query->whereHas(
@@ -46,7 +46,7 @@ class PracticeContentController extends Controller
     ): PracticeContentResource {
         $content = PracticeContent::query()
             ->availableTo($request->user()->id)
-            ->with(['creator:id,full_name', 'topics'])
+            ->with(['creator:id,full_name', 'topics', 'argumentStructure.steps'])
             ->findOrFail($id);
 
         return new PracticeContentResource($content);
@@ -59,7 +59,7 @@ class PracticeContentController extends Controller
 
         $content = PracticeContent::query()
             ->availableTo($request->user()->id)
-            ->with(['creator:id,full_name', 'topics'])
+            ->with(['creator:id,full_name', 'topics', 'argumentStructure.steps'])
             ->when(
                 ! empty($data['topic_ids']),
                 fn (Builder $query) => $query->whereHas(

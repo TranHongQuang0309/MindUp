@@ -26,7 +26,7 @@ class PersonalPracticeContentController extends Controller
         $contents = PracticeContent::query()
             ->where('created_by', $request->user()->id)
             ->where('scope', 'private')
-            ->with(['creator:id,full_name', 'topics'])
+            ->with(['creator:id,full_name', 'topics', 'argumentStructure.steps'])
             ->when(
                 ! empty($data['topic_ids']),
                 fn (Builder $query) => $query->whereHas(
@@ -56,12 +56,19 @@ class PersonalPracticeContentController extends Controller
             $content->title = $data['title'];
             $content->description = $data['description'];
             $content->guidance = $data['guidance'] ?? null;
+            $content->argumentStructure()->associate(
+                $data['argument_structure_id'] ?? null
+            );
             $content->scope = 'private';
             $content->status = 'available';
             $content->save();
             $content->topics()->sync($data['topic_ids'] ?? []);
 
-            return $content->load(['creator:id,full_name', 'topics']);
+            return $content->load([
+                'creator:id,full_name',
+                'topics',
+                'argumentStructure.steps',
+            ]);
         });
 
         return (new PracticeContentResource($content))
@@ -94,12 +101,16 @@ class PersonalPracticeContentController extends Controller
             'guidance',
         ]);
         $topicIds = $request->validated('topic_ids');
+        $replaceStructure = $request->has('argument_structure_id');
+        $structureId = $request->validated('argument_structure_id');
 
         $content = DB::transaction(function () use (
             $id,
             $request,
             $data,
-            $topicIds
+            $topicIds,
+            $replaceStructure,
+            $structureId
         ): PracticeContent {
             $content = PracticeContent::query()
                 ->where('created_by', $request->user()->id)
@@ -118,7 +129,15 @@ class PersonalPracticeContentController extends Controller
                 $content->topics()->sync($topicIds);
             }
 
-            return $content->load('topics');
+            if ($replaceStructure) {
+                $content->argumentStructure()->associate($structureId);
+
+                if ($content->isDirty('argument_structure_id')) {
+                    $content->save();
+                }
+            }
+
+            return $content->load(['topics', 'argumentStructure.steps']);
         });
 
         return (new PracticeContentResource($content))
@@ -163,7 +182,7 @@ class PersonalPracticeContentController extends Controller
         return PracticeContent::query()
             ->where('created_by', $userId)
             ->where('scope', 'private')
-            ->with(['creator:id,full_name', 'topics'])
+            ->with(['creator:id,full_name', 'topics', 'argumentStructure.steps'])
             ->findOrFail($id);
     }
 }

@@ -21,6 +21,11 @@ class PracticeContent extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    public function argumentStructure(): BelongsTo
+    {
+        return $this->belongsTo(ArgumentStructure::class);
+    }
+
     /**
      * Các phiên luyện tập bắt đầu từ nội dung này.
      */

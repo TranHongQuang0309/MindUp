@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\ArgumentStructureController as AdminArgumentStructureController;
 use App\Http\Controllers\Api\V1\Admin\PracticeContentController as AdminPracticeContentController;
 use App\Http\Controllers\Api\V1\Admin\TopicController as AdminTopicController;
 use App\Http\Controllers\Api\V1\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\V1\AiFeedbackController;
+use App\Http\Controllers\Api\V1\ArgumentStructureController;
 use App\Http\Controllers\Api\V1\ArgumentVersionController;
 use App\Http\Controllers\Api\V1\AudioRecordingController;
 use App\Http\Controllers\Api\V1\AudioTranscriptionController;
@@ -91,6 +93,11 @@ Route::prefix('v1')
     ->group(function (): void {
         Route::get('/topics', [TopicController::class, 'index'])
             ->name('topics.index');
+
+        Route::get(
+            '/argument-structures',
+            [ArgumentStructureController::class, 'index']
+        )->name('argument-structures.index');
 
         Route::get(
             '/practice-contents',
@@ -363,4 +370,29 @@ Route::prefix('v1/admin')
         )
             ->whereNumber('topicId')
             ->name('admin.topics.update-status');
+
+        Route::get(
+            '/argument-structures',
+            [AdminArgumentStructureController::class, 'index']
+        )->name('admin.argument-structures.index');
+
+        Route::post(
+            '/argument-structures',
+            [AdminArgumentStructureController::class, 'store']
+        )->name('admin.argument-structures.store');
+
+        Route::get(
+            '/argument-structures/{structureId}',
+            [AdminArgumentStructureController::class, 'show']
+        )->whereNumber('structureId')->name('admin.argument-structures.show');
+
+        Route::patch(
+            '/argument-structures/{structureId}',
+            [AdminArgumentStructureController::class, 'update']
+        )->whereNumber('structureId')->name('admin.argument-structures.update');
+
+        Route::patch(
+            '/argument-structures/{structureId}/status',
+            [AdminArgumentStructureController::class, 'updateStatus']
+        )->whereNumber('structureId')->name('admin.argument-structures.update-status');
     });
