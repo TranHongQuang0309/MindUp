@@ -11,6 +11,7 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { ApiError, type ValidationErrors } from "@/lib/api/client";
 import { practiceContentApi } from "@/lib/practice-contents/practice-content-api";
+import { PracticeContentClassificationFields } from "./practice-content-classification-fields";
 
 type FormValues = { title: string; description: string; guidance: string };
 const emptyValues: FormValues = { title: "", description: "", guidance: "" };
@@ -26,6 +27,8 @@ export function PersonalPracticeContentForm({ contentId }: { contentId?: number 
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [topicIds, setTopicIds] = useState<number[]>([]);
+  const [structureId, setStructureId] = useState<number | null>(null);
 
   useEffect(() => {
     if (!editing || !contentId) return;
@@ -38,6 +41,8 @@ export function PersonalPracticeContentForm({ contentId }: { contentId?: number 
           description: response.data.description,
           guidance: response.data.guidance ?? "",
         });
+        setTopicIds(response.data.topics?.filter((topic) => topic.status === "active").map((topic) => topic.id) ?? []);
+        setStructureId(response.data.argument_structure?.status === "active" ? response.data.argument_structure.id : null);
         setLoaded(true);
       })
       .catch((requestError: unknown) => {
@@ -64,6 +69,8 @@ export function PersonalPracticeContentForm({ contentId }: { contentId?: number 
       title: values.title,
       description: values.description,
       guidance: values.guidance === "" ? null : values.guidance,
+      topic_ids: topicIds,
+      argument_structure_id: structureId,
     };
     try {
       const response = editing && contentId
@@ -100,6 +107,7 @@ export function PersonalPracticeContentForm({ contentId }: { contentId?: number 
           <Field id="content-title" label="Tiêu đề" value={values.title} onChange={(event) => setValue("title", event.target.value)} error={fieldError(errors, "title")} maxLength={255} disabled={busy} required />
           <Textarea id="content-description" label="Mô tả" value={values.description} onChange={(event) => setValue("description", event.target.value)} error={fieldError(errors, "description")} maxLength={10000} disabled={busy} required className="min-h-44" />
           <Textarea id="content-guidance" label="Gợi ý triển khai" value={values.guidance} onChange={(event) => setValue("guidance", event.target.value)} error={fieldError(errors, "guidance")} hint="Có thể để trống; đây là gợi ý tham khảo, không phải dàn ý bắt buộc." maxLength={5000} disabled={busy} optional />
+          <PracticeContentClassificationFields topicIds={topicIds} structureId={structureId} onTopicIdsChange={setTopicIds} onStructureIdChange={setStructureId} disabled={busy} errors={{ topics: errors.topic_ids?.[0] ?? errors["topic_ids.0"]?.[0], structure: errors.argument_structure_id?.[0] }} />
           <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
             <Link href={editing && contentId ? `/noi-dung-cua-toi/${contentId}` : "/noi-dung-cua-toi"} aria-disabled={busy} className={`inline-flex min-h-11 items-center justify-center rounded-xl border border-line-strong bg-surface px-4 text-sm font-bold text-ink hover:bg-warm ${busy ? "pointer-events-none opacity-55" : ""}`}>Hủy</Link>
             <Button type="submit" variant="primary" loading={busy}>{editing ? "Lưu thay đổi" : "Tạo nội dung"}</Button>

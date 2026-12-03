@@ -1,12 +1,17 @@
 "use client";
 
-import { ArrowLeft, BookMarked, UsersRound } from "lucide-react";
+import { ArrowLeft, BookMarked, ListTree, Tags, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { AppShell, type ShellUser } from "./app-shell";
 
-const links = [{ href: "/quan-tri/noi-dung", label: "Nội dung dùng chung", icon: BookMarked }, { href: "/quan-tri/nguoi-dung", label: "Tài khoản người dùng", icon: UsersRound }];
+const links = [
+  { href: "/quan-tri/noi-dung", label: "Nội dung dùng chung", icon: BookMarked },
+  { href: "/quan-tri/chu-de", label: "Chủ đề", icon: Tags },
+  { href: "/quan-tri/cau-truc-lap-luan", label: "Cấu trúc lập luận", icon: ListTree },
+  { href: "/quan-tri/nguoi-dung", label: "Tài khoản người dùng", icon: UsersRound },
+];
 
 export function AdminShell({ user, children, onLogout }: { user: ShellUser; children: ReactNode; onLogout?: () => void }) {
   const pathname = usePathname();

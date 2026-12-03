@@ -7,7 +7,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }), use
 vi.mock("@/components/ui/toast", () => ({ useToast: () => ({ pushToast: mocks.pushToast }) }));
 vi.mock("@/lib/admin/admin-api", () => ({ adminApi: mocks }));
 
-const content = { id: 5, created_by: 2, creator: { id: 2, full_name: "Admin" }, title: "Tranh luận trong trường học", description: "Hãy trình bày quan điểm.", guidance: null, scope: "shared" as const, status: "available" as const, created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z" };
+const content = { id: 5, created_by: 2, creator: { id: 2, full_name: "Admin" }, title: "Tranh luận trong trường học", description: "Hãy trình bày quan điểm.", guidance: null, scope: "shared" as const, status: "available" as const, topics: [], argument_structure: null, created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z" };
 const listResponse = { data: [content], links: { first: "", last: "", prev: null, next: null }, meta: { current_page: 1, from: 1, last_page: 1, per_page: 12, to: 1, total: 1 } };
 
 describe("AdminPracticeContents", () => {
@@ -22,7 +22,7 @@ describe("AdminPracticeContents", () => {
     fireEvent.change(within(dialog).getByLabelText("Tiêu đề"), { target: { value: "Nội dung mới" } });
     fireEvent.change(within(dialog).getByLabelText("Mô tả"), { target: { value: "Mô tả mới" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Tạo nội dung" }));
-    await waitFor(() => expect(mocks.createContent).toHaveBeenCalledWith({ title: "Nội dung mới", description: "Mô tả mới", guidance: null }));
+    await waitFor(() => expect(mocks.createContent).toHaveBeenCalledWith({ title: "Nội dung mới", description: "Mô tả mới", guidance: null, topic_ids: [], argument_structure_id: null }));
   });
 
   it("confirms making shared content unavailable", async () => {

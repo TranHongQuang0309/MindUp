@@ -1,6 +1,6 @@
 import { apiRequest } from "@/lib/api/client";
 import type { DataResponse, PaginatedResponse, PracticeContentStatus } from "@/lib/practice-contents/types";
-import type { AdminContentInput, AdminPracticeContent, AdminUser } from "./types";
+import type { AdminArgumentStructure, AdminArgumentStructureInput, AdminContentInput, AdminPracticeContent, AdminTopic, AdminTopicInput, AdminUser } from "./types";
 
 type ListOptions<TStatus extends string> = {
   page?: number;
@@ -40,4 +40,20 @@ export const adminApi = {
       method: "PATCH",
       body: JSON.stringify({ status }),
     }),
+  listTopics: (options: ListOptions<AdminTopic["status"]>) =>
+    apiRequest<PaginatedResponse<AdminTopic>>(`/api/v1/admin/topics?${queryString(options)}`),
+  createTopic: (input: AdminTopicInput) =>
+    apiRequest<DataResponse<AdminTopic>>("/api/v1/admin/topics", { method: "POST", body: JSON.stringify(input) }),
+  updateTopic: (id: number, input: AdminTopicInput) =>
+    apiRequest<DataResponse<AdminTopic>>(`/api/v1/admin/topics/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+  updateTopicStatus: (id: number, status: AdminTopic["status"]) =>
+    apiRequest<DataResponse<AdminTopic>>(`/api/v1/admin/topics/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }),
+  listArgumentStructures: (options: ListOptions<AdminArgumentStructure["status"]>) =>
+    apiRequest<PaginatedResponse<AdminArgumentStructure>>(`/api/v1/admin/argument-structures?${queryString(options)}`),
+  createArgumentStructure: (input: AdminArgumentStructureInput) =>
+    apiRequest<DataResponse<AdminArgumentStructure>>("/api/v1/admin/argument-structures", { method: "POST", body: JSON.stringify(input) }),
+  updateArgumentStructure: (id: number, input: AdminArgumentStructureInput) =>
+    apiRequest<DataResponse<AdminArgumentStructure>>(`/api/v1/admin/argument-structures/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+  updateArgumentStructureStatus: (id: number, status: AdminArgumentStructure["status"]) =>
+    apiRequest<DataResponse<AdminArgumentStructure>>(`/api/v1/admin/argument-structures/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }),
 };
