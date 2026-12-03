@@ -52,6 +52,18 @@ describe("PracticeContentList", () => {
     expect(apiMocks.listPersonal).toHaveBeenCalledWith(1, 12, []);
   });
 
+  it("uses the aggregate topic as the default unfiltered selection", async () => {
+    apiMocks.listAvailable.mockResolvedValue(emptyResponse);
+    apiMocks.listTopics.mockResolvedValue({
+      data: [{ id: 1, name: "Tổng hợp", slug: "tong-hop", description: null, status: "active", created_at: "", updated_at: "" }],
+    });
+
+    render(<PracticeContentList mode="available" />);
+
+    expect(await screen.findByRole("button", { name: "Tổng hợp" })).toHaveAttribute("aria-pressed", "true");
+    expect(apiMocks.listAvailable).toHaveBeenCalledWith(1, 12, []);
+  });
+
   it("shows a safe error and a retry action when the API fails", async () => {
     apiMocks.listAvailable.mockRejectedValue(new ApiError(0, "Không thể kết nối máy chủ."));
     render(<PracticeContentList mode="available" />);

@@ -123,6 +123,13 @@ export function PracticeContentList({ mode }: { mode: ListMode }) {
     router.replace(`?${query.toString()}`);
   }
 
+  function showAllTopics() {
+    const query = new URLSearchParams(searchParams.toString());
+    query.delete("topics");
+    query.set("page", "1");
+    router.replace(`?${query.toString()}`);
+  }
+
   async function chooseRandom() {
     setRandomBusy(true);
     setRandomError(null);
@@ -170,7 +177,12 @@ export function PracticeContentList({ mode }: { mode: ListMode }) {
         <div className="mt-7 rounded-2xl border border-line bg-surface p-4" aria-label="Lọc theo chủ đề">
           <div className="flex items-center gap-2 text-sm font-bold text-ink"><Tags className="size-4 text-brand" /> Chủ đề</div>
           <div className="mt-3 flex flex-wrap gap-2">
-            {topics.map((topic) => {
+            {topics.filter((topic) => topic.slug === "tong-hop").map((topic) => (
+              <button key={topic.id} type="button" aria-pressed={selectedTopicIds.length === 0} onClick={showAllTopics} className={`min-h-9 rounded-full border px-3 text-xs font-bold transition-colors ${selectedTopicIds.length === 0 ? "border-brand bg-brand text-white" : "border-line bg-canvas text-ink-secondary hover:border-brand-border hover:text-brand"}`}>
+                {topic.name}
+              </button>
+            ))}
+            {topics.filter((topic) => topic.slug !== "tong-hop").map((topic) => {
               const active = selectedTopicIds.includes(topic.id);
               return (
                 <button key={topic.id} type="button" aria-pressed={active} onClick={() => toggleTopic(topic.id)} className={`min-h-9 rounded-full border px-3 text-xs font-bold transition-colors ${active ? "border-brand bg-brand text-white" : "border-line bg-canvas text-ink-secondary hover:border-brand-border hover:text-brand"}`}>
@@ -178,7 +190,7 @@ export function PracticeContentList({ mode }: { mode: ListMode }) {
                 </button>
               );
             })}
-            {selectedTopicIds.length > 0 && <button type="button" onClick={() => { const query = new URLSearchParams(searchParams.toString()); query.delete("topics"); query.set("page", "1"); router.replace(`?${query.toString()}`); }} className="min-h-9 px-2 text-xs font-bold text-coral hover:underline">Xóa bộ lọc</button>}
+            {selectedTopicIds.length > 0 && <button type="button" onClick={showAllTopics} className="min-h-9 px-2 text-xs font-bold text-coral hover:underline">Xóa bộ lọc</button>}
           </div>
         </div>
       )}
