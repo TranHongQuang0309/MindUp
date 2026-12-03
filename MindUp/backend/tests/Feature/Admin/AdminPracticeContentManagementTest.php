@@ -40,6 +40,32 @@ class AdminPracticeContentManagementTest extends TestCase
             ->assertJsonValidationErrors('per_page');
     }
 
+    public function test_admin_searches_title_and_description_without_vietnamese_accents(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $matching = $this->createContent(
+            $admin,
+            'shared',
+            'available',
+            'Góc nhìn hôm nay',
+            'Thảo luận về trách nhiệm của sinh viên'
+        );
+        $this->createContent(
+            $admin,
+            'shared',
+            'unavailable',
+            'Chủ đề khác',
+            'Không trùng từ khóa'
+        );
+
+        $this->actingAs($admin)
+            ->getJson('/api/v1/admin/practice-contents?search=TRACH%20NHIEM&status=available')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $matching->id)
+            ->assertJsonPath('meta.total', 1);
+    }
+
     public function test_admin_can_create_shared_content_with_server_managed_fields(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
@@ -163,12 +189,13 @@ class AdminPracticeContentManagementTest extends TestCase
         User $creator,
         string $scope,
         string $status = 'available',
-        string $title = 'Practice topic'
+        string $title = 'Practice topic',
+        string $description = 'Practice description'
     ): PracticeContent {
         $content = new PracticeContent;
         $content->creator()->associate($creator);
         $content->title = $title;
-        $content->description = 'Practice description';
+        $content->description = $description;
         $content->guidance = 'Practice guidance';
         $content->scope = $scope;
         $content->status = $status;

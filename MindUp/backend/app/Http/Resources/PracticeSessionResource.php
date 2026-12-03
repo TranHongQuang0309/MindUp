@@ -23,6 +23,7 @@ class PracticeSessionResource extends JsonResource
             'content_title_snapshot' => $this->content_title_snapshot,
             'content_description_snapshot' => $this->content_description_snapshot,
             'content_guidance_snapshot' => $this->content_guidance_snapshot,
+            'argument_structure_snapshot' => $this->argument_structure_snapshot,
 
             'status' => $this->status,
             'revision' => $this->revision,

@@ -47,4 +47,14 @@ class User extends Authenticatable implements MustVerifyEmail
             'user_id'
         );
     }
+
+    public function createdTopics(): HasMany
+    {
+        return $this->hasMany(Topic::class, 'created_by');
+    }
+
+    public function createdArgumentStructures(): HasMany
+    {
+        return $this->hasMany(ArgumentStructure::class, 'created_by');
+    }
 }

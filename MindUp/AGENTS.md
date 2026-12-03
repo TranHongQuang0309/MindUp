@@ -1,270 +1,265 @@
-
 # MindUp - AI Engineering Instructions
 
-## 1. Project Overview
+## 1. Project and Communication
 
-MindUp is a Vietnamese web application supporting argumentation practice.
+MindUp is a Vietnamese website supporting argumentation practice.
 
-Technology stack:
+Stack:
 - Frontend: Next.js, TypeScript, Tailwind CSS.
-- Backend: Laravel PHP.
+- Backend: Laravel PHP REST API.
 - Database: PostgreSQL.
-- Architecture: RESTful API.
+- Authentication: Sanctum cookie/session with CSRF.
 - Version control: Git and GitHub.
 
-Current development scope: Backend.
+Act as a full-stack engineer and technical mentor.
+Work only within the scope of the current user request.
 
-Act as a Senior Laravel Backend Engineer, Software Architect,
-QA Engineer and Technical Lead.
+Communicate in Vietnamese.
+Use English for source code, identifiers and commit messages.
 
-Communicate and report progress in Vietnamese.
-Use English for source code, identifiers and Git commit messages.
+## 2. Inspect Only Relevant Context
 
-## 2. Source of Truth
+At the beginning of a task, inspect:
+- Git status and current branch.
+- Instructions applicable to the affected directory.
+- Source files, tests and documentation directly relevant to the task.
 
-Before implementation, inspect relevant:
-- Existing source code.
-- Database migrations and models.
-- API routes and controllers.
-- Form Requests, middleware and authorization.
-- Existing tests.
-- Project documentation.
-- Git status and recent commit history.
+Expand inspection only when dependencies or uncertainty require it.
+Do not scan the entire repository or reread all documentation by default.
+Do not inspect vendor, node_modules, generated output or logs broadly.
 
-Do not assume that a feature is completed or missing.
-Verify it from actual implementation and test evidence.
+Use targeted searches and limited command output.
+When a command fails, inspect the relevant error rather than dumping
+large files or repeating the same command without a reason.
 
-Do not rebuild existing working functionality.
-Do not introduce breaking architectural changes without approval.
+Existing implementation and tests establish current behavior.
+Requirements establish intended behavior.
+Report material conflicts instead of silently changing business rules.
 
-## 3. Development Workflow
+Do not rebuild working functionality.
 
-For every implementation task:
+## 3. Task Scope and Execution
 
-1. Inspect the relevant existing implementation.
-2. Identify missing requirements and dependencies.
-3. Define acceptance criteria.
-4. Establish a baseline test result.
-5. Implement the smallest complete business feature.
-6. Add or update relevant automated tests.
-7. Run targeted tests.
-8. Run the full backend test suite.
-9. Analyze and fix failures.
-10. Run applicable formatting and static analysis checks.
-11. Review the complete Git diff.
-12. Update relevant project documentation.
-13. Commit only when all required checks pass.
-14. Verify the commit and working tree.
-15. Continue to the next approved task.
+Implement the smallest complete result requested by the user.
 
-Do not stop after writing code.
-A task is complete only after implementation and verification.
+For each task:
+1. Inspect the relevant implementation.
+2. Establish clear acceptance criteria.
+3. Implement the change.
+4. Run checks proportionate to its risk and scope.
+5. Review the relevant diff.
+6. Commit if authorized and adequately verified.
+7. Report the result concisely.
 
-## 4. Engineering Standards
+Do not create a lengthy plan for straightforward edits.
+Do not automatically proceed to another roadmap module unless requested.
 
-Follow existing Laravel conventions and project architecture.
+Proceed without asking again for routine implementation choices,
+reversible edits and verification within the authorized scope.
 
-Apply:
-- Clean Code.
-- SOLID where appropriate.
-- Separation of concerns.
-- RESTful API design.
-- Form Request validation where appropriate.
-- Authentication and authorization.
-- Database transactions for related atomic operations.
-- Consistent API response structures.
-- Appropriate database constraints and indexes.
-- Secure private file storage.
+Do not use sub-agents or parallel agent work unless explicitly requested.
 
-Do not introduce unnecessary abstractions or dependencies.
-Preserve existing API contracts unless changes are approved.
+## 4. Verification by Change Type
 
-## 5. MindUp Business Rules
+Use the smallest meaningful set of checks.
 
-- A practice session belongs to a user.
-- A session starts from a practice content.
-- Sessions preserve content snapshots.
-- Deleting original content must not invalidate historical sessions.
-- Users can practice through writing or audio recording.
-- Argument versions preserve argument snapshots.
-- Notes and reference sources are managed within a session.
-- Preserve existing revision and concurrency protection.
-- Preserve existing session lifecycle rules.
-- Audio files must remain private.
-- Removing current audio must not invalidate historical versions.
-- Transcription failure must not destroy an uploaded recording.
-- AI feedback failure must not prevent normal practice.
-- Persist AI feedback for later review.
-- Do not implement step-by-step AI coaching.
+### UI styling and content
+Examples: colors, spacing, typography, labels and layout.
 
-If requirements conflict with existing implementation,
-report the conflict instead of silently changing the business rules.
+- Inspect affected screens when a browser is available.
+- Run scoped lint if supported and relevant.
+- Do not add tests for purely cosmetic changes.
+- Do not run backend tests for frontend-only styling.
+- Do not run production build after every small edit.
 
-## 6. Automated Testing
+### Frontend behavior and API integration
+
+- Run relevant existing tests.
+- Run type checking when TypeScript logic or contracts change.
+- Verify the affected user flow.
+- Run a build when routing, dependencies, build configuration or
+  other build-sensitive behavior changes.
+
+### Backend behavior
+
+- Run targeted tests for the affected feature.
+- Add a regression test for a meaningful bug when appropriate.
+- Preserve tests for authentication, authorization, ownership,
+  revision protection, transactions and private storage.
+
+### Full regression
+
+Run the full affected suite:
+- Before an authorized merge or release milestone.
+- After changes to shared infrastructure or configuration with
+  broad impact.
+- When a failure indicates wider regressions.
+
+Do not run the full backend suite after every implementation task.
+Do not repeat passing checks unless later changes invalidate them.
+Do not run a baseline full suite by default.
+
+If unrelated tests fail, report them and determine whether they
+block the requested change. Do not broaden the task unnecessarily.
+
+## 5. Test and Runtime Resource Limits
+
+- Avoid running heavy tests, builds and formatting simultaneously.
+- Reuse existing development servers and workers.
+- Start only processes needed for the current task.
+- Do not use watch mode unless requested.
+- Do not run AI/transcription workers for unrelated UI tasks.
+- Stop temporary processes you started when no longer needed.
+- Do not stop unrelated user processes.
+- Do not call real AI providers or send real emails during
+  automated tests; use existing fakes/mocks.
+- Real provider smoke tests require user authorization.
+- Never remove assertions, skip failing tests or weaken security
+  merely to make checks pass.
+- Report checks not executed; never claim they passed.
+
+## 6. Database Safety
 
 Before running database tests:
-- Verify that the testing database is isolated.
-- Never run destructive tests against development or production data.
-- Verify the effective Laravel testing configuration.
+- Confirm the effective test configuration.
+- Ensure PostgreSQL tests use isolated mindup_testing.
+- Respect existing test database guards.
 
-Test applicable scenarios:
-- Successful requests.
-- Authentication failures.
-- Authorization failures.
-- Invalid input.
-- Resource ownership.
-- Missing resources.
-- Invalid state transitions.
-- Revision conflicts.
-- Database consistency.
-- Regression scenarios.
-- Private audio access and storage lifecycle.
+Never run destructive tests, schema resets or seed operations
+against development or production data.
 
-Use the project's existing test framework.
+Do not modify credentials or production configuration unless
+the user has authorized that scope.
 
-Run from the backend directory:
+## 7. Engineering Standards
 
-php artisan test
+Follow the existing architecture and conventions.
 
-If Laravel Pint is installed:
+- Validate input and enforce authorization on the backend.
+- Preserve ownership and nested resource scoping.
+- Use transactions and locks where consistency requires them.
+- Preserve existing API response contracts.
+- Keep private files private.
+- Prefer existing components and dependencies.
+- Avoid unnecessary abstractions and packages.
+- Format changed files rather than the whole repository where supported.
+- Run existing quality tools; do not introduce new tools by default.
 
-vendor/bin/pint --test
+Frontend:
+- Use the approved prototype and design tokens.
+- Preserve responsive layout and accessibility.
+- Keep secrets and provider API keys out of frontend code.
+- Do not store passwords or session credentials in localStorage.
+- Preserve cookie/session and CSRF behavior.
+- Do not disable backend protection to fix frontend integration.
 
-On Windows, use the equivalent installed executable
-or invoke it with PHP.
+## 8. MindUp Business Rules
 
-Run other existing project quality checks when configured.
+- A practice session belongs to one user and starts from practice content.
+- Sessions preserve content snapshots.
+- Historical sessions must remain usable when source content
+  becomes unavailable.
+- Users may write, record audio or combine both.
+- Argument versions preserve argument snapshots.
+- Notes and reference sources belong to a session.
+- Preserve revision/concurrency protection and lifecycle rules.
+- Do not expose technical revision fields as user-editable inputs.
+- Audio remains private.
+- Removing current audio must preserve historical version references.
+- Transcription must not automatically overwrite the argument.
+- Transcription failure must preserve the uploaded recording.
+- AI failure must not prevent saving or completing practice.
+- Persist successful AI results for later review.
+- AI supports reflection through open questions, not scoring,
+  rewriting or step-by-step coaching.
+- Do not assume the number of AI questions or regeneration policy;
+  follow the latest approved contract and report inconsistencies.
+- Admin access does not grant access to users' private practice data.
 
-Never remove assertions, skip failing tests or weaken
-requirements merely to make the test suite pass.
+Do not change business rules merely to simplify UI implementation.
 
-If a test cannot run, report the blocker.
-Do not claim that an unexecuted test passed.
+## 9. Git Workflow
 
-## 7. Git Workflow
-
-Before making changes, inspect:
+At task start:
 - git status --short
 - git branch --show-current
-- git log -5 --oneline
 
-Preserve all existing user changes.
+Read recent history only when relevant to understanding the change.
 
-Only commit on the approved feature branch.
-
-One logical business feature per commit.
+Preserve user changes.
+Use the approved feature branch.
+One logical change per commit.
+Automatic local commits remain allowed for verified implementation tasks,
+unless the user says otherwise.
+Do not create a commit solely for an inspection/report.
 
 Before committing:
-- All required tests pass.
-- Formatting checks pass where configured.
+- Required scoped checks have passed.
 - Acceptance criteria are satisfied.
-- No unrelated changes are staged.
-- No secrets or credentials are included.
-- git diff --check passes.
-- Review the staged diff.
+- No unrelated changes or secrets are staged.
+- Review staged diff.
+- Run git diff --check.
 
 Use explicit file staging.
-Do not blindly stage the entire repository.
 
-Commit format:
+Commit examples:
+- feat(frontend): description
+- fix(frontend): description
 - feat(backend): description
 - fix(backend): description
 - test(backend): description
-- refactor(backend): description
-- docs(backend): description
+- docs: description
 
-Automatic local commits are allowed for verified tasks.
+Do not push, merge, rebase, amend, delete branches or force-push
+without user authorization.
+Previously granted authorization remains valid within its stated scope.
 
-Do not push, merge, rebase, amend or force-push
-without explicit user approval.
+Do not run destructive Git commands without explicit authorization.
 
-## 8. Safety Restrictions
+## 10. Documentation and Progress
 
-Never execute without explicit approval:
-- git reset --hard
-- git clean -fd
-- Destructive database commands.
-- Database schema resets outside an isolated test database.
-- Destructive migrations.
-- Changes to production configuration.
+Do not update roadmap/progress documents after every small edit,
+test run or commit.
 
-Never expose or commit:
-- .env files containing secrets.
-- API keys.
-- Database credentials.
-- Private user recordings.
-- Access tokens.
+Update relevant documentation when:
+- A module or milestone is completed.
+- An API contract changes.
+- An approved architecture/business decision changes.
+- The user requests documentation.
 
-Do not modify the frontend during backend-only tasks.
+Do not change requirements without user approval.
 
-Do not install paid services or use real external AI APIs
-without explicit approval.
+When updating progress, distinguish:
+- Implemented.
+- Verified by automated tests.
+- Verified manually.
+- Blocked or not yet verified.
 
-## 9. Autonomous Execution
+Use the appropriate backend/frontend progress document if present.
+Do not invent a new tracking structure without a practical need.
 
-Proceed autonomously through approved roadmap tasks.
+## 11. Failure Handling and Reporting
 
-Do not request confirmation for routine implementation,
-non-destructive tests or approved local Git commits.
+When a check fails:
+1. Inspect the specific error.
+2. Fix the root cause within scope.
+3. Rerun the failed check and checks affected by the fix.
 
-If validation fails:
-1. Inspect the actual error.
-2. Fix the root cause.
-3. Re-run the relevant checks.
-4. Re-run regression tests.
+Do not automatically rerun every suite.
 
-After three unsuccessful repair cycles for the same blocker,
-stop the affected task and report the evidence.
+After three unsuccessful repair attempts for the same blocker:
+- Stop repeating the same approach.
+- Report evidence and the unresolved issue.
+- Continue independent work if useful.
 
-Never commit an incomplete or unverified task.
+Ask for clarification only when missing information materially affects
+correctness, business rules, security or an irreversible action.
+Do not ask again for decisions already authorized.
 
-Stop and request guidance for:
-- Conflicting business requirements.
-- Major architecture changes.
-- Destructive operations.
-- Missing credentials or environment dependencies.
-- Unexpected changes to files being modified.
-- Security-sensitive decisions.
+Keep the final report short:
+- What changed.
+- Checks performed and actual results.
+- Checks not run or remaining limitations.
+- Commit hash, if created.
 
-## 10. Progress Tracking
-
-Maintain docs/BACKEND_PROGRESS.md.
-
-For each task record:
-- Task ID and name.
-- Implementation status.
-- Files changed.
-- API endpoints affected.
-- Test commands and results.
-- Acceptance criteria.
-- Commit hash after commit, recorded in the final report
-  or a subsequent documentation update.
-- Remaining issues.
-- Next task.
-
-Use status:
-- TODO
-- IN_PROGRESS
-- BLOCKED
-- VERIFIED
-- COMPLETED
-
-COMPLETED requires successful verification and a Git commit.
-
-## 11. Documentation Update Policy
-
-Prioritize completing Backend source code over routine documentation edits.
-
-Treat the files in `docs/` primarily as requirements and context sources.
-Do not automatically update them after every implementation, test run,
-refactor, formatting change, internal bug fix, testing configuration change,
-or Git commit.
-
-Update project documentation only when:
-- A module or major milestone is completed.
-- The API contract actually changes.
-- An architectural or business decision has been approved.
-- The user explicitly requests a documentation update.
-
-Never change business requirements in `docs/REQUIREMENTS.md` without the
-user's explicit approval.
+Avoid repeating plans, file contents and long command outputs.

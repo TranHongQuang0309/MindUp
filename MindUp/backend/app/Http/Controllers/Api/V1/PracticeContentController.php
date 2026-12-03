@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PracticeContent\IndexPracticeContentRequest;
+use App\Http\Requests\PracticeContent\RandomPracticeContentRequest;
 use App\Http\Resources\PracticeContentResource;
 use App\Models\PracticeContent;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -19,7 +21,17 @@ class PracticeContentController extends Controller
 
         $contents = PracticeContent::query()
             ->availableTo($request->user()->id)
-            ->with('creator:id,full_name')
+            ->with(['creator:id,full_name', 'topics', 'argumentStructure.steps'])
+            ->when(
+                ! empty($data['topic_ids']),
+                fn (Builder $query) => $query->whereHas(
+                    'topics',
+                    fn (Builder $query) => $query->whereIn(
+                        'topics.id',
+                        $data['topic_ids']
+                    )
+                )
+            )
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate($perPage)
@@ -34,17 +46,30 @@ class PracticeContentController extends Controller
     ): PracticeContentResource {
         $content = PracticeContent::query()
             ->availableTo($request->user()->id)
-            ->with('creator:id,full_name')
+            ->with(['creator:id,full_name', 'topics', 'argumentStructure.steps'])
             ->findOrFail($id);
 
         return new PracticeContentResource($content);
     }
 
-    public function random(Request $request): PracticeContentResource
-    {
+    public function random(
+        RandomPracticeContentRequest $request
+    ): PracticeContentResource {
+        $data = $request->validated();
+
         $content = PracticeContent::query()
             ->availableTo($request->user()->id)
-            ->with('creator:id,full_name')
+            ->with(['creator:id,full_name', 'topics', 'argumentStructure.steps'])
+            ->when(
+                ! empty($data['topic_ids']),
+                fn (Builder $query) => $query->whereHas(
+                    'topics',
+                    fn (Builder $query) => $query->whereIn(
+                        'topics.id',
+                        $data['topic_ids']
+                    )
+                )
+            )
             ->inRandomOrder()
             ->first();
 

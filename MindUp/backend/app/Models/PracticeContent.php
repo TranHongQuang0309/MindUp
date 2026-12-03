@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['title', 'description', 'guidance'])]
@@ -20,6 +21,11 @@ class PracticeContent extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    public function argumentStructure(): BelongsTo
+    {
+        return $this->belongsTo(ArgumentStructure::class);
+    }
+
     /**
      * Các phiên luyện tập bắt đầu từ nội dung này.
      */
@@ -29,6 +35,13 @@ class PracticeContent extends Model
             PracticeSession::class,
             'practice_content_id'
         );
+    }
+
+    public function topics(): BelongsToMany
+    {
+        return $this->belongsToMany(Topic::class)
+            ->orderBy('topics.name')
+            ->orderBy('topics.id');
     }
 
     /**

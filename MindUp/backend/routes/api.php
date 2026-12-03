@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\ArgumentStructureController as AdminArgumentStructureController;
 use App\Http\Controllers\Api\V1\Admin\PracticeContentController as AdminPracticeContentController;
+use App\Http\Controllers\Api\V1\Admin\TopicController as AdminTopicController;
 use App\Http\Controllers\Api\V1\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\V1\AiFeedbackController;
+use App\Http\Controllers\Api\V1\ArgumentStructureController;
 use App\Http\Controllers\Api\V1\ArgumentVersionController;
 use App\Http\Controllers\Api\V1\AudioRecordingController;
 use App\Http\Controllers\Api\V1\AudioTranscriptionController;
@@ -20,6 +23,7 @@ use App\Http\Controllers\Api\V1\PersonalPracticeContentController;
 use App\Http\Controllers\Api\V1\PracticeContentController;
 use App\Http\Controllers\Api\V1\PracticeSessionController;
 use App\Http\Controllers\Api\V1\ReferenceSourceController;
+use App\Http\Controllers\Api\V1\TopicController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1/auth')->group(function (): void {
@@ -87,6 +91,14 @@ Route::prefix('v1')
         'verified',
     ])
     ->group(function (): void {
+        Route::get('/topics', [TopicController::class, 'index'])
+            ->name('topics.index');
+
+        Route::get(
+            '/argument-structures',
+            [ArgumentStructureController::class, 'index']
+        )->name('argument-structures.index');
+
         Route::get(
             '/practice-contents',
             [PracticeContentController::class, 'index']
@@ -337,4 +349,50 @@ Route::prefix('v1/admin')
         )
             ->whereNumber('contentId')
             ->name('admin.practice-contents.update-status');
+
+        Route::get('/topics', [AdminTopicController::class, 'index'])
+            ->name('admin.topics.index');
+
+        Route::post('/topics', [AdminTopicController::class, 'store'])
+            ->name('admin.topics.store');
+
+        Route::get('/topics/{topicId}', [AdminTopicController::class, 'show'])
+            ->whereNumber('topicId')
+            ->name('admin.topics.show');
+
+        Route::patch('/topics/{topicId}', [AdminTopicController::class, 'update'])
+            ->whereNumber('topicId')
+            ->name('admin.topics.update');
+
+        Route::patch(
+            '/topics/{topicId}/status',
+            [AdminTopicController::class, 'updateStatus']
+        )
+            ->whereNumber('topicId')
+            ->name('admin.topics.update-status');
+
+        Route::get(
+            '/argument-structures',
+            [AdminArgumentStructureController::class, 'index']
+        )->name('admin.argument-structures.index');
+
+        Route::post(
+            '/argument-structures',
+            [AdminArgumentStructureController::class, 'store']
+        )->name('admin.argument-structures.store');
+
+        Route::get(
+            '/argument-structures/{structureId}',
+            [AdminArgumentStructureController::class, 'show']
+        )->whereNumber('structureId')->name('admin.argument-structures.show');
+
+        Route::patch(
+            '/argument-structures/{structureId}',
+            [AdminArgumentStructureController::class, 'update']
+        )->whereNumber('structureId')->name('admin.argument-structures.update');
+
+        Route::patch(
+            '/argument-structures/{structureId}/status',
+            [AdminArgumentStructureController::class, 'updateStatus']
+        )->whereNumber('structureId')->name('admin.argument-structures.update-status');
     });
