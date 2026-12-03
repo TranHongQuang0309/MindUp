@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check, ChevronDown, Clock3, FileClock, Library, Mic, PenLine, RefreshCw, Save, Sparkles, StickyNote } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Clock3, FileClock, Library, Mic, PenLine, RefreshCw, Save, Sparkles, StickyNote, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Banner } from "@/components/ui/banner";
@@ -46,6 +46,7 @@ export function PracticeSessionWorkspace({ sessionId }: { sessionId: number }) {
   const [conflictOpen, setConflictOpen] = useState(false);
   const [view, setView] = useState<"write" | "audio" | "notes" | "sources" | "versions" | "questions">("write");
   const [versionsKey, setVersionsKey] = useState(0);
+  const [pinnedQuestion, setPinnedQuestion] = useState<string | null>(null);
   const invalidId = !Number.isInteger(sessionId) || sessionId < 1;
   const displayError = invalidId ? "Phiên luyện tập không hợp lệ." : loadError;
   const dirty = session !== null && draft !== savedBody;
@@ -215,10 +216,10 @@ export function PracticeSessionWorkspace({ sessionId }: { sessionId: number }) {
         })}
       </nav>
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(17rem,0.72fr)_minmax(0,1.55fr)]">
+      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(19rem,0.72fr)_minmax(0,1.55fr)]">
         <aside className="h-fit rounded-3xl border border-line bg-surface p-5 shadow-sm xl:sticky xl:top-24">
           <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-brand">Góc nhìn hôm nay</p>
-          <h1 className="mt-3 font-display text-3xl font-semibold leading-tight text-ink">{session.content_title_snapshot}</h1>
+          <h1 className="mt-3 font-display text-3xl font-semibold leading-[1.25] text-ink">{session.content_title_snapshot}</h1>
           <p className="mt-4 whitespace-pre-wrap font-reading text-base leading-7 text-ink-secondary">{session.content_description_snapshot}</p>
           {session.content_guidance_snapshot && (
             <details className="mt-5 rounded-2xl border border-[#e7d37f] bg-butter/55 p-4">
@@ -236,6 +237,8 @@ export function PracticeSessionWorkspace({ sessionId }: { sessionId: number }) {
               {!completed && <Button variant="brand" icon={<Check className="size-4" />} loading={completing} onClick={() => { void completeSession(); }}>Hoàn thành</Button>}
             </div>
           </div>
+
+          {pinnedQuestion && <div className="mt-5 rounded-2xl border border-[#cfc5ed] bg-lavender/70 p-4" role="status"><div className="flex items-start gap-3"><Sparkles className="mt-0.5 size-5 shrink-0 text-lavender-ink" aria-hidden="true" /><div className="min-w-0 flex-1"><p className="text-xs font-extrabold uppercase tracking-[0.14em] text-lavender-ink">Hướng bạn đang khám phá</p><p className="mt-2 font-reading text-base leading-7 text-ink">{pinnedQuestion}</p><button type="button" onClick={() => setView("questions")} className="mt-2 text-xs font-bold text-lavender-ink hover:underline">Chọn câu hỏi khác</button></div><button type="button" onClick={() => setPinnedQuestion(null)} className="rounded-lg p-1.5 text-ink-muted hover:bg-white/70 hover:text-ink" aria-label="Bỏ câu hỏi gợi mở"><X className="size-4" /></button></div></div>}
 
           <label htmlFor="argument-body" className="sr-only">Nội dung bài lập luận</label>
           <textarea
@@ -268,7 +271,7 @@ export function PracticeSessionWorkspace({ sessionId }: { sessionId: number }) {
         {view === "versions" && <ArgumentVersionsPanel sessionId={session.id} refreshKey={versionsKey} />}
         {view === "notes" && <SessionNotesPanel sessionId={session.id} revision={session.revision} onRevisionChange={(revision) => setSession((current) => current ? { ...current, revision } : current)} onConflict={handleConflict} />}
         {view === "sources" && <ReferenceSourcesPanel sessionId={session.id} revision={session.revision} onRevisionChange={(revision) => setSession((current) => current ? { ...current, revision } : current)} onConflict={handleConflict} />}
-        {view === "questions" && <AiQuestionsPanel sessionId={session.id} />}
+        {view === "questions" && <AiQuestionsPanel sessionId={session.id} onChooseQuestion={(question) => { setPinnedQuestion(question); setView("write"); }} />}
       </div>
 
       <Dialog open={conflictOpen} title="Bài đã thay đổi ở một nơi khác" description="Bản bạn đang soạn vẫn được giữ. Hãy chọn cách tiếp tục." onClose={() => setConflictOpen(false)}>

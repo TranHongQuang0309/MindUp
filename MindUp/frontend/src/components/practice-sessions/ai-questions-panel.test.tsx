@@ -28,4 +28,15 @@ describe("AiQuestionsPanel", () => {
     await waitFor(() => expect(mocks.request).toHaveBeenCalledWith(12, 19));
     for (const question of questions) expect(await screen.findByText(question)).toBeInTheDocument();
   });
+
+  it("lets the workspace continue writing from a selected question", async () => {
+    const onChooseQuestion = vi.fn();
+    const question = "Bạn đang dựa vào giả định nào?";
+    mocks.get.mockResolvedValue({ data: { id: 3, argument_version_id: 19, status: "completed", input_source: "body_snapshot", input_text: version.body_snapshot, questions: [question], error: null, requested_at: "2026-12-01T00:00:00Z", started_at: "2026-12-01T00:00:01Z", finished_at: "2026-12-01T00:00:02Z" } });
+
+    render(<AiQuestionsPanel sessionId={12} onChooseQuestion={onChooseQuestion} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Lập luận theo hướng này" }));
+
+    expect(onChooseQuestion).toHaveBeenCalledWith(question);
+  });
 });

@@ -9,9 +9,10 @@ import type {
 } from "./types";
 
 export const practiceSessionApi = {
-  list: (page = 1, status?: PracticeSessionStatus) => {
+  list: (page = 1, status?: PracticeSessionStatus, perPage?: number) => {
     const query = new URLSearchParams({ page: String(page) });
     if (status) query.set("status", status);
+    if (perPage) query.set("per_page", String(perPage));
     return apiRequest<PaginatedResponse<PracticeSessionSummary>>(`/api/v1/practice-sessions?${query.toString()}`);
   },
   start: (input: StartPracticeSessionInput) =>

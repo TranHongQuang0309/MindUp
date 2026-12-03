@@ -74,6 +74,13 @@ body {
   font-family: var(--font-be-vietnam-pro), system-ui, sans-serif;
 }
 
+h1,
+h2,
+h3,
+.card-title {
+  text-wrap: balance;
+}
+
 button,
 input,
 textarea,
