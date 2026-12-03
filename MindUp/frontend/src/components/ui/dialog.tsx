@@ -18,15 +18,23 @@ export function Dialog({ open, title, description, children, confirmLabel = "Xá
   onClose: () => void;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
     const panel = panelRef.current;
-    const focusable = panel?.querySelectorAll<HTMLElement>('button, [href], input, textarea, select, [tabindex]:not([tabindex="-1"])');
-    focusable?.[0]?.focus();
+    const focusableSelector = 'button, [href], input, textarea, select, [tabindex]:not([tabindex="-1"])';
+    const initialControl = panel?.querySelector<HTMLElement>('input:not([type="hidden"]), textarea, select');
+    const initialFocusable = panel?.querySelector<HTMLElement>(focusableSelector);
+    (initialControl ?? initialFocusable)?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") onCloseRef.current();
+      const focusable = panel?.querySelectorAll<HTMLElement>(focusableSelector);
       if (event.key !== "Tab" || !focusable?.length) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
@@ -35,7 +43,7 @@ export function Dialog({ open, title, description, children, confirmLabel = "Xá
     };
     document.addEventListener("keydown", onKeyDown);
     return () => { document.removeEventListener("keydown", onKeyDown); previous?.focus(); };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   return (
