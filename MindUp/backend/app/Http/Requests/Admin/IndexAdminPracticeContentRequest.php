@@ -35,6 +35,12 @@ class IndexAdminPracticeContentRequest extends FormRequest
             ],
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:50'],
+            'topic_ids' => ['sometimes', 'array', 'max:10'],
+            'topic_ids.*' => [
+                'integer',
+                'distinct',
+                Rule::exists('topics', 'id'),
+            ],
         ];
     }
 }

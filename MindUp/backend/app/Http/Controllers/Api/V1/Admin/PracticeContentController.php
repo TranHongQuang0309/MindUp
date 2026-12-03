@@ -29,7 +29,7 @@ class PracticeContentController extends Controller
 
         $contents = PracticeContent::query()
             ->where('scope', 'shared')
-            ->with('creator:id,full_name')
+            ->with(['creator:id,full_name', 'topics'])
             ->when(
                 ($data['search'] ?? '') !== '',
                 function (Builder $query) use ($data): void {
@@ -52,6 +52,16 @@ class PracticeContentController extends Controller
                     $data['status']
                 )
             )
+            ->when(
+                ! empty($data['topic_ids']),
+                fn (Builder $query) => $query->whereHas(
+                    'topics',
+                    fn (Builder $query) => $query->whereIn(
+                        'topics.id',
+                        $data['topic_ids']
+                    )
+                )
+            )
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate($perPage)
@@ -72,14 +82,19 @@ class PracticeContentController extends Controller
     ): JsonResponse {
         $data = $request->validated();
 
-        $content = new PracticeContent;
-        $content->creator()->associate($request->user());
-        $content->title = $data['title'];
-        $content->description = $data['description'];
-        $content->guidance = $data['guidance'] ?? null;
-        $content->scope = 'shared';
-        $content->status = 'available';
-        $content->save();
+        $content = DB::transaction(function () use ($request, $data): PracticeContent {
+            $content = new PracticeContent;
+            $content->creator()->associate($request->user());
+            $content->title = $data['title'];
+            $content->description = $data['description'];
+            $content->guidance = $data['guidance'] ?? null;
+            $content->scope = 'shared';
+            $content->status = 'available';
+            $content->save();
+            $content->topics()->sync($data['topic_ids'] ?? []);
+
+            return $content->load(['creator:id,full_name', 'topics']);
+        });
 
         return (new AdminPracticeContentResource($content))
             ->additional([
@@ -98,10 +113,12 @@ class PracticeContentController extends Controller
             'description',
             'guidance',
         ]);
+        $topicIds = $request->validated('topic_ids');
 
         $content = DB::transaction(function () use (
             $contentId,
-            $data
+            $data,
+            $topicIds
         ): PracticeContent {
             $content = $this->lockSharedContent($contentId);
             $content->fill($data);
@@ -110,7 +127,11 @@ class PracticeContentController extends Controller
                 $content->save();
             }
 
-            return $content;
+            if ($topicIds !== null) {
+                $content->topics()->sync($topicIds);
+            }
+
+            return $content->load('topics');
         });
 
         return (new AdminPracticeContentResource($content))
@@ -151,7 +172,7 @@ class PracticeContentController extends Controller
     {
         return PracticeContent::query()
             ->where('scope', 'shared')
-            ->with('creator:id,full_name')
+            ->with(['creator:id,full_name', 'topics'])
             ->findOrFail($contentId);
     }
 
@@ -159,7 +180,7 @@ class PracticeContentController extends Controller
     {
         return PracticeContent::query()
             ->where('scope', 'shared')
-            ->with('creator:id,full_name')
+            ->with(['creator:id,full_name', 'topics'])
             ->lockForUpdate()
             ->findOrFail($contentId);
     }

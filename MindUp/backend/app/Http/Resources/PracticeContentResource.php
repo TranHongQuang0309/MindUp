@@ -23,6 +23,7 @@ class PracticeContentResource extends JsonResource
             'guidance' => $this->guidance,
             'scope' => $this->scope,
             'status' => $this->status,
+            'topics' => TopicResource::collection($this->whenLoaded('topics')),
             'creator' => [
                 'id' => $this->creator->id,
                 'full_name' => $this->creator->full_name,

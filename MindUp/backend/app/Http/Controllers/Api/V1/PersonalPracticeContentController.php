@@ -9,9 +9,11 @@ use App\Http\Requests\PracticeContent\UpdatePersonalPracticeContentRequest;
 use App\Http\Requests\PracticeContent\UpdatePersonalPracticeContentStatusRequest;
 use App\Http\Resources\PracticeContentResource;
 use App\Models\PracticeContent;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 
 class PersonalPracticeContentController extends Controller
 {
@@ -24,7 +26,17 @@ class PersonalPracticeContentController extends Controller
         $contents = PracticeContent::query()
             ->where('created_by', $request->user()->id)
             ->where('scope', 'private')
-            ->with('creator:id,full_name')
+            ->with(['creator:id,full_name', 'topics'])
+            ->when(
+                ! empty($data['topic_ids']),
+                fn (Builder $query) => $query->whereHas(
+                    'topics',
+                    fn (Builder $query) => $query->whereIn(
+                        'topics.id',
+                        $data['topic_ids']
+                    )
+                )
+            )
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate($perPage)
@@ -38,14 +50,19 @@ class PersonalPracticeContentController extends Controller
     ): JsonResponse {
         $data = $request->validated();
 
-        $content = new PracticeContent;
-        $content->creator()->associate($request->user());
-        $content->title = $data['title'];
-        $content->description = $data['description'];
-        $content->guidance = $data['guidance'] ?? null;
-        $content->scope = 'private';
-        $content->status = 'available';
-        $content->save();
+        $content = DB::transaction(function () use ($request, $data): PracticeContent {
+            $content = new PracticeContent;
+            $content->creator()->associate($request->user());
+            $content->title = $data['title'];
+            $content->description = $data['description'];
+            $content->guidance = $data['guidance'] ?? null;
+            $content->scope = 'private';
+            $content->status = 'available';
+            $content->save();
+            $content->topics()->sync($data['topic_ids'] ?? []);
+
+            return $content->load(['creator:id,full_name', 'topics']);
+        });
 
         return (new PracticeContentResource($content))
             ->additional([
@@ -71,19 +88,38 @@ class PersonalPracticeContentController extends Controller
         UpdatePersonalPracticeContentRequest $request,
         int $id
     ): JsonResponse {
-        $content = $this->findOwnedContent(
-            $id,
-            $request->user()->id
-        );
-
         $data = $request->safe()->only([
             'title',
             'description',
             'guidance',
         ]);
+        $topicIds = $request->validated('topic_ids');
 
-        $content->fill($data);
-        $content->save();
+        $content = DB::transaction(function () use (
+            $id,
+            $request,
+            $data,
+            $topicIds
+        ): PracticeContent {
+            $content = PracticeContent::query()
+                ->where('created_by', $request->user()->id)
+                ->where('scope', 'private')
+                ->with('creator:id,full_name')
+                ->lockForUpdate()
+                ->findOrFail($id);
+
+            $content->fill($data);
+
+            if ($content->isDirty()) {
+                $content->save();
+            }
+
+            if ($topicIds !== null) {
+                $content->topics()->sync($topicIds);
+            }
+
+            return $content->load('topics');
+        });
 
         return (new PracticeContentResource($content))
             ->additional([
@@ -127,7 +163,7 @@ class PersonalPracticeContentController extends Controller
         return PracticeContent::query()
             ->where('created_by', $userId)
             ->where('scope', 'private')
-            ->with('creator:id,full_name')
+            ->with(['creator:id,full_name', 'topics'])
             ->findOrFail($id);
     }
 }
