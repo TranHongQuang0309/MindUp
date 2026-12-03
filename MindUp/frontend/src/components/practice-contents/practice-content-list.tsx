@@ -147,8 +147,8 @@ export function PracticeContentList({ mode }: { mode: ListMode }) {
           <h2 className="font-display text-2xl font-semibold text-ink">Danh sách nội dung</h2>
           {result && <p className="mt-1 text-sm text-ink-muted">{result.meta.total} nội dung</p>}
         </div>
-        <p className="hidden max-w-sm text-right text-xs leading-5 text-ink-muted sm:block">
-          Chọn một chủ đề phù hợp để xem đầy đủ nội dung và gợi ý triển khai.
+        <p className="hidden max-w-md text-right text-xs leading-5 text-ink-muted sm:block">
+          Chọn chủ đề bạn muốn khám phá.
         </p>
       </div>
 
