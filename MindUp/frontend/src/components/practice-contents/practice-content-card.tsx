@@ -39,12 +39,15 @@ export function PracticeContentCard({
         )}
       </div>
 
+      {(content.topics?.length ?? 0) > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{content.topics?.map((topic) => <span key={topic.id} className="rounded-full bg-subtle px-2.5 py-1 text-[11px] font-bold text-ink-secondary">{topic.name}</span>)}</div>}
+
       <h2 className="mt-4 font-display text-2xl font-semibold leading-tight text-ink">
         {content.title}
       </h2>
       <p className="mt-3 line-clamp-3 text-sm leading-6 text-ink-secondary">
         {content.description}
       </p>
+      {content.argument_structure && <p className="mt-3 text-xs font-semibold text-brand">Gợi ý cấu trúc: {content.argument_structure.name}</p>}
       <p className="mt-4 text-xs text-ink-muted">
         Tạo bởi <span className="font-bold text-ink-secondary">{content.creator.full_name}</span>
       </p>

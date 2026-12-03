@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpenText, Dices, FolderHeart, Plus, RefreshCw } from "lucide-react";
+import { BookOpenText, Dices, FolderHeart, Plus, RefreshCw, Tags } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -11,7 +11,7 @@ import { Pagination } from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
 import { practiceContentApi } from "@/lib/practice-contents/practice-content-api";
-import type { PaginatedResponse, PracticeContent } from "@/lib/practice-contents/types";
+import type { PaginatedResponse, PracticeContent, Topic } from "@/lib/practice-contents/types";
 import { PracticeContentCard } from "./practice-content-card";
 
 type ListMode = "available" | "personal";
@@ -40,6 +40,11 @@ const parsePage = (value: string | null) => {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
 };
 
+const parseTopicIds = (value: string | null) => (value ?? "")
+  .split(",")
+  .map(Number)
+  .filter((id) => Number.isInteger(id) && id > 0);
+
 function ListSkeleton() {
   return (
     <div aria-label="Đang tải danh sách nội dung" aria-busy="true" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -60,10 +65,13 @@ export function PracticeContentList({ mode }: { mode: ListMode }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const page = parsePage(searchParams.get("page"));
+  const selectedTopicIds = parseTopicIds(searchParams.get("topics"));
+  const topicKey = selectedTopicIds.join(",");
+  const [topics, setTopics] = useState<Topic[]>([]);
   const [reloadKey, setReloadKey] = useState(0);
   const [randomBusy, setRandomBusy] = useState(false);
   const [randomError, setRandomError] = useState<string | null>(null);
-  const requestKey = `${mode}:${page}:${reloadKey}`;
+  const requestKey = `${mode}:${page}:${topicKey}:${reloadKey}`;
   const [requestState, setRequestState] = useState<{
     key: string;
     result: PaginatedResponse<PracticeContent> | null;
@@ -75,11 +83,16 @@ export function PracticeContentList({ mode }: { mode: ListMode }) {
   const error = currentState?.error ?? null;
 
   useEffect(() => {
+    practiceContentApi.listTopics().then((response) => setTopics(response.data)).catch(() => setTopics([]));
+  }, []);
+
+  useEffect(() => {
     let active = true;
+    const requestTopicIds = parseTopicIds(topicKey);
 
     const request = mode === "available"
-      ? practiceContentApi.listAvailable(page)
-      : practiceContentApi.listPersonal(page);
+      ? practiceContentApi.listAvailable(page, 12, requestTopicIds)
+      : practiceContentApi.listPersonal(page, 12, requestTopicIds);
 
     request
       .then((response) => {
@@ -97,13 +110,24 @@ export function PracticeContentList({ mode }: { mode: ListMode }) {
     return () => {
       active = false;
     };
-  }, [mode, page, requestKey]);
+  }, [mode, page, requestKey, topicKey]);
+
+  function toggleTopic(topicId: number) {
+    const nextIds = selectedTopicIds.includes(topicId)
+      ? selectedTopicIds.filter((id) => id !== topicId)
+      : [...selectedTopicIds, topicId];
+    const query = new URLSearchParams(searchParams.toString());
+    query.set("page", "1");
+    if (nextIds.length) query.set("topics", nextIds.join(","));
+    else query.delete("topics");
+    router.replace(`?${query.toString()}`);
+  }
 
   async function chooseRandom() {
     setRandomBusy(true);
     setRandomError(null);
     try {
-      const response = await practiceContentApi.random();
+      const response = await practiceContentApi.random(selectedTopicIds);
       router.push(`/luyen-tap/${response.data.id}`);
     } catch (requestError) {
       setRandomError(requestError instanceof ApiError && requestError.status === 404
@@ -141,6 +165,23 @@ export function PracticeContentList({ mode }: { mode: ListMode }) {
       </div>
 
       {randomError && <div className="mt-5"><Banner tone="error">{randomError}</Banner></div>}
+
+      {topics.length > 0 && (
+        <div className="mt-7 rounded-2xl border border-line bg-surface p-4" aria-label="Lọc theo chủ đề">
+          <div className="flex items-center gap-2 text-sm font-bold text-ink"><Tags className="size-4 text-brand" /> Chủ đề</div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {topics.map((topic) => {
+              const active = selectedTopicIds.includes(topic.id);
+              return (
+                <button key={topic.id} type="button" aria-pressed={active} onClick={() => toggleTopic(topic.id)} className={`min-h-9 rounded-full border px-3 text-xs font-bold transition-colors ${active ? "border-brand bg-brand text-white" : "border-line bg-canvas text-ink-secondary hover:border-brand-border hover:text-brand"}`}>
+                  {topic.name}
+                </button>
+              );
+            })}
+            {selectedTopicIds.length > 0 && <button type="button" onClick={() => { const query = new URLSearchParams(searchParams.toString()); query.delete("topics"); query.set("page", "1"); router.replace(`?${query.toString()}`); }} className="min-h-9 px-2 text-xs font-bold text-coral hover:underline">Xóa bộ lọc</button>}
+          </div>
+        </div>
+      )}
 
       <div className="mt-8 flex items-end justify-between gap-4 border-b border-line pb-4">
         <div>

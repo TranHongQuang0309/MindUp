@@ -6,6 +6,7 @@ import { PracticeContentList } from "./practice-content-list";
 const apiMocks = vi.hoisted(() => ({
   listAvailable: vi.fn(),
   listPersonal: vi.fn(),
+  listTopics: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -34,6 +35,8 @@ describe("PracticeContentList", () => {
   beforeEach(() => {
     apiMocks.listAvailable.mockReset();
     apiMocks.listPersonal.mockReset();
+    apiMocks.listTopics.mockReset();
+    apiMocks.listTopics.mockResolvedValue({ data: [] });
   });
 
   it("shows a loading state while the API request is pending", () => {
@@ -46,7 +49,7 @@ describe("PracticeContentList", () => {
     apiMocks.listPersonal.mockResolvedValue(emptyResponse);
     render(<PracticeContentList mode="personal" />);
     expect(await screen.findByRole("heading", { name: "Bạn chưa có nội dung riêng" })).toBeInTheDocument();
-    expect(apiMocks.listPersonal).toHaveBeenCalledWith(1);
+    expect(apiMocks.listPersonal).toHaveBeenCalledWith(1, 12, []);
   });
 
   it("shows a safe error and a retry action when the API fails", async () => {

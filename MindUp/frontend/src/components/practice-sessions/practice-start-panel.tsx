@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Clock3, Dices, Lightbulb, Play, RefreshCw } from "lucide-react";
+import { ArrowLeft, Clock3, Dices, Lightbulb, ListTree, Play, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -62,7 +62,7 @@ export function PracticeStartPanel({ initialContentId }: { initialContentId: num
     setRandomBusy(true);
     setActionError(null);
     try {
-      const response = await practiceContentApi.random();
+      const response = await practiceContentApi.random(content?.topics?.map((topic) => topic.id) ?? []);
       setGuidanceOpen(false);
       setContent(response.data);
       router.replace(`/luyen-tap/${response.data.id}`);
@@ -123,6 +123,7 @@ export function PracticeStartPanel({ initialContentId }: { initialContentId: num
             <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-brand">Nội dung đã chọn</p>
             <h1 className="mt-3 text-balance font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">{content.title}</h1>
             <p className="mt-4 text-sm text-ink-muted">Tạo bởi <strong className="text-ink-secondary">{content.creator.full_name}</strong></p>
+            {(content.topics?.length ?? 0) > 0 && <div className="mt-4 flex flex-wrap gap-2">{content.topics?.map((topic) => <span key={topic.id} className="rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand">{topic.name}</span>)}</div>}
           </header>
           <div className="px-6 py-8 sm:px-9">
             <p className="whitespace-pre-wrap font-reading text-[1.05rem] leading-8 text-ink-secondary">{content.description}</p>
@@ -133,6 +134,13 @@ export function PracticeStartPanel({ initialContentId }: { initialContentId: num
                 </Button>
                 {guidanceOpen && <div className="mt-3 rounded-2xl border border-[#e7d37f] bg-butter/60 p-5 text-sm leading-7 text-ink-secondary">{content.guidance}</div>}
               </div>
+            )}
+            {content.argument_structure && (
+              <section className="mt-7 rounded-2xl border border-[#d7cff3] bg-lavender/55 p-5" aria-labelledby="argument-structure-title">
+                <div className="flex items-center gap-2 text-lavender-ink"><ListTree className="size-5" /><h2 id="argument-structure-title" className="font-bold">{content.argument_structure.name}</h2></div>
+                {content.argument_structure.description && <p className="mt-2 text-sm leading-6 text-ink-secondary">{content.argument_structure.description}</p>}
+                <ol className="mt-4 space-y-3">{content.argument_structure.steps.map((step) => <li key={step.id} className="grid grid-cols-[2rem_1fr] gap-2"><span className="flex size-7 items-center justify-center rounded-full bg-white text-xs font-extrabold text-lavender-ink">{step.position}</span><div><p className="text-sm font-bold text-ink">{step.title}</p><p className="mt-1 text-xs leading-5 text-ink-muted">{step.prompt}</p></div></li>)}</ol>
+              </section>
             )}
           </div>
         </article>
@@ -157,7 +165,7 @@ export function PracticeStartPanel({ initialContentId }: { initialContentId: num
               Bắt đầu luyện tập
             </Button>
             <Button variant="ghost" loading={randomBusy} icon={<Dices className="size-4" />} onClick={() => { void chooseRandom(); }}>
-              Chọn ngẫu nhiên nội dung khác
+              {(content.topics?.length ?? 0) > 0 ? "Chọn ngẫu nhiên cùng chủ đề" : "Chọn ngẫu nhiên nội dung khác"}
             </Button>
           </div>
           <p className="mt-4 text-center text-xs leading-5 text-ink-muted">Phiên mới chỉ được tạo khi bạn nhấn “Bắt đầu luyện tập”.</p>
