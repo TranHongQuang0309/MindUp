@@ -2,8 +2,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AdminPracticeContents } from "./admin-practice-contents";
 
-const mocks = vi.hoisted(() => ({ listContents: vi.fn(), createContent: vi.fn(), updateContent: vi.fn(), updateContentStatus: vi.fn(), push: vi.fn(), pushToast: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }), useSearchParams: () => new URLSearchParams() }));
+const mocks = vi.hoisted(() => ({ listContents: vi.fn(), createContent: vi.fn(), updateContent: vi.fn(), updateContentStatus: vi.fn(), push: vi.fn(), pushToast: vi.fn(), params: "" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }), useSearchParams: () => new URLSearchParams(mocks.params) }));
 vi.mock("@/components/ui/toast", () => ({ useToast: () => ({ pushToast: mocks.pushToast }) }));
 vi.mock("@/lib/admin/admin-api", () => ({ adminApi: mocks }));
 
@@ -12,7 +12,7 @@ const listResponse = { data: [content], links: { first: "", last: "", prev: null
 
 describe("AdminPracticeContents", () => {
   afterEach(cleanup);
-  beforeEach(() => { vi.clearAllMocks(); mocks.listContents.mockResolvedValue(listResponse); mocks.createContent.mockResolvedValue({ data: content, message: "Đã tạo." }); mocks.updateContentStatus.mockResolvedValue({ data: { ...content, status: "unavailable" }, message: "Đã cập nhật." }); });
+  beforeEach(() => { vi.clearAllMocks(); mocks.params = ""; mocks.listContents.mockResolvedValue(listResponse); mocks.createContent.mockResolvedValue({ data: content, message: "Đã tạo." }); mocks.updateContentStatus.mockResolvedValue({ data: { ...content, status: "unavailable" }, message: "Đã cập nhật." }); });
 
   it("creates shared content without client-controlled scope or creator", async () => {
     render(<AdminPracticeContents />);
@@ -31,5 +31,17 @@ describe("AdminPracticeContents", () => {
     const dialog = screen.getByRole("dialog", { name: "Ngừng cung cấp nội dung?" });
     fireEvent.click(within(dialog).getByRole("button", { name: "Ngừng cung cấp" }));
     await waitFor(() => expect(mocks.updateContentStatus).toHaveBeenCalledWith(5, "unavailable"));
+  });
+
+  it("trims filters and resets pagination when applying them", async () => {
+    mocks.params = "page=3";
+    render(<AdminPracticeContents />);
+    await screen.findByText(content.title);
+
+    fireEvent.change(screen.getByPlaceholderText("Tìm trong tiêu đề hoặc mô tả"), { target: { value: "  trách nhiệm  " } });
+    fireEvent.change(screen.getByLabelText("Trạng thái"), { target: { value: "available" } });
+    fireEvent.click(screen.getByRole("button", { name: "Tìm kiếm" }));
+
+    expect(mocks.push).toHaveBeenCalledWith("/quan-tri/noi-dung?search=tr%C3%A1ch+nhi%E1%BB%87m&status=available");
   });
 });

@@ -894,7 +894,7 @@ paths:
       tags: [Admin Practice Contents]
       operationId: listAdminPracticeContents
       summary: Danh sách nội dung dùng chung
-      description: Chỉ scope=shared; admin thấy cả available/unavailable, tìm title và lọc status.
+      description: Chỉ scope=shared; admin thấy cả available/unavailable, tìm trong title/description không phân biệt hoa thường hoặc dấu tiếng Việt, và lọc status.
       parameters:
         - {$ref: '#/components/parameters/Search'}
         - name: status

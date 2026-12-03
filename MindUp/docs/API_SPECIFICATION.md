@@ -109,6 +109,8 @@ Chủ ý loại trừ `/`, `/up`, UI/spec documentation và asset nội bộ.
 | PATCH | `/my/practice-contents/{id}/status` | VERIFIED |
 
 Shared-content administration is available under `/admin/practice-contents`.
+Its `search` query matches both title and description without distinguishing
+letter case or Vietnamese diacritics; `status` is combined with search using AND.
 
 Practice-content responses include a safe `creator` object containing only
 `id` and `full_name`. The existing scalar `created_by` field remains in admin

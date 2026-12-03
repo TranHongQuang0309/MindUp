@@ -13,9 +13,14 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class PracticeContentController extends Controller
 {
+    private const VIETNAMESE_ACCENTED = 'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ';
+
+    private const VIETNAMESE_ASCII = 'aaaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiioooooooooooooooooouuuuuuuuuuuyyyyyd';
+
     public function index(
         IndexAdminPracticeContentRequest $request
     ): AnonymousResourceCollection {
@@ -26,12 +31,19 @@ class PracticeContentController extends Controller
             ->where('scope', 'shared')
             ->with('creator:id,full_name')
             ->when(
-                isset($data['search']),
-                fn (Builder $query) => $query->where(
-                    'title',
-                    'ilike',
-                    '%'.$data['search'].'%'
-                )
+                ($data['search'] ?? '') !== '',
+                function (Builder $query) use ($data): void {
+                    $search = Str::ascii(mb_strtolower($data['search']));
+
+                    $query->whereRaw(
+                        "translate(lower(coalesce(title, '') || ' ' || coalesce(description, '')), ?, ?) like ?",
+                        [
+                            self::VIETNAMESE_ACCENTED,
+                            self::VIETNAMESE_ASCII,
+                            '%'.$search.'%',
+                        ]
+                    );
+                }
             )
             ->when(
                 isset($data['status']),

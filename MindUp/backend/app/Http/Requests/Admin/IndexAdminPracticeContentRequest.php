@@ -7,6 +7,15 @@ use Illuminate\Validation\Rule;
 
 class IndexAdminPracticeContentRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('search')) {
+            $this->merge([
+                'search' => trim((string) $this->input('search')),
+            ]);
+        }
+    }
+
     public function authorize(): bool
     {
         return true;
