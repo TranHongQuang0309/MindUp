@@ -20,6 +20,10 @@ const durations: Array<{ value: StartPracticeSessionInput["target_duration_secon
   { value: 900, label: "15 phút", detail: "Đào sâu nhiều góc nhìn" },
 ];
 
+const preparationDurations = [0, 300, 600, 900, 1800] as const;
+
+const formatCountdown = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+
 function safeError(error: unknown, fallback: string) {
   return error instanceof ApiError ? error.message : fallback;
 }
@@ -30,12 +34,23 @@ export function PracticeStartPanel({ initialContentId }: { initialContentId: num
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [duration, setDuration] = useState<StartPracticeSessionInput["target_duration_seconds"]>(null);
+  const [preparationDuration, setPreparationDuration] = useState<number>(0);
+  const [preparationEndsAt, setPreparationEndsAt] = useState<number | null>(() => {
+    if (typeof window === "undefined") return null;
+    const saved = window.localStorage.getItem(`mindup:preparation:${initialContentId}`);
+    const endsAt = saved ? Number(saved) : null;
+    return endsAt && endsAt > Date.now() ? endsAt : null;
+  });
+  const [now, setNow] = useState(() => Date.now());
   const [guidanceOpen, setGuidanceOpen] = useState(false);
   const [randomBusy, setRandomBusy] = useState(false);
   const [startBusy, setStartBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const invalidId = !Number.isInteger(initialContentId) || initialContentId < 1;
   const error = invalidId ? "Nội dung luyện tập không hợp lệ." : loadError;
+  const preparationRemaining = preparationEndsAt
+    ? Math.max(0, Math.ceil((preparationEndsAt - now) / 1000))
+    : 0;
 
   useEffect(() => {
     if (invalidId) return;
@@ -57,6 +72,20 @@ export function PracticeStartPanel({ initialContentId }: { initialContentId: num
 
     return () => { active = false; };
   }, [initialContentId, invalidId, reloadKey]);
+
+  useEffect(() => {
+    if (!preparationEndsAt) return;
+    const interval = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(interval);
+  }, [preparationEndsAt]);
+
+  function startPreparation() {
+    if (preparationDuration === 0) return;
+    const endsAt = Date.now() + preparationDuration * 1000;
+    window.localStorage.setItem(`mindup:preparation:${initialContentId}`, String(endsAt));
+    setNow(Date.now());
+    setPreparationEndsAt(endsAt);
+  }
 
   async function chooseRandom() {
     setRandomBusy(true);
@@ -84,6 +113,7 @@ export function PracticeStartPanel({ initialContentId }: { initialContentId: num
         practice_content_id: content.id,
         target_duration_seconds: duration,
       });
+      window.localStorage.removeItem(`mindup:preparation:${initialContentId}`);
       router.push(`/phien-luyen-tap/${response.data.id}`);
     } catch (error) {
       setActionError(error instanceof ApiError && error.status === 404
@@ -146,6 +176,20 @@ export function PracticeStartPanel({ initialContentId }: { initialContentId: num
         </article>
 
         <aside className="h-fit rounded-3xl border border-line bg-surface p-5 shadow-sm lg:sticky lg:top-24">
+          <div className="flex items-center gap-2 text-brand"><Clock3 className="size-5" /><h2 className="font-bold">Thời gian tìm hiểu</h2></div>
+          <p className="mt-2 text-sm leading-6 text-ink-muted">Dành một khoảng ngắn để đọc đề, xem gợi ý và sắp xếp ý tưởng.</p>
+          <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Chọn thời gian tìm hiểu">
+            {preparationDurations.map((seconds) => <button key={seconds} type="button" disabled={preparationEndsAt !== null && preparationRemaining > 0} onClick={() => setPreparationDuration(seconds)} className={`min-h-10 rounded-xl border px-2 text-xs font-bold ${preparationDuration === seconds ? "border-brand bg-brand-soft text-brand" : "border-line text-ink-secondary"}`}>{seconds === 0 ? "Bỏ qua" : `${seconds / 60} phút`}</button>)}
+          </div>
+          {preparationEndsAt && preparationRemaining > 0 ? (
+            <div className="mt-3 rounded-2xl bg-ink px-4 py-3 text-center text-white"><p className="text-xs font-semibold text-white/65">Thời gian còn lại</p><p className="mt-1 font-display text-3xl font-semibold tabular-nums">{formatCountdown(preparationRemaining)}</p></div>
+          ) : preparationEndsAt ? (
+            <div className="mt-3 rounded-2xl bg-brand-soft px-4 py-3 text-sm font-bold text-brand">Bạn đã sẵn sàng bắt đầu luyện tập.</div>
+          ) : preparationDuration > 0 ? (
+            <Button variant="secondary" size="sm" className="mt-3 w-full" onClick={startPreparation}>Bắt đầu tìm hiểu</Button>
+          ) : null}
+
+          <div className="my-5 border-t border-line" />
           <div className="flex items-center gap-2 text-brand"><Clock3 className="size-5" /><h2 className="font-bold">Thời gian mục tiêu</h2></div>
           <p className="mt-2 text-sm leading-6 text-ink-muted">Chọn nhịp luyện tập phù hợp. Đây không phải thời hạn bắt buộc.</p>
           <fieldset className="mt-4 space-y-2">
