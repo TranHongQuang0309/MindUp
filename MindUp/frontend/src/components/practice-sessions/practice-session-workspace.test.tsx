@@ -51,6 +51,7 @@ describe("PracticeSessionWorkspace", () => {
     }));
     render(<PracticeSessionWorkspace sessionId={12} />);
     const editor = await screen.findByLabelText("Nội dung bài lập luận");
+    expect(screen.getByText("còn lại")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "P.R.E.P" })).toBeInTheDocument();
     expect(screen.getByText("Nêu điều bạn tin là đúng.")).toBeInTheDocument();
 

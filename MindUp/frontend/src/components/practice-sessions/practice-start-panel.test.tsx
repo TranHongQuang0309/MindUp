@@ -39,7 +39,18 @@ describe("PracticeStartPanel", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    window.localStorage.clear();
     mocks.getAvailable.mockResolvedValue({ data: content });
+  });
+
+  it("restores an active preparation timer after reload", async () => {
+    window.localStorage.setItem("mindup:preparation:5", String(Date.now() + 300_000));
+    render(<PracticeStartPanel initialContentId={5} />);
+    await screen.findByRole("heading", { name: content.title });
+
+    expect(screen.getByText("Thời gian còn lại")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Bắt đầu luyện tập" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "5 phút" })).toBeDisabled();
   });
 
   it("does not create a session when the duration changes", async () => {
