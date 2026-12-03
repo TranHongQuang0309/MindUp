@@ -17,6 +17,11 @@ export type PracticeSessionSummary = {
 export type PracticeSession = PracticeSessionSummary & {
   content_description_snapshot: string;
   content_guidance_snapshot: string | null;
+  argument_structure_snapshot?: {
+    name: string;
+    description: string | null;
+    steps: Array<{ position: number; title: string; prompt: string }>;
+  } | null;
   argument?: {
     id: number;
     body: string | null;

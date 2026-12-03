@@ -24,6 +24,7 @@ const makeSession = (overrides = {}) => ({
   content_title_snapshot: "Sinh viên có nên đi làm thêm?",
   content_description_snapshot: "Hãy trình bày quan điểm của bạn.",
   content_guidance_snapshot: "Cân nhắc việc học và trải nghiệm.",
+  argument_structure_snapshot: { name: "P.R.E.P", description: "Trình bày rõ quan điểm", steps: [{ position: 1, title: "Luận điểm", prompt: "Nêu điều bạn tin là đúng." }] },
   status: "in_progress" as const,
   revision: 3,
   target_duration_seconds: 600,
@@ -50,6 +51,8 @@ describe("PracticeSessionWorkspace", () => {
     }));
     render(<PracticeSessionWorkspace sessionId={12} />);
     const editor = await screen.findByLabelText("Nội dung bài lập luận");
+    expect(screen.getByRole("heading", { name: "P.R.E.P" })).toBeInTheDocument();
+    expect(screen.getByText("Nêu điều bạn tin là đúng.")).toBeInTheDocument();
 
     fireEvent.change(editor, { target: { value: "Một lập luận mới" } });
     fireEvent.keyDown(window, { key: "s", ctrlKey: true });

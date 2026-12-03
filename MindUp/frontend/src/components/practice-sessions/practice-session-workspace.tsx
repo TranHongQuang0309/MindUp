@@ -16,6 +16,7 @@ import { ReferenceSourcesPanel } from "./reference-sources-panel";
 import { SessionNotesPanel } from "./session-notes-panel";
 import { practiceSessionApi } from "@/lib/practice-sessions/practice-session-api";
 import type { PracticeSession } from "@/lib/practice-sessions/types";
+import { ArgumentStructureGuide } from "./argument-structure-guide";
 
 const formatClock = (seconds: number) => {
   const safe = Math.max(0, Math.floor(seconds));
@@ -227,6 +228,7 @@ export function PracticeSessionWorkspace({ sessionId }: { sessionId: number }) {
               <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-ink-secondary">{session.content_guidance_snapshot}</p>
             </details>
           )}
+          {session.argument_structure_snapshot && <div className="mt-5"><ArgumentStructureGuide structure={session.argument_structure_snapshot} compact /></div>}
         </aside>
 
         {view === "write" && <div className="rounded-3xl border border-line bg-surface p-5 shadow-sm sm:p-7">

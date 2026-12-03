@@ -33,6 +33,7 @@ const session = {
   content_title_snapshot: "Sinh viên có nên đi làm thêm?",
   content_description_snapshot: "Trình bày quan điểm của bạn.",
   content_guidance_snapshot: "Cân nhắc việc học và trải nghiệm.",
+  argument_structure_snapshot: { name: "P.R.E.P", description: null, steps: [{ position: 1, title: "Luận điểm", prompt: "Nêu quan điểm chính." }] },
   status: "completed" as const,
   revision: 9,
   target_duration_seconds: 600,
@@ -61,6 +62,7 @@ describe("PracticeHistoryDetail", () => {
     expect(await screen.findByRole("heading", { name: session.content_title_snapshot })).toBeInTheDocument();
     expect(screen.getByText("Bài lập luận đã lưu")).toBeInTheDocument();
     expect(screen.getByText("Đối chiếu thêm số liệu")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "P.R.E.P" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Tiếp tục chỉnh sửa" })).toHaveAttribute("href", "/phien-luyen-tap/8");
     expect(screen.getByText("Phiên bản của phiên 8")).toBeInTheDocument();
   });

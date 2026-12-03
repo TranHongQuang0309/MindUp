@@ -14,6 +14,7 @@ import { ApiError } from "@/lib/api/client";
 import { audioRecordingApi } from "@/lib/practice-sessions/audio-recording-api";
 import { practiceSessionApi } from "@/lib/practice-sessions/practice-session-api";
 import type { PracticeSession } from "@/lib/practice-sessions/types";
+import { ArgumentStructureGuide } from "./argument-structure-guide";
 
 const formatDate = (value: string | null) => value
   ? new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value))
@@ -126,6 +127,7 @@ export function PracticeHistoryDetail({ sessionId }: { sessionId: number }) {
 
         <aside className="space-y-6">
           {session.content_guidance_snapshot && <div className="rounded-3xl border border-[#e4cf86] bg-guidance p-5"><div className="flex items-center gap-2 font-bold text-ink"><Lightbulb className="size-5 text-warning" /> Gợi ý từ nội dung</div><p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-ink-secondary">{session.content_guidance_snapshot}</p></div>}
+          <ArgumentStructureGuide structure={session.argument_structure_snapshot} />
           <div className="rounded-3xl border border-line bg-surface p-5">
             <div className="flex items-center gap-2"><StickyNote className="size-5 text-brand" /><h2 className="font-display text-xl font-semibold text-ink">Ghi chú</h2></div>
             {session.notes?.length ? <ul className="mt-4 space-y-3">{session.notes.map((note) => <li key={note.id} className="rounded-xl bg-warm p-3 text-sm leading-6 text-ink-secondary">{note.body}</li>)}</ul> : <p className="mt-3 text-sm text-ink-muted">Chưa có ghi chú.</p>}
