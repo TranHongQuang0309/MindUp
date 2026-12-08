@@ -202,25 +202,16 @@ export default function Home() {
                 <Sparkles className="size-3.5" />
                 Không gian luyện tập tư duy và lập luận
               </div>
-              <h1 className="text-balance max-w-3xl font-display text-[clamp(3rem,5.6vw,5rem)] leading-[1.02] font-semibold tracking-[-0.05em] text-ink">
-                Tư duy rõ ràng.{" "}
-                <span className="relative inline-block text-brand">
-                  Lập luận vững vàng.
-                  <svg
-                    className="absolute -bottom-2 left-0 w-full"
-                    viewBox="0 0 330 12"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M3 8.5C79 2.5 215 2.3 327 6"
-                      stroke="#C8462B"
-                      strokeWidth="5"
-                      strokeLinecap="round"
-                    />
-                  </svg>
+              <h1 className="max-w-2xl font-display text-[clamp(2.75rem,4.6vw,4.25rem)] leading-[1.06] font-semibold tracking-[-0.045em] text-ink">
+                <span className="block">Hiểu sâu vấn đề.</span>
+                <span className="mt-1 block text-brand">
+                  Vững vàng quan điểm.
                 </span>
               </h1>
+              <div
+                className="mt-5 h-1.5 w-24 rounded-full bg-coral"
+                aria-hidden="true"
+              />
               <p className="mt-7 max-w-xl text-base leading-8 text-ink-secondary sm:text-lg">
                 MindUp giúp bạn sắp xếp ý tưởng, xây dựng lập luận có cơ sở và
                 nhìn vấn đề từ nhiều phía — để tự tin hơn trong học tập, thảo
