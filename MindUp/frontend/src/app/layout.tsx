@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     template: "%s | MindUp",
   },
   description:
-    "Không gian luyện tập lập luận bằng viết và lời nói dành cho người trẻ Việt Nam.",
+    "Không gian luyện tập lập luận.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
