@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavigationGuardLink } from "@/components/navigation-guard";
 
 type MindUpLogoProps = {
   compact?: boolean;
@@ -6,7 +6,7 @@ type MindUpLogoProps = {
 
 export function MindUpLogo({ compact = false }: MindUpLogoProps) {
   return (
-    <Link
+    <NavigationGuardLink
       href="/"
       className="inline-flex items-center gap-2.5 rounded-xl"
       aria-label="MindUp — về trang chủ"
@@ -42,6 +42,6 @@ export function MindUpLogo({ compact = false }: MindUpLogoProps) {
           </span>
         )}
       </span>
-    </Link>
+    </NavigationGuardLink>
   );
 }

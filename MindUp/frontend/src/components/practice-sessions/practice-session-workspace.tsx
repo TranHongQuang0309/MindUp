@@ -1,8 +1,8 @@
 "use client";
 
 import { ArrowLeft, Check, ChevronDown, Clock3, FileClock, Library, Mic, PenLine, RefreshCw, Save, Sparkles, StickyNote, X } from "lucide-react";
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { NavigationGuardLink, useNavigationGuard } from "@/components/navigation-guard";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -32,6 +32,7 @@ const sessionBody = (session: PracticeSession) => session.argument?.body ?? "";
 
 export function PracticeSessionWorkspace({ sessionId }: { sessionId: number }) {
   const { pushToast } = useToast();
+  const { setGuard } = useNavigationGuard();
   const [session, setSession] = useState<PracticeSession | null>(null);
   const [draft, setDraft] = useState("");
   const [savedBody, setSavedBody] = useState("");
@@ -69,11 +70,9 @@ export function PracticeSessionWorkspace({ sessionId }: { sessionId: number }) {
   }, []);
 
   useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+    setGuard({ active: dirty || session?.status === "in_progress", hasUnsavedChanges: dirty });
+    return () => setGuard({ active: false, hasUnsavedChanges: false });
+  }, [dirty, session?.status, setGuard]);
 
   useEffect(() => {
     if (invalidId) return;
@@ -197,7 +196,7 @@ export function PracticeSessionWorkspace({ sessionId }: { sessionId: number }) {
   return (
     <section className="mx-auto max-w-7xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/lich-su" className="inline-flex min-h-10 items-center gap-2 text-sm font-bold text-brand hover:underline"><ArrowLeft className="size-4" /> Lịch sử luyện tập</Link>
+        <NavigationGuardLink href="/lich-su" className="inline-flex min-h-10 items-center gap-2 text-sm font-bold text-brand hover:underline"><ArrowLeft className="size-4" /> Lịch sử luyện tập</NavigationGuardLink>
         <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-2 shadow-sm">
           <Clock3 className="size-5 text-brand" aria-hidden="true" />
           <div><p className="text-xl font-bold tabular-nums text-ink">{timing.value}</p><p className="text-[0.7rem] text-ink-muted">{timing.label}</p></div>

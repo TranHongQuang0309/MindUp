@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { AdminShell } from "@/components/layout/admin-shell";
 import { AppShell } from "@/components/layout/app-shell";
+import { NavigationGuardProvider } from "@/components/navigation-guard";
 import { Banner } from "@/components/ui/banner";
 import { useAuth } from "./auth-provider";
 import { RequireAdmin, RequireAuth } from "./route-guards";
@@ -19,7 +20,7 @@ function ShellContent({ children, admin = false }: { children: ReactNode; admin?
 }
 
 export function AuthenticatedAppShell({ children }: { children: ReactNode }) {
-  return <RequireAuth><ShellContent>{children}</ShellContent></RequireAuth>;
+  return <RequireAuth><NavigationGuardProvider><ShellContent>{children}</ShellContent></NavigationGuardProvider></RequireAuth>;
 }
 
 export function AuthenticatedAdminShell({ children }: { children: ReactNode }) {
