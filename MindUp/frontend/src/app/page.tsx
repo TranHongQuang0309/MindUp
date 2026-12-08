@@ -122,7 +122,7 @@ function ProductPreview() {
           <span className="rounded-full bg-brand-soft px-3 py-1 text-[11px] font-bold text-brand">
             CHỦ ĐỀ HÔM NAY
           </span>
-          <span className="text-xs text-ink-muted">10 phút</span>
+          
         </div>
         <h2 className="text-balance mt-5 font-display text-2xl font-semibold leading-[1.25] text-ink sm:text-3xl">
           Điều gì làm nên một quan điểm thuyết phục?
@@ -203,19 +203,17 @@ export default function Home() {
                 Không gian luyện tập tư duy và lập luận
               </div>
               <h1 className="max-w-2xl font-display text-[clamp(2.75rem,4.6vw,4.25rem)] leading-[1.06] font-semibold tracking-[-0.045em] text-ink">
-                <span className="block">Hiểu sâu vấn đề.</span>
+                <span className="block">MindUp</span>
                 <span className="mt-1 block text-brand">
-                  Vững vàng quan điểm.
+                Luyện tập lập luận
                 </span>
               </h1>
               <div
-                className="mt-5 h-1.5 w-24 rounded-full bg-coral"
+                className="mt-5 h-1.5 w-140 rounded-full bg-coral"
                 aria-hidden="true"
               />
               <p className="mt-7 max-w-xl text-base leading-8 text-ink-secondary sm:text-lg">
-                MindUp giúp bạn sắp xếp ý tưởng, xây dựng lập luận có cơ sở và
-                nhìn vấn đề từ nhiều phía — để tự tin hơn trong học tập, thảo
-                luận và giao tiếp hằng ngày.
+                MindUp giúp bạn sắp xếp ý tưởng, xây dựng lập luận — để tự tin hơn trong học tập, thảo luận và giao tiếp hằng ngày.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <LandingAccountActions variant="hero" />
@@ -302,8 +300,8 @@ export default function Home() {
                 riêng bạn.
               </h2>
               <p className="mx-auto mt-4 max-w-2xl text-base leading-8 text-ink-secondary">
-                MindUp cung cấp chủ đề, khung hướng dẫn và công cụ nhìn lại để
-                bạn chủ động phát triển kỹ năng qua từng phiên.
+                MindUp cung cấp chủ đề, khung hướng dẫn và công cụ nhìn lại để hỗ trợ
+                bạn phát triển kỹ năng qua từng phiên.
               </p>
             </div>
             <div className="mt-10 grid gap-5 sm:grid-cols-2">
@@ -347,8 +345,7 @@ export default function Home() {
                 Điều bạn nhận được
               </p>
               <h2 className="text-balance mt-3 font-display text-4xl font-semibold leading-tight tracking-[-0.04em] sm:text-5xl">
-                Không chỉ hoàn thành một bài. Bạn đang xây dựng một kỹ năng lâu
-                dài.
+                Bạn đang xây dựng một kỹ năng lâu dài.
               </h2>
             </div>
             <div className="space-y-3">
@@ -380,14 +377,10 @@ export default function Home() {
               <p className="mt-6 text-xs font-extrabold uppercase tracking-[0.18em] text-coral">
                 Cách MindUp hoạt động
               </p>
-              <h2 className="text-balance mt-3 font-display text-4xl leading-tight font-semibold tracking-[-0.04em] text-ink sm:text-5xl">
-                Ba bước cho một phiên luyện tập có mục tiêu.
+              <h2 className="text-balance mt-2 font-display text-4xl leading-tight font-semibold tracking-[-0.04em] text-ink sm:text-5xl">
+                Quy trình luyện tập định hướng phát triển kỹ năng của bạn.
               </h2>
-              <p className="mt-5 max-w-lg text-sm leading-7 text-ink-secondary sm:text-base">
-                Bạn quyết định nội dung và nhịp độ. MindUp giúp sắp xếp hành
-                trình để mỗi lần luyện tập đều có điểm bắt đầu và điều đáng nhìn
-                lại.
-              </p>
+              
             </div>
             <ol className="space-y-3">
               {steps.map(({ icon: Icon, title, description }, index) => (
@@ -438,8 +431,7 @@ export default function Home() {
           <div>
             <MindUpLogo />
             <p className="mt-3 max-w-sm text-sm leading-6 text-ink-secondary">
-              Không gian giúp bạn rèn tư duy lập luận, mở rộng góc nhìn và tự
-              tin hơn khi bảo vệ quan điểm.
+              Không gian giúp bạn rèn luyện tư duy lập luận, mở rộng góc nhìn và tự tin hơn.
             </p>
           </div>
           <div>
