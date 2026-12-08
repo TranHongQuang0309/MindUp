@@ -14,7 +14,12 @@ export function RequireAuth({ children }: { children: ReactNode }) {
     if (status === "unauthenticated") router.replace(`/dang-nhap?next=${encodeURIComponent(pathname)}`);
     else if (status === "authenticated" && user && !user.email_verified_at) router.replace("/xac-minh-email");
   }, [status, user, router, pathname]);
-  if (status === "loading" || !user || !user.email_verified_at) return <div className="mx-auto max-w-3xl p-6"><PageSkeleton /></div>;
+  if (status === "loading" || !user || !user.email_verified_at)
+    return (
+      <div className="mx-auto max-w-3xl p-6">
+        <PageSkeleton />
+      </div>
+    );
   return children;
 }
 
@@ -27,12 +32,21 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
     else if (status === "authenticated" && user && !user.email_verified_at) router.replace("/xac-minh-email");
     else if (status === "authenticated" && user?.role !== "admin") router.replace("/tong-quan");
   }, [status, user, router, pathname]);
-  if (status === "loading" || !user || user.role !== "admin" || !user.email_verified_at) return <div className="mx-auto max-w-3xl p-6"><PageSkeleton /></div>;
+  if (status === "loading" || !user || user.role !== "admin" || !user.email_verified_at)
+    return (
+      <div className="mx-auto max-w-3xl p-6">
+        <PageSkeleton />
+      </div>
+    );
   return children;
 }
 
 export function AuthIssueBanner() {
   const { sessionIssue } = useAuth();
   if (sessionIssue !== "forbidden") return null;
-  return <Banner tone="error" title="Phiên truy cập đã bị từ chối">Tài khoản hiện không được phép truy cập. Nếu bạn cho rằng đây là nhầm lẫn, vui lòng liên hệ quản trị viên.</Banner>;
+  return (
+    <Banner tone="error" title="Bạn chưa thể truy cập trang này">
+      Tài khoản hiện không có quyền sử dụng khu vực này. Vui lòng liên hệ quản trị viên nếu bạn cần hỗ trợ.
+    </Banner>
+  );
 }
