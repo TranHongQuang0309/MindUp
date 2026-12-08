@@ -6,6 +6,7 @@ import { NavigationGuardLink, useNavigationGuard } from "@/components/navigation
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { LinkedText } from "@/components/ui/linked-text";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api/client";
@@ -224,7 +225,7 @@ export function PracticeSessionWorkspace({ sessionId }: { sessionId: number }) {
           {session.content_guidance_snapshot && (
             <details className="mt-5 rounded-2xl border border-[#e7d37f] bg-butter/55 p-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-bold text-butter-ink">Một vài gợi ý <ChevronDown className="size-4" /></summary>
-              <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-ink-secondary">{session.content_guidance_snapshot}</p>
+              <LinkedText className="mt-3 text-sm leading-6 text-ink-secondary">{session.content_guidance_snapshot}</LinkedText>
             </details>
           )}
           {session.argument_structure_snapshot && <div className="mt-5"><ArgumentStructureGuide structure={session.argument_structure_snapshot} compact /></div>}

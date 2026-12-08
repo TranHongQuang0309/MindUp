@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { LinkedText } from "@/components/ui/linked-text";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api/client";
@@ -158,7 +159,7 @@ export function PracticeContentDetail({ contentId, mode }: { contentId: number; 
                 <Lightbulb className="size-5" aria-hidden="true" />
                 <h2 id="content-guidance" className="font-bold">Gợi ý triển khai</h2>
               </div>
-              <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-ink-secondary">{content.guidance}</p>
+              <LinkedText className="mt-3 text-sm leading-7 text-ink-secondary">{content.guidance}</LinkedText>
             </section>
           )}
         </div>

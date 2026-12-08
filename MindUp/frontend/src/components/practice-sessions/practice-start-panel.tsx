@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
+import { LinkedText } from "@/components/ui/linked-text";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
 import { practiceContentApi } from "@/lib/practice-contents/practice-content-api";
@@ -162,7 +163,7 @@ export function PracticeStartPanel({ initialContentId }: { initialContentId: num
                 <Button variant="secondary" icon={<Lightbulb className="size-4" />} aria-expanded={guidanceOpen} onClick={() => setGuidanceOpen((open) => !open)}>
                   {guidanceOpen ? "Ẩn gợi ý" : "Xem gợi ý"}
                 </Button>
-                {guidanceOpen && <div className="mt-3 rounded-2xl border border-[#e7d37f] bg-butter/60 p-5 text-sm leading-7 text-ink-secondary">{content.guidance}</div>}
+                {guidanceOpen && <LinkedText className="mt-3 rounded-2xl border border-[#e7d37f] bg-butter/60 p-5 text-sm leading-7 text-ink-secondary">{content.guidance}</LinkedText>}
               </div>
             )}
             {content.argument_structure && (

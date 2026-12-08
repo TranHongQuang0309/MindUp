@@ -8,6 +8,7 @@ import { ArgumentVersionsPanel } from "@/components/practice-sessions/argument-v
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { LinkedText } from "@/components/ui/linked-text";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api/client";
@@ -126,7 +127,7 @@ export function PracticeHistoryDetail({ sessionId }: { sessionId: number }) {
         </div>
 
         <aside className="space-y-6">
-          {session.content_guidance_snapshot && <div className="rounded-3xl border border-[#e4cf86] bg-guidance p-5"><div className="flex items-center gap-2 font-bold text-ink"><Lightbulb className="size-5 text-warning" /> Gợi ý từ nội dung</div><p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-ink-secondary">{session.content_guidance_snapshot}</p></div>}
+          {session.content_guidance_snapshot && <div className="rounded-3xl border border-[#e4cf86] bg-guidance p-5"><div className="flex items-center gap-2 font-bold text-ink"><Lightbulb className="size-5 text-warning" /> Gợi ý từ nội dung</div><LinkedText className="mt-3 text-sm leading-6 text-ink-secondary">{session.content_guidance_snapshot}</LinkedText></div>}
           <ArgumentStructureGuide structure={session.argument_structure_snapshot} />
           <div className="rounded-3xl border border-line bg-surface p-5">
             <div className="flex items-center gap-2"><StickyNote className="size-5 text-brand" /><h2 className="font-display text-xl font-semibold text-ink">Ghi chú</h2></div>
