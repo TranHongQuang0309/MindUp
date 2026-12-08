@@ -1,5 +1,4 @@
 import type { ArgumentStructure, ArgumentStructureStep, PracticeContentStatus, Topic } from "@/lib/practice-contents/types";
-import type { ContentQualityChecklist } from "@/components/admin/content-quality-checklist";
 
 export type AdminUser = {
   id: number;
@@ -33,7 +32,7 @@ export type AdminContentInput = {
   guidance: string;
   topic_ids: number[];
   argument_structure_id: number;
-  quality_checklist: ContentQualityChecklist;
+  quality_confirmed: boolean;
 };
 
 export type AdminTopic = Topic & {

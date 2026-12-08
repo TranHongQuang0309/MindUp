@@ -34,7 +34,7 @@ describe("AdminPracticeContents", () => {
       title: "Có nên giới hạn điện thoại trong giờ học đại học?",
       topic_ids: [3],
       argument_structure_id: 4,
-      quality_checklist: expect.objectContaining({ title_is_neutral: true, language_and_rights_are_safe: true }),
+      quality_confirmed: true,
     })));
   });
 

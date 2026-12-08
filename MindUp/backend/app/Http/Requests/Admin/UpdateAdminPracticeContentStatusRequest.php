@@ -3,7 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\PracticeContent;
-use App\Support\PracticeContentQualityChecklist;
+use App\Support\PracticeContentQualityConfirmation;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -29,7 +29,7 @@ class UpdateAdminPracticeContentStatusRequest extends FormRequest
     {
         return [
             'status' => ['required', 'string', Rule::in(['available', 'unavailable'])],
-            ...PracticeContentQualityChecklist::rules(
+            ...PracticeContentQualityConfirmation::rules(
                 $this->input('status') === 'available'
             ),
             'created_by' => ['prohibited'],
@@ -52,7 +52,7 @@ class UpdateAdminPracticeContentStatusRequest extends FormRequest
         return [
             'status.required' => 'Vui lòng cung cấp trạng thái.',
             'status.in' => 'Trạng thái chỉ được là available hoặc unavailable.',
-            ...PracticeContentQualityChecklist::messages(),
+            ...PracticeContentQualityConfirmation::messages(),
         ];
     }
 }

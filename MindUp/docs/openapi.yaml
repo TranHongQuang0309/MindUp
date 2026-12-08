@@ -1774,21 +1774,10 @@ components:
       required: [status]
       properties:
         status: {type: string, enum: [available, unavailable]}
-    ContentQualityChecklist:
-      type: object
-      additionalProperties: false
-      required: [title_is_neutral, context_is_accurate, guidance_supports_thinking, classification_is_appropriate, sources_are_verified, language_and_rights_are_safe]
-      properties:
-        title_is_neutral: {type: boolean, enum: [true], description: 'Tiêu đề rõ ràng, trung lập và có thể lập luận từ nhiều hướng.'}
-        context_is_accurate: {type: boolean, enum: [true], description: Bối cảnh và dữ kiện đã được kiểm tra.}
-        guidance_supports_thinking: {type: boolean, enum: [true], description: Gợi ý hỗ trợ suy nghĩ nhưng không đưa sẵn kết luận.}
-        classification_is_appropriate: {type: boolean, enum: [true], description: Chủ đề và cấu trúc lập luận phù hợp.}
-        sources_are_verified: {type: boolean, enum: [true], description: Nguồn đã được kiểm tra hoặc nội dung không cần nguồn bên ngoài.}
-        language_and_rights_are_safe: {type: boolean, enum: [true], description: 'Ngôn ngữ, quyền riêng tư và bản quyền đã được kiểm tra.'}
     AdminPracticeContentWriteRequest:
       type: object
       additionalProperties: false
-      required: [title, description, guidance, topic_ids, argument_structure_id, quality_checklist]
+      required: [title, description, guidance, topic_ids, argument_structure_id, quality_confirmed]
       properties:
         title: {type: string, minLength: 20, maxLength: 150, example: Có nên giới hạn điện thoại trong giờ học đại học?}
         description: {type: string, minLength: 100, maxLength: 600, description: Bối cảnh trung lập; không chứa URL.}
@@ -1800,16 +1789,19 @@ components:
           uniqueItems: true
           items: {type: integer, minimum: 1}
         argument_structure_id: {type: integer, minimum: 1}
-        quality_checklist: {$ref: '#/components/schemas/ContentQualityChecklist'}
+        quality_confirmed:
+          type: boolean
+          enum: [true]
+          description: Admin xác nhận nội dung đã đáp ứng đầy đủ checklist kiểm duyệt được hiển thị trên giao diện.
     AdminPracticeContentStatusRequest:
       type: object
       additionalProperties: false
       required: [status]
       properties:
         status: {type: string, enum: [available, unavailable]}
-        quality_checklist:
-          allOf:
-            - {$ref: '#/components/schemas/ContentQualityChecklist'}
+        quality_confirmed:
+          type: boolean
+          enum: [true]
           description: Bắt buộc khi status=available; bỏ qua khi chuyển sang unavailable.
     PracticeContent:
       type: object

@@ -3,7 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\PracticeContent;
-use App\Support\PracticeContentQualityChecklist;
+use App\Support\PracticeContentQualityConfirmation;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -70,7 +70,7 @@ class UpdateAdminPracticeContentRequest extends FormRequest
                 'integer',
                 Rule::exists('argument_structures', 'id')->where('status', 'active'),
             ],
-            ...PracticeContentQualityChecklist::rules(),
+            ...PracticeContentQualityConfirmation::rules(),
             'created_by' => ['prohibited'],
             'scope' => ['prohibited'],
             'status' => ['prohibited'],

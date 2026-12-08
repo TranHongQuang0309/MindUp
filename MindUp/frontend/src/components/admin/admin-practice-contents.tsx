@@ -12,7 +12,7 @@ import { Pagination } from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { PracticeContentClassificationFields } from "@/components/practice-contents/practice-content-classification-fields";
-import { ContentQualityChecklistFields, emptyContentQualityChecklist, type ContentQualityChecklist } from "@/components/admin/content-quality-checklist";
+import { ContentQualityChecklist } from "@/components/admin/content-quality-checklist";
 import { adminApi } from "@/lib/admin/admin-api";
 import type { AdminContentInput, AdminPracticeContent } from "@/lib/admin/types";
 import { ApiError, type ValidationErrors } from "@/lib/api/client";
@@ -58,8 +58,8 @@ export function AdminPracticeContents() {
   const [statusError, setStatusError] = useState<string | null>(null);
   const [topicIds, setTopicIds] = useState<number[]>([]);
   const [structureId, setStructureId] = useState<number | null>(null);
-  const [qualityChecklist, setQualityChecklist] = useState<ContentQualityChecklist>(emptyContentQualityChecklist);
-  const [statusChecklist, setStatusChecklist] = useState<ContentQualityChecklist>(emptyContentQualityChecklist);
+  const [qualityConfirmed, setQualityConfirmed] = useState(false);
+  const [statusQualityConfirmed, setStatusQualityConfirmed] = useState(false);
   const current = state.key === requestKey ? state : null;
 
   useEffect(() => {
@@ -87,7 +87,7 @@ export function AdminPracticeContents() {
     setFormMessage("");
     setTopicIds(content?.topics?.filter((topic) => topic.status === "active").map((topic) => topic.id) ?? []);
     setStructureId(content?.argument_structure?.status === "active" ? content.argument_structure.id : null);
-    setQualityChecklist(emptyContentQualityChecklist());
+    setQualityConfirmed(false);
   }
 
   async function submitContent(event: FormEvent<HTMLFormElement>) {
@@ -101,7 +101,7 @@ export function AdminPracticeContents() {
       setFormBusy(false);
       return;
     }
-    const input: AdminContentInput = { ...values, guidance: values.guidance.trim(), topic_ids: topicIds, argument_structure_id: structureId, quality_checklist: qualityChecklist };
+    const input: AdminContentInput = { ...values, guidance: values.guidance.trim(), topic_ids: topicIds, argument_structure_id: structureId, quality_confirmed: qualityConfirmed };
     try {
       const response = editing === "new" ? await adminApi.createContent(input) : await adminApi.updateContent(editing.id, input);
       pushToast(response.message ?? (editing === "new" ? "Đã tạo nội dung dùng chung." : "Đã cập nhật nội dung dùng chung."));
@@ -121,11 +121,11 @@ export function AdminPracticeContents() {
     setStatusBusy(true);
     setStatusError(null);
     try {
-      const response = await adminApi.updateContentStatus(statusTarget.id, nextStatus, nextStatus === "available" ? statusChecklist : undefined);
+      const response = await adminApi.updateContentStatus(statusTarget.id, nextStatus, nextStatus === "available" ? statusQualityConfirmed : undefined);
       setState((currentState) => currentState.result ? { ...currentState, result: { ...currentState.result, data: currentState.result.data.map((content) => content.id === response.data.id ? response.data : content) } } : currentState);
       pushToast(nextStatus === "available" ? "Đã khôi phục nội dung dùng chung." : "Đã ngừng cung cấp nội dung dùng chung.");
       setStatusTarget(null);
-      setStatusChecklist(emptyContentQualityChecklist());
+      setStatusQualityConfirmed(false);
     } catch (requestError) {
       setStatusError(messageFor(requestError, "Không thể cập nhật trạng thái nội dung."));
     } finally {
@@ -152,10 +152,10 @@ export function AdminPracticeContents() {
 
       <Dialog open={editing !== null} title={editing === "new" ? "Tạo nội dung dùng chung" : "Chỉnh sửa nội dung"} description="Nội dung này xuất hiện trong thư viện dùng chung của MindUp." size="wide" onClose={() => { if (!formBusy) setEditing(null); }}>
         {formMessage && <div className="mb-4"><Banner tone="error">{formMessage}</Banner></div>}
-        <form onSubmit={submitContent} noValidate className="space-y-4"><Field id="admin-content-title" label="Tiêu đề" value={values.title} onChange={(event) => { setValues((currentValues) => ({ ...currentValues, title: event.target.value })); setErrors((currentErrors) => ({ ...currentErrors, title: [] })); }} error={fieldError("title")} hint="20–150 ký tự; diễn đạt trung lập và có thể lập luận từ nhiều hướng." minLength={20} maxLength={150} required disabled={formBusy} /><Textarea id="admin-content-description" label="Mô tả bối cảnh" value={values.description} onChange={(event) => { setValues((currentValues) => ({ ...currentValues, description: event.target.value })); setErrors((currentErrors) => ({ ...currentErrors, description: [] })); }} error={fieldError("description")} hint="100–600 ký tự; cung cấp bối cảnh trung lập, không đặt URL trong phần này." minLength={100} maxLength={600} required disabled={formBusy} /><Textarea id="admin-content-guidance" label="Gợi ý tìm hiểu" value={values.guidance} onChange={(event) => { setValues((currentValues) => ({ ...currentValues, guidance: event.target.value })); setErrors((currentErrors) => ({ ...currentErrors, guidance: [] })); }} error={fieldError("guidance")} hint="Gợi ý các khía cạnh cần cân nhắc, không đưa sẵn kết luận hoặc URL nguồn." maxLength={5000} required disabled={formBusy} /><PracticeContentClassificationFields topicIds={topicIds} structureId={structureId} onTopicIdsChange={setTopicIds} onStructureIdChange={setStructureId} disabled={formBusy} maxTopics={3} required errors={{ topics: errors.topic_ids?.[0] ?? errors["topic_ids.0"]?.[0], structure: errors.argument_structure_id?.[0] }} /><ContentQualityChecklistFields value={qualityChecklist} onChange={setQualityChecklist} disabled={formBusy} error={errors.quality_checklist?.[0] ?? Object.entries(errors).find(([key]) => key.startsWith("quality_checklist."))?.[1]?.[0]} /><div className="flex justify-end gap-2 pt-2"><Button variant="secondary" disabled={formBusy} onClick={() => setEditing(null)}>Hủy</Button><Button type="submit" variant="primary" loading={formBusy}>{editing === "new" ? "Tạo nội dung" : "Lưu thay đổi"}</Button></div></form>
+        <form onSubmit={submitContent} noValidate className="space-y-4"><Field id="admin-content-title" label="Tiêu đề" value={values.title} onChange={(event) => { setValues((currentValues) => ({ ...currentValues, title: event.target.value })); setErrors((currentErrors) => ({ ...currentErrors, title: [] })); }} error={fieldError("title")} hint="20–150 ký tự; diễn đạt trung lập và có thể lập luận từ nhiều hướng." minLength={20} maxLength={150} required disabled={formBusy} /><Textarea id="admin-content-description" label="Mô tả bối cảnh" value={values.description} onChange={(event) => { setValues((currentValues) => ({ ...currentValues, description: event.target.value })); setErrors((currentErrors) => ({ ...currentErrors, description: [] })); }} error={fieldError("description")} hint="100–600 ký tự; cung cấp bối cảnh trung lập, không đặt URL trong phần này." minLength={100} maxLength={600} required disabled={formBusy} /><Textarea id="admin-content-guidance" label="Gợi ý tìm hiểu" value={values.guidance} onChange={(event) => { setValues((currentValues) => ({ ...currentValues, guidance: event.target.value })); setErrors((currentErrors) => ({ ...currentErrors, guidance: [] })); }} error={fieldError("guidance")} hint="Gợi ý các khía cạnh cần cân nhắc, không đưa sẵn kết luận hoặc URL nguồn." maxLength={5000} required disabled={formBusy} /><PracticeContentClassificationFields topicIds={topicIds} structureId={structureId} onTopicIdsChange={setTopicIds} onStructureIdChange={setStructureId} disabled={formBusy} maxTopics={3} required errors={{ topics: errors.topic_ids?.[0] ?? errors["topic_ids.0"]?.[0], structure: errors.argument_structure_id?.[0] }} /><ContentQualityChecklist confirmed={qualityConfirmed} onConfirmedChange={setQualityConfirmed} disabled={formBusy} error={errors.quality_confirmed?.[0]} /><div className="flex justify-end gap-2 pt-2"><Button variant="secondary" disabled={formBusy} onClick={() => setEditing(null)}>Hủy</Button><Button type="submit" variant="primary" loading={formBusy}>{editing === "new" ? "Tạo nội dung" : "Lưu thay đổi"}</Button></div></form>
       </Dialog>
 
-      <Dialog open={Boolean(statusTarget)} title={statusTarget?.status === "available" ? "Ngừng cung cấp nội dung?" : "Khôi phục nội dung?"} description={statusTarget?.status === "available" ? "Nội dung sẽ không thể được dùng để bắt đầu phiên mới. Các phiên đã có và snapshot của chúng không bị ảnh hưởng." : "Kiểm duyệt lại nội dung trước khi đưa trở lại thư viện dùng chung."} confirmLabel={statusTarget?.status === "available" ? "Ngừng cung cấp" : "Khôi phục"} destructive={statusTarget?.status === "available"} busy={statusBusy} onClose={() => { if (!statusBusy) { setStatusTarget(null); setStatusChecklist(emptyContentQualityChecklist()); } }} onConfirm={() => { void changeStatus(); }}>{statusTarget?.status === "unavailable" && <ContentQualityChecklistFields value={statusChecklist} onChange={setStatusChecklist} disabled={statusBusy} error={statusError ?? undefined} />}{statusTarget?.status === "available" && statusError && <Banner tone="error">{statusError}</Banner>}</Dialog>
+      <Dialog open={Boolean(statusTarget)} title={statusTarget?.status === "available" ? "Ngừng cung cấp nội dung?" : "Khôi phục nội dung?"} description={statusTarget?.status === "available" ? "Nội dung sẽ không thể được dùng để bắt đầu phiên mới. Các phiên đã có và snapshot của chúng không bị ảnh hưởng." : "Kiểm duyệt lại nội dung trước khi đưa trở lại thư viện dùng chung."} confirmLabel={statusTarget?.status === "available" ? "Ngừng cung cấp" : "Khôi phục"} destructive={statusTarget?.status === "available"} busy={statusBusy} onClose={() => { if (!statusBusy) { setStatusTarget(null); setStatusQualityConfirmed(false); } }} onConfirm={() => { void changeStatus(); }}>{statusTarget?.status === "unavailable" && <ContentQualityChecklist confirmed={statusQualityConfirmed} onConfirmedChange={setStatusQualityConfirmed} disabled={statusBusy} error={statusError ?? undefined} />}{statusTarget?.status === "available" && statusError && <Banner tone="error">{statusError}</Banner>}</Dialog>
     </section>
   );
 }

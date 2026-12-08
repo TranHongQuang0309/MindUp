@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Support\PracticeContentQualityChecklist;
+use App\Support\PracticeContentQualityConfirmation;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -60,7 +60,7 @@ class StoreAdminPracticeContentRequest extends FormRequest
                 'integer',
                 Rule::exists('argument_structures', 'id')->where('status', 'active'),
             ],
-            ...PracticeContentQualityChecklist::rules(),
+            ...PracticeContentQualityConfirmation::rules(),
             'created_by' => ['prohibited'],
             'scope' => ['prohibited'],
             'status' => ['prohibited'],
@@ -92,7 +92,7 @@ class StoreAdminPracticeContentRequest extends FormRequest
             'topic_ids.*.exists' => 'Chủ đề đã chọn không tồn tại hoặc không còn hoạt động.',
             'argument_structure_id.required' => 'Vui lòng chọn một cấu trúc lập luận.',
             'argument_structure_id.exists' => 'Cấu trúc lập luận không tồn tại hoặc không còn hoạt động.',
-            ...PracticeContentQualityChecklist::messages(),
+            ...PracticeContentQualityConfirmation::messages(),
             'created_by.prohibited' => 'Không được tự chỉ định người tạo nội dung.',
             'scope.prohibited' => 'Không được tự chỉ định phạm vi nội dung.',
             'status.prohibited' => 'Không được tự chỉ định trạng thái khi tạo nội dung.',

@@ -115,8 +115,8 @@ Requirements:
   management is handled separately when that module is implemented.
 - Each shared content item selects between one and three active topics and one
   active argument structure.
-- Administrators confirm the editorial quality checklist before creating,
-  updating or restoring shared content.
+- Administrators review the complete editorial checklist and provide one
+  confirmation before creating, updating or restoring shared content.
 - Title, description, guidance, topics and argument structure are editable
   without changing the original creator.
 - Status changes use a dedicated endpoint and support available or unavailable.

@@ -80,7 +80,7 @@ class AdminPracticeContentManagementTest extends TestCase
                 'guidance' => 'Cân nhắc lợi ích, hạn chế, những đối tượng chịu ảnh hưởng, trường hợp ngoại lệ và điều kiện để một quy định có thể áp dụng công bằng.',
                 'topic_ids' => [$topic->id],
                 'argument_structure_id' => $structure->id,
-                'quality_checklist' => $this->qualityChecklist(),
+                'quality_confirmed' => true,
             ])->assertCreated()
             ->assertJsonPath('data.created_by', $admin->id)
             ->assertJsonPath('data.creator.id', $admin->id)
@@ -115,7 +115,7 @@ class AdminPracticeContentManagementTest extends TestCase
                 'guidance' => 'Cân nhắc mục tiêu đào tạo, thời lượng học tập, khả năng tiếp cận cơ hội và cách đánh giá hiệu quả của trải nghiệm thực tế.',
                 'topic_ids' => [$topic->id],
                 'argument_structure_id' => $structure->id,
-                'quality_checklist' => $this->qualityChecklist(),
+                'quality_confirmed' => true,
             ])->assertOk()
             ->assertJsonPath('data.created_by', $creator->id)
             ->assertJsonPath('data.creator.id', $creator->id)
@@ -149,9 +149,7 @@ class AdminPracticeContentManagementTest extends TestCase
                 'guidance' => 'Tham khảo www.example.com.',
                 'topic_ids' => [],
                 'argument_structure_id' => null,
-                'quality_checklist' => [
-                    'title_is_neutral' => true,
-                ],
+                'quality_confirmed' => false,
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors([
@@ -160,7 +158,7 @@ class AdminPracticeContentManagementTest extends TestCase
                 'guidance',
                 'topic_ids',
                 'argument_structure_id',
-                'quality_checklist.context_is_accurate',
+                'quality_confirmed',
             ]);
     }
 
@@ -174,12 +172,12 @@ class AdminPracticeContentManagementTest extends TestCase
         $this->actingAs($admin)
             ->patchJson($url, ['status' => 'available'])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors('quality_checklist');
+            ->assertJsonValidationErrors('quality_confirmed');
 
         $this->actingAs($admin)
             ->patchJson($url, [
                 'status' => 'available',
-                'quality_checklist' => $this->qualityChecklist(),
+                'quality_confirmed' => true,
             ])
             ->assertOk()
             ->assertJsonPath('data.status', 'available');
@@ -282,20 +280,5 @@ class AdminPracticeContentManagementTest extends TestCase
         $structure->save();
 
         return [$topic, $structure];
-    }
-
-    /**
-     * @return array<string, bool>
-     */
-    private function qualityChecklist(): array
-    {
-        return [
-            'title_is_neutral' => true,
-            'context_is_accurate' => true,
-            'guidance_supports_thinking' => true,
-            'classification_is_appropriate' => true,
-            'sources_are_verified' => true,
-            'language_and_rights_are_safe' => true,
-        ];
     }
 }

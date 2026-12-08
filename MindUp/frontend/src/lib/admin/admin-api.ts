@@ -1,6 +1,5 @@
 import { apiRequest } from "@/lib/api/client";
 import type { DataResponse, PaginatedResponse, PracticeContentStatus } from "@/lib/practice-contents/types";
-import type { ContentQualityChecklist } from "@/components/admin/content-quality-checklist";
 import type { AdminArgumentStructure, AdminArgumentStructureInput, AdminContentInput, AdminPracticeContent, AdminTopic, AdminTopicInput, AdminUser } from "./types";
 
 type ListOptions<TStatus extends string> = {
@@ -36,10 +35,10 @@ export const adminApi = {
       method: "PATCH",
       body: JSON.stringify(input),
     }),
-  updateContentStatus: (id: number, status: PracticeContentStatus, qualityChecklist?: ContentQualityChecklist) =>
+  updateContentStatus: (id: number, status: PracticeContentStatus, qualityConfirmed?: boolean) =>
     apiRequest<DataResponse<AdminPracticeContent>>(`/api/v1/admin/practice-contents/${id}/status`, {
       method: "PATCH",
-      body: JSON.stringify({ status, ...(qualityChecklist ? { quality_checklist: qualityChecklist } : {}) }),
+      body: JSON.stringify({ status, ...(qualityConfirmed !== undefined ? { quality_confirmed: qualityConfirmed } : {}) }),
     }),
   listTopics: (options: ListOptions<AdminTopic["status"]>) =>
     apiRequest<PaginatedResponse<AdminTopic>>(`/api/v1/admin/topics?${queryString(options)}`),
