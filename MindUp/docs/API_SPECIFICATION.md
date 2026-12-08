@@ -123,6 +123,13 @@ Shared-content administration is available under `/admin/practice-contents`.
 Its `search` query matches both title and description without distinguishing
 letter case or Vietnamese diacritics; `status` is combined with search using AND.
 
+Admin create/update requests for shared content follow the editorial quality
+template: title 20–150 characters, description 100–600 characters, required
+guidance without embedded URLs, 1–3 active topics and one active argument
+structure. The six-item `quality_checklist` must be confirmed before create,
+update or restoring an unavailable item. Personal-content validation remains
+unchanged.
+
 Practice-content responses include a safe `creator` object containing only
 `id` and `full_name`. The existing scalar `created_by` field remains in admin
 responses for backward compatibility.

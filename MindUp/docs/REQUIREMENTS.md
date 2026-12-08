@@ -108,7 +108,17 @@ Requirements:
 - Administrators can create shared content with available status.
 - The authenticated administrator is recorded as the creator.
 - Any administrator can update shared content without changing its creator.
-- Only title, description and guidance are editable through the update API.
+- Shared content uses a 20–150 character neutral title, a 100–600 character
+  contextual description and required guidance that supports reflection
+  without supplying a model answer.
+- Description and guidance do not contain source URLs; structured source
+  management is handled separately when that module is implemented.
+- Each shared content item selects between one and three active topics and one
+  active argument structure.
+- Administrators confirm the editorial quality checklist before creating,
+  updating or restoring shared content.
+- Title, description, guidance, topics and argument structure are editable
+  without changing the original creator.
 - Status changes use a dedicated endpoint and support available or unavailable.
 - Administration APIs never expose or mutate private practice content.
 - Unavailable content cannot start new sessions.

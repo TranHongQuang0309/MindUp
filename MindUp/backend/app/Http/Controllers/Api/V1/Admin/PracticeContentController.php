@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\IndexAdminPracticeContentRequest;
-use App\Http\Requests\PracticeContent\StorePersonalPracticeContentRequest;
-use App\Http\Requests\PracticeContent\UpdatePersonalPracticeContentRequest;
-use App\Http\Requests\PracticeContent\UpdatePersonalPracticeContentStatusRequest;
+use App\Http\Requests\Admin\StoreAdminPracticeContentRequest;
+use App\Http\Requests\Admin\UpdateAdminPracticeContentRequest;
+use App\Http\Requests\Admin\UpdateAdminPracticeContentStatusRequest;
 use App\Http\Resources\AdminPracticeContentResource;
 use App\Models\PracticeContent;
 use Illuminate\Database\Eloquent\Builder;
@@ -78,7 +78,7 @@ class PracticeContentController extends Controller
     }
 
     public function store(
-        StorePersonalPracticeContentRequest $request
+        StoreAdminPracticeContentRequest $request
     ): JsonResponse {
         $data = $request->validated();
 
@@ -112,7 +112,7 @@ class PracticeContentController extends Controller
     }
 
     public function update(
-        UpdatePersonalPracticeContentRequest $request,
+        UpdateAdminPracticeContentRequest $request,
         int $contentId
     ): JsonResponse {
         $data = $request->safe()->only([
@@ -161,7 +161,7 @@ class PracticeContentController extends Controller
     }
 
     public function updateStatus(
-        UpdatePersonalPracticeContentStatusRequest $request,
+        UpdateAdminPracticeContentStatusRequest $request,
         int $contentId
     ): JsonResponse {
         $status = $request->validated('status');

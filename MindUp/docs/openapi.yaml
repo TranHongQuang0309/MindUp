@@ -1133,13 +1133,12 @@ paths:
       tags: [Admin Practice Contents]
       operationId: createAdminPracticeContent
       summary: Tạo nội dung dùng chung
-      description: Backend tự gán scope=shared, status=available và created_by là admin hiện tại; chủ đề/cấu trúc được chọn phải active.
+      description: Backend tự gán scope=shared, status=available và created_by là admin hiện tại. Nội dung phải tuân thủ mẫu biên tập dùng chung và admin phải xác nhận đầy đủ checklist kiểm duyệt.
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/PracticeContentWriteRequest'}
-            example: {title: Trí tuệ nhân tạo trong giáo dục, description: Phân tích lợi ích và rủi ro., guidance: Nêu quan điểm có dẫn chứng., topic_ids: [2], argument_structure_id: 3}
+            schema: {$ref: '#/components/schemas/AdminPracticeContentWriteRequest'}
       responses:
         '201': {$ref: '#/components/responses/AdminPracticeContentCreated'}
         '401': {$ref: '#/components/responses/Unauthenticated'}
@@ -1164,15 +1163,14 @@ paths:
       tags: [Admin Practice Contents]
       operationId: updateAdminPracticeContent
       summary: Cập nhật nội dung dùng chung
-      description: Mọi admin sửa được nội dung, chủ đề và cấu trúc; created_by giữ nguyên và status có endpoint riêng.
+      description: Mọi admin sửa được nội dung, chủ đề và cấu trúc; created_by giữ nguyên và status có endpoint riêng. Request gửi đầy đủ mẫu nội dung và checklist kiểm duyệt.
       parameters:
         - {$ref: '#/components/parameters/ContentId'}
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/PracticeContentPatchRequest'}
-            example: {guidance: Phân biệt tác động ngắn hạn và dài hạn.}
+            schema: {$ref: '#/components/schemas/AdminPracticeContentWriteRequest'}
       responses:
         '200': {$ref: '#/components/responses/AdminPracticeContentUpdated'}
         '401': {$ref: '#/components/responses/Unauthenticated'}
@@ -1186,14 +1184,14 @@ paths:
       tags: [Admin Practice Contents]
       operationId: updateAdminPracticeContentStatus
       summary: Đổi trạng thái nội dung dùng chung
-      description: Unavailable chặn phiên mới nhưng không sửa snapshot hoặc phiên đã tồn tại.
+      description: Unavailable chặn phiên mới nhưng không sửa snapshot hoặc phiên đã tồn tại. Khi khôi phục available, admin phải xác nhận lại checklist kiểm duyệt.
       parameters:
         - {$ref: '#/components/parameters/ContentId'}
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/PracticeContentStatusRequest'}
+            schema: {$ref: '#/components/schemas/AdminPracticeContentStatusRequest'}
             example: {status: unavailable}
       responses:
         '200': {$ref: '#/components/responses/AdminPracticeContentUpdated'}
@@ -1776,6 +1774,43 @@ components:
       required: [status]
       properties:
         status: {type: string, enum: [available, unavailable]}
+    ContentQualityChecklist:
+      type: object
+      additionalProperties: false
+      required: [title_is_neutral, context_is_accurate, guidance_supports_thinking, classification_is_appropriate, sources_are_verified, language_and_rights_are_safe]
+      properties:
+        title_is_neutral: {type: boolean, enum: [true], description: 'Tiêu đề rõ ràng, trung lập và có thể lập luận từ nhiều hướng.'}
+        context_is_accurate: {type: boolean, enum: [true], description: Bối cảnh và dữ kiện đã được kiểm tra.}
+        guidance_supports_thinking: {type: boolean, enum: [true], description: Gợi ý hỗ trợ suy nghĩ nhưng không đưa sẵn kết luận.}
+        classification_is_appropriate: {type: boolean, enum: [true], description: Chủ đề và cấu trúc lập luận phù hợp.}
+        sources_are_verified: {type: boolean, enum: [true], description: Nguồn đã được kiểm tra hoặc nội dung không cần nguồn bên ngoài.}
+        language_and_rights_are_safe: {type: boolean, enum: [true], description: 'Ngôn ngữ, quyền riêng tư và bản quyền đã được kiểm tra.'}
+    AdminPracticeContentWriteRequest:
+      type: object
+      additionalProperties: false
+      required: [title, description, guidance, topic_ids, argument_structure_id, quality_checklist]
+      properties:
+        title: {type: string, minLength: 20, maxLength: 150, example: Có nên giới hạn điện thoại trong giờ học đại học?}
+        description: {type: string, minLength: 100, maxLength: 600, description: Bối cảnh trung lập; không chứa URL.}
+        guidance: {type: string, maxLength: 5000, description: Các khía cạnh cần cân nhắc; không chứa URL hoặc bài mẫu.}
+        topic_ids:
+          type: array
+          minItems: 1
+          maxItems: 3
+          uniqueItems: true
+          items: {type: integer, minimum: 1}
+        argument_structure_id: {type: integer, minimum: 1}
+        quality_checklist: {$ref: '#/components/schemas/ContentQualityChecklist'}
+    AdminPracticeContentStatusRequest:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: {type: string, enum: [available, unavailable]}
+        quality_checklist:
+          allOf:
+            - {$ref: '#/components/schemas/ContentQualityChecklist'}
+          description: Bắt buộc khi status=available; bỏ qua khi chuyển sang unavailable.
     PracticeContent:
       type: object
       required: [id, title, description, guidance, scope, status, topics, argument_structure, creator, created_at, updated_at]
