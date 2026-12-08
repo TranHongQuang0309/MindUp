@@ -55,6 +55,7 @@ export type AudioRecording = {
   requested_at: string | null;
   started_at: string | null;
   finished_at: string | null;
+  referenced_by_versions?: Array<{ id: number; version_number: number }>;
   created_at: string;
   updated_at: string;
 };

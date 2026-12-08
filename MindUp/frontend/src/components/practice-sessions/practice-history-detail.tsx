@@ -142,7 +142,10 @@ export function PracticeHistoryDetail({ sessionId }: { sessionId: number }) {
 
       <div className="mt-10 border-t border-line pt-8">
         <div className="mb-5"><h2 className="font-display text-3xl font-semibold text-ink">Các phiên bản đã lưu</h2><p className="mt-2 text-sm leading-6 text-ink-secondary">Chọn một phiên bản để xem lại nội dung và bản ghi được tham chiếu tại thời điểm đó.</p></div>
-        <ArgumentVersionsPanel sessionId={session.id} />
+        <ArgumentVersionsPanel
+          sessionId={session.id}
+          currentRecordingId={session.argument?.current_recording_id ?? null}
+        />
       </div>
 
       <Dialog open={deleteOpen} title="Xóa phiên luyện tập?" description="Bài viết, phiên bản, bản ghi, ghi chú và nguồn tham khảo thuộc phiên này sẽ bị xóa. Thao tác này không thể hoàn tác." confirmLabel="Xóa phiên" destructive busy={deleting} onClose={() => { if (!deleting) setDeleteOpen(false); }} onConfirm={() => { void removeSession(); }}>

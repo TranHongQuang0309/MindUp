@@ -159,12 +159,17 @@ responses for backward compatibility.
 
 | Method | Path | Status |
 |---|---|---|
+| GET | `/practice-sessions/{sessionId}/audio-recordings` | VERIFIED |
 | POST | `/practice-sessions/{sessionId}/audio-recordings` | VERIFIED |
 | GET | `/practice-sessions/{sessionId}/audio-recordings/{recordingId}/file` | VERIFIED |
 
 Selection and deselection use `current_recording_id` in the session update
 payload. Files use the private local disk and retrieval applies ownership
-scoping plus `private, no-store` response caching.
+scoping plus `private, no-store` response caching. The list response returns
+all recordings of the session and `referenced_by_versions`, allowing the UI to
+distinguish the current recording from recordings preserved by historical
+argument versions. Upload alone does not create a version; selecting or
+deselecting a recording through the session update does.
 
 ### 4.7 Note Management
 

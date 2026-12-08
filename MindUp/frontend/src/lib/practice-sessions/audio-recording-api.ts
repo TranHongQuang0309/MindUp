@@ -5,6 +5,8 @@ import type { AudioRecording } from "./types";
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
 export const audioRecordingApi = {
+  list: (sessionId: number) =>
+    apiRequest<DataResponse<AudioRecording[]>>(`/api/v1/practice-sessions/${sessionId}/audio-recordings`),
   upload: (sessionId: number, file: File) => {
     const body = new FormData();
     body.append("audio", file);

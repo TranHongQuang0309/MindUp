@@ -42,6 +42,7 @@ export function PracticeAudioPanel({
   const [recording, setRecording] = useState(false);
   const [recordedSeconds, setRecordedSeconds] = useState(0);
   const [busyId, setBusyId] = useState<number | "upload" | null>(null);
+  const [loadingRecordings, setLoadingRecordings] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -50,9 +51,40 @@ export function PracticeAudioPanel({
   const upsert = useCallback((recordingItem: AudioRecording) => {
     setRecordings((items) => {
       const exists = items.some((item) => item.id === recordingItem.id);
-      return exists ? items.map((item) => item.id === recordingItem.id ? recordingItem : item) : [recordingItem, ...items];
+      return exists ? items.map((item) => item.id === recordingItem.id ? {
+        ...item,
+        ...recordingItem,
+        referenced_by_versions: recordingItem.referenced_by_versions ?? item.referenced_by_versions,
+      } : item) : [recordingItem, ...items];
     });
   }, []);
+
+  const loadRecordings = useCallback(async () => {
+    try {
+      const response = await audioRecordingApi.list(session.id);
+      setRecordings(response.data);
+    } catch (requestError) {
+      setError(requestError instanceof ApiError ? requestError.message : "Không thể tải danh sách bản ghi.");
+    } finally {
+      setLoadingRecordings(false);
+    }
+  }, [session.id]);
+
+  useEffect(() => {
+    let active = true;
+
+    audioRecordingApi.list(session.id).then((response) => {
+      if (active) setRecordings(response.data);
+    }).catch((requestError) => {
+      if (active) {
+        setError(requestError instanceof ApiError ? requestError.message : "Không thể tải danh sách bản ghi.");
+      }
+    }).finally(() => {
+      if (active) setLoadingRecordings(false);
+    });
+
+    return () => { active = false; };
+  }, [session.id]);
 
   useEffect(() => () => {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -64,16 +96,6 @@ export function PracticeAudioPanel({
     const interval = window.setInterval(() => setRecordedSeconds((value) => value + 1), 1000);
     return () => window.clearInterval(interval);
   }, [recording]);
-
-  useEffect(() => {
-    const currentId = session.argument?.current_recording_id;
-    if (!currentId || recordings.some((item) => item.id === currentId)) return;
-    let active = true;
-    audioRecordingApi.getTranscription(session.id, currentId).then((response) => {
-      if (active) upsert(response.data);
-    }).catch(() => undefined);
-    return () => { active = false; };
-  }, [recordings, session.argument?.current_recording_id, session.id, upsert]);
 
   useEffect(() => {
     const activeItems = recordings.filter((item) => item.requested_at && ["pending", "processing"].includes(item.transcription_status));
@@ -161,7 +183,8 @@ export function PracticeAudioPanel({
       });
       onSessionChange(response.data);
       onVersionsChanged();
-      pushToast(recordingId ? "Bản ghi đã được dùng cho bài này." : "Bản ghi đã được bỏ chọn.");
+      await loadRecordings();
+      pushToast(recordingId ? "Đã dùng bản ghi và lưu thành phiên bản mới." : "Đã bỏ bản ghi khỏi bài hiện tại và lưu phiên bản mới.");
     } catch (requestError) {
       if (requestError instanceof ApiError && requestError.status === 409) await onConflict();
       else setError(requestError instanceof ApiError ? requestError.message : "Không thể thay đổi bản ghi đang dùng.");
@@ -212,23 +235,31 @@ export function PracticeAudioPanel({
         )}
       </div>
 
-      {draftDirty && <Banner tone="info">Nếu chọn một bản ghi lúc này, phiên bản mới sẽ dùng phần bài viết đã lưu gần nhất. Bản đang soạn vẫn được giữ.</Banner>}
+      {draftDirty && <Banner tone="info">Nếu thay đổi bản ghi lúc này, phiên bản mới sẽ dùng phần bài viết đã lưu gần nhất. Bản đang soạn vẫn được giữ.</Banner>}
 
       <div className="space-y-3">
-        {recordings.length === 0 ? (
+        {loadingRecordings ? (
+          <div className="rounded-3xl border border-line bg-subtle p-8 text-center text-sm text-ink-muted" aria-busy="true">Đang tải các bản ghi của phiên…</div>
+        ) : recordings.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-line-strong bg-subtle p-8 text-center text-sm text-ink-muted">Các bản ghi bạn vừa tải lên sẽ xuất hiện ở đây.</div>
         ) : recordings.map((item) => {
           const selected = session.argument?.current_recording_id === item.id;
           const transcribing = item.requested_at && ["pending", "processing"].includes(item.transcription_status);
+          const versionNumbers = item.referenced_by_versions?.map((version) => version.version_number) ?? [];
+          const usageLabel = selected
+            ? "Đang dùng trong bài hiện tại"
+            : versionNumbers.length > 0
+              ? `Đã lưu trong ${versionNumbers.map((number) => `Bản ${number}`).join(", ")}`
+              : "Chưa dùng";
           return (
             <article key={item.id} className={`rounded-3xl border bg-surface p-5 shadow-sm ${selected ? "border-brand" : "border-line"}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div><p className="font-bold text-ink">Bản ghi {item.id}</p><p className="mt-1 text-xs text-ink-muted">{formatDuration(item.duration_seconds)} · {formatSize(item.size_bytes)}</p></div>
-                <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${selected ? "bg-brand-soft text-brand" : "bg-warm text-ink-muted"}`}>{selected ? "Đang dùng" : "Chưa dùng"}</span>
+                <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${selected ? "bg-brand-soft text-brand" : versionNumbers.length > 0 ? "bg-ai text-lavender-ink" : "bg-warm text-ink-muted"}`}>{usageLabel}</span>
               </div>
               <audio controls preload="metadata" src={audioRecordingApi.fileUrl(session.id, item.id)} className="mt-4 w-full" />
               <div className="mt-4 flex flex-wrap gap-2">
-                <Button variant={selected ? "secondary" : "brand"} size="sm" loading={busyId === item.id} onClick={() => { void selectRecording(selected ? null : item.id); }}>{selected ? "Bỏ chọn" : "Dùng bản ghi này"}</Button>
+                <Button variant={selected ? "secondary" : "brand"} size="sm" loading={busyId === item.id} onClick={() => { void selectRecording(selected ? null : item.id); }}>{selected ? "Bỏ bản ghi khỏi bài hiện tại" : "Dùng và lưu thành phiên bản mới"}</Button>
                 {item.transcription_status !== "completed" && !transcribing && <Button variant="secondary" size="sm" icon={<WandSparkles className="size-4" />} loading={busyId === item.id} onClick={() => { void requestTranscript(item.id); }}>Chuyển thành văn bản</Button>}
               </div>
 

@@ -34,6 +34,16 @@ class AudioRecordingResource extends JsonResource
             'requested_at' => $this->transcription_requested_at?->toISOString(),
             'started_at' => $this->transcription_started_at?->toISOString(),
             'finished_at' => $this->transcription_finished_at?->toISOString(),
+            'referenced_by_versions' => $this->whenLoaded(
+                'argumentVersions',
+                fn () => $this->argumentVersions
+                    ->map(fn ($version) => [
+                        'id' => $version->id,
+                        'version_number' => $version->version_number,
+                    ])
+                    ->values()
+                    ->all()
+            ),
             'created_at' => $this->created_at->toISOString(),
             'updated_at' => $this->updated_at->toISOString(),
         ];

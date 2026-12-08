@@ -8,12 +8,13 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
 import { argumentVersionApi } from "@/lib/practice-sessions/argument-version-api";
+import { audioRecordingApi } from "@/lib/practice-sessions/audio-recording-api";
 import type { ArgumentVersion } from "@/lib/practice-sessions/types";
 import type { PaginatedResponse } from "@/lib/practice-contents/types";
 
 const formatDate = (value: string) => new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 
-export function ArgumentVersionsPanel({ sessionId, refreshKey = 0 }: { sessionId: number; refreshKey?: number }) {
+export function ArgumentVersionsPanel({ sessionId, currentRecordingId, refreshKey = 0 }: { sessionId: number; currentRecordingId: number | null; refreshKey?: number }) {
   const [page, setPage] = useState(1);
   const [result, setResult] = useState<PaginatedResponse<ArgumentVersion> | null>(null);
   const [selected, setSelected] = useState<ArgumentVersion | null>(null);
@@ -59,7 +60,17 @@ export function ArgumentVersionsPanel({ sessionId, refreshKey = 0 }: { sessionId
         <article className="rounded-3xl border border-line bg-surface p-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-3xl font-semibold text-ink">Bản {selected.version_number}</h2><span className="text-xs text-ink-muted">{formatDate(selected.created_at)}</span></div>
           {selected.body_snapshot ? <p className="mt-5 whitespace-pre-wrap font-reading text-[1.05rem] leading-8 text-ink-secondary">{selected.body_snapshot}</p> : <p className="mt-5 text-sm italic text-ink-muted">Phiên bản này chỉ có bản ghi âm.</p>}
-          {selected.audio_recording_id && <div className="mt-5"><Banner tone="info">Phiên bản này đang tham chiếu bản ghi {selected.audio_recording_id}.</Banner></div>}
+          {selected.audio_recording_id && (
+            <div className="mt-5 rounded-2xl border border-brand-border bg-brand-soft p-4">
+              <p className="text-sm font-bold text-ink">Bản ghi {selected.audio_recording_id} của Bản {selected.version_number}</p>
+              <p className="mt-1 text-xs leading-5 text-ink-secondary">
+                {selected.audio_recording_id === currentRecordingId
+                  ? "Bản ghi này cũng đang được dùng trong bài hiện tại."
+                  : "Đây là bản ghi lịch sử. Việc thay đổi bản ghi hiện tại không ảnh hưởng đến phiên bản này."}
+              </p>
+              <audio aria-label={`Phát bản ghi ${selected.audio_recording_id} của Bản ${selected.version_number}`} controls preload="metadata" src={audioRecordingApi.fileUrl(sessionId, selected.audio_recording_id)} className="mt-3 w-full" />
+            </div>
+          )}
         </article>
       )}
     </div>

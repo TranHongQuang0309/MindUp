@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PracticeAudioPanel } from "./practice-audio-panel";
 
 const mocks = vi.hoisted(() => ({
+  list: vi.fn(),
   upload: vi.fn(),
   requestTranscription: vi.fn(),
   getTranscription: vi.fn(),
@@ -12,6 +13,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/practice-sessions/audio-recording-api", () => ({
   audioRecordingApi: {
+    list: mocks.list,
     upload: mocks.upload,
     requestTranscription: mocks.requestTranscription,
     getTranscription: mocks.getTranscription,
@@ -59,6 +61,7 @@ describe("PracticeAudioPanel", () => {
   afterEach(cleanup);
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.list.mockResolvedValue({ data: [] });
     URL.createObjectURL = vi.fn(() => "blob:preview");
     URL.revokeObjectURL = vi.fn();
   });
@@ -88,9 +91,23 @@ describe("PracticeAudioPanel", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Tải bản ghi lên" }));
     await screen.findByText("Bản ghi 21");
 
-    fireEvent.click(screen.getByRole("button", { name: "Dùng bản ghi này" }));
+    fireEvent.click(screen.getByRole("button", { name: "Dùng và lưu thành phiên bản mới" }));
 
     await waitFor(() => expect(mocks.save).toHaveBeenCalledWith(12, { revision: 3, current_recording_id: 21 }));
     expect(onSessionChange).toHaveBeenCalled();
+  });
+
+  it("restores current and historical recordings after reloading the panel", async () => {
+    const historical = { ...recording, id: 16, referenced_by_versions: [{ id: 41, version_number: 2 }] };
+    const current = { ...recording, id: 17, referenced_by_versions: [{ id: 42, version_number: 4 }] };
+    mocks.list.mockResolvedValue({ data: [current, historical] });
+
+    render(<PracticeAudioPanel session={{ ...session, argument: { ...session.argument, current_recording_id: 17 } }} draftDirty={false} onSessionChange={vi.fn()} onConflict={vi.fn()} onInsertTranscript={vi.fn()} onVersionsChanged={vi.fn()} />);
+
+    expect(await screen.findByText("Bản ghi 16")).toBeInTheDocument();
+    expect(screen.getByText("Bản ghi 17")).toBeInTheDocument();
+    expect(screen.getByText("Đã lưu trong Bản 2")).toBeInTheDocument();
+    expect(screen.getByText("Đang dùng trong bài hiện tại")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Bỏ bản ghi khỏi bài hiện tại" })).toBeInTheDocument();
   });
 });

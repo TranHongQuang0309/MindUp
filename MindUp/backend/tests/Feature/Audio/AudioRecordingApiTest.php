@@ -123,6 +123,55 @@ class AudioRecordingApiTest extends TestCase
             )->assertNotFound();
     }
 
+    public function test_owner_can_list_all_recordings_with_historical_version_references(): void
+    {
+        Storage::fake('local');
+        $this->fakeAudioInspection(2);
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $sessionId = $this->createPracticeSession($owner);
+        $firstRecordingId = $this->uploadAudio($owner, $sessionId);
+        $secondRecordingId = $this->uploadAudio($owner, $sessionId);
+
+        $this->actingAs($owner)
+            ->patchJson("/api/v1/practice-sessions/$sessionId", [
+                'revision' => 0,
+                'body' => 'Argument with historical recordings',
+                'current_recording_id' => $firstRecordingId,
+            ])->assertOk();
+
+        $this->actingAs($owner)
+            ->patchJson("/api/v1/practice-sessions/$sessionId", [
+                'revision' => 1,
+                'current_recording_id' => $secondRecordingId,
+            ])->assertOk();
+
+        $response = $this->actingAs($owner)
+            ->getJson("/api/v1/practice-sessions/$sessionId/audio-recordings")
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonMissingPath('data.0.storage_path');
+
+        $recordings = collect($response->json('data'))->keyBy('id');
+
+        $this->assertSame(
+            [1],
+            collect($recordings[$firstRecordingId]['referenced_by_versions'])
+                ->pluck('version_number')
+                ->all()
+        );
+        $this->assertSame(
+            [2],
+            collect($recordings[$secondRecordingId]['referenced_by_versions'])
+                ->pluck('version_number')
+                ->all()
+        );
+
+        $this->actingAs($otherUser)
+            ->getJson("/api/v1/practice-sessions/$sessionId/audio-recordings")
+            ->assertNotFound();
+    }
+
     public function test_selecting_and_deselecting_audio_preserves_historical_versions(): void
     {
         Storage::fake('local');

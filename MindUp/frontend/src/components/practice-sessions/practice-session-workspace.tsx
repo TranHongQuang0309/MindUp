@@ -270,7 +270,7 @@ export function PracticeSessionWorkspace({ sessionId }: { sessionId: number }) {
             pushToast("Bản chép lời đã được đưa vào bài. Hãy xem lại trước khi lưu.", "info");
           }}
         />}
-        {view === "versions" && <ArgumentVersionsPanel sessionId={session.id} refreshKey={versionsKey} />}
+        {view === "versions" && <ArgumentVersionsPanel sessionId={session.id} currentRecordingId={session.argument?.current_recording_id ?? null} refreshKey={versionsKey} />}
         {view === "notes" && <SessionNotesPanel sessionId={session.id} revision={session.revision} onRevisionChange={(revision) => setSession((current) => current ? { ...current, revision } : current)} onConflict={handleConflict} />}
         {view === "sources" && <ReferenceSourcesPanel sessionId={session.id} revision={session.revision} onRevisionChange={(revision) => setSession((current) => current ? { ...current, revision } : current)} onConflict={handleConflict} />}
         {view === "questions" && <AiQuestionsPanel sessionId={session.id} onChooseQuestion={(question) => { setPinnedQuestion(question); setView("write"); }} />}

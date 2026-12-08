@@ -276,6 +276,13 @@ Route::prefix('v1')
             ->name('practice-sessions.audio-recordings.store');
 
         Route::get(
+            '/practice-sessions/{sessionId}/audio-recordings',
+            [AudioRecordingController::class, 'index']
+        )
+            ->whereNumber('sessionId')
+            ->name('practice-sessions.audio-recordings.index');
+
+        Route::get(
             '/practice-sessions/{sessionId}/audio-recordings/{recordingId}/file',
             [AudioRecordingController::class, 'file']
         )

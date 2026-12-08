@@ -728,6 +728,21 @@ paths:
         '422': {$ref: '#/components/responses/ValidationError'}
 
   /api/v1/practice-sessions/{sessionId}/audio-recordings:
+    get:
+      tags: [Audio Recordings]
+      operationId: listSessionAudioRecordings
+      summary: Liệt kê các bản ghi của phiên
+      description: |
+        Trả toàn bộ bản ghi thuộc bài lập luận của phiên theo thứ tự mới nhất.
+        Mỗi bản ghi cho biết các phiên bản lập luận đang tham chiếu nó. Chỉ chủ
+        sở hữu phiên được truy cập; response không tiết lộ storage_path.
+      parameters:
+        - {$ref: '#/components/parameters/SessionId'}
+      responses:
+        '200': {$ref: '#/components/responses/AudioRecordingCollection'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
     post:
       tags: [Audio Recordings]
       operationId: uploadAudioRecording
@@ -1427,6 +1442,9 @@ components:
     AudioRecordingItem:
       description: Metadata audio và trạng thái transcription.
       content: {application/json: {schema: {$ref: '#/components/schemas/AudioRecordingEnvelope'}}}
+    AudioRecordingCollection:
+      description: Toàn bộ bản ghi của phiên cùng các phiên bản đang tham chiếu.
+      content: {application/json: {schema: {$ref: '#/components/schemas/AudioRecordingCollection'}}}
     AudioRecordingCreated:
       description: Tải audio thành công.
       content: {application/json: {schema: {$ref: '#/components/schemas/AudioRecordingMessageEnvelope'}}}
@@ -2060,8 +2078,25 @@ components:
         requested_at: {type: string, format: date-time, nullable: true, readOnly: true}
         started_at: {type: string, format: date-time, nullable: true, readOnly: true}
         finished_at: {type: string, format: date-time, nullable: true, readOnly: true}
+        referenced_by_versions:
+          type: array
+          readOnly: true
+          description: Có trong API danh sách; các phiên bản lịch sử vẫn giữ tham chiếu khi bản ghi hiện tại thay đổi.
+          items:
+            type: object
+            required: [id, version_number]
+            properties:
+              id: {type: integer, readOnly: true}
+              version_number: {type: integer, minimum: 1, readOnly: true}
         created_at: {type: string, format: date-time, readOnly: true}
         updated_at: {type: string, format: date-time, readOnly: true}
+    AudioRecordingCollection:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items: {$ref: '#/components/schemas/AudioRecording'}
     AudioRecordingEnvelope:
       type: object
       required: [data]

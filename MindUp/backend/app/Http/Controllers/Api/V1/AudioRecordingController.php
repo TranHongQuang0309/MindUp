@@ -9,12 +9,40 @@ use App\Models\PracticeSession;
 use App\Services\Audio\StoreAudioRecordingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AudioRecordingController extends Controller
 {
+    public function index(
+        Request $request,
+        int $sessionId
+    ): AnonymousResourceCollection {
+        $session = PracticeSession::query()
+            ->where('user_id', $request->user()->id)
+            ->findOrFail($sessionId);
+
+        $argument = $session->argument()->firstOrFail();
+
+        $recordings = $argument->audioRecordings()
+            ->with([
+                'argumentVersions' => fn ($query) => $query
+                    ->select([
+                        'id',
+                        'audio_recording_id',
+                        'version_number',
+                    ])
+                    ->orderBy('version_number'),
+            ])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get();
+
+        return AudioRecordingResource::collection($recordings);
+    }
+
     public function store(
         StoreAudioRecordingRequest $request,
         int $sessionId,
