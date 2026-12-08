@@ -22,20 +22,14 @@ const challenges = [
   {
     icon: Layers3,
     title: "Ý tưởng còn rời rạc",
-    description:
-      "Bạn có nhiều điều muốn chia sẻ nhưng khó sắp xếp thành một lập luận mạch lạc.",
   },
   {
     icon: Target,
-    title: "Chưa biết nên cải thiện ở đâu",
-    description:
-      "Thiếu câu hỏi định hướng khiến việc luyện tập dễ dừng lại ở những ý quen thuộc.",
+    title: "Chưa biết bắt đầu từ đâu",
   },
   {
     icon: TrendingUp,
     title: "Khó nhận ra sự tiến bộ",
-    description:
-      "Không có lịch sử để nhìn lại khiến những thay đổi nhỏ qua mỗi lần luyện tập dễ bị bỏ quên.",
   },
 ];
 
@@ -122,7 +116,6 @@ function ProductPreview() {
           <span className="rounded-full bg-brand-soft px-3 py-1 text-[11px] font-bold text-brand">
             CHỦ ĐỀ HÔM NAY
           </span>
-          
         </div>
         <h2 className="text-balance mt-5 font-display text-2xl font-semibold leading-[1.25] text-ink sm:text-3xl">
           Điều gì làm nên một quan điểm thuyết phục?
@@ -167,6 +160,71 @@ function ProductPreview() {
   );
 }
 
+function ThoughtJourney() {
+  return (
+    <div className="group relative overflow-hidden rounded-[2rem] bg-ink p-5 text-white shadow-[0_24px_70px_rgba(24,38,58,0.18)] sm:p-8">
+      <div className="studio-grid absolute inset-0 opacity-[0.08]" />
+      <div className="absolute -right-16 -top-20 size-64 rounded-full bg-brand/50 blur-3xl transition-transform duration-700 motion-safe:group-hover:scale-110" />
+      <div className="absolute -bottom-24 -left-14 size-64 rounded-full bg-coral/35 blur-3xl transition-transform duration-700 motion-safe:group-hover:scale-110" />
+
+      <div className="relative">
+        <div className="flex items-center justify-between gap-4">
+          <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-extrabold tracking-[0.12em] text-white/75">
+            HÀNH TRÌNH MỘT GÓC NHÌN
+          </span>
+          <Sparkles className="size-5 text-butter" aria-hidden="true" />
+        </div>
+
+        <div className="mx-auto mt-8 max-w-sm rounded-2xl border border-white/15 bg-white/[0.08] p-4 text-center backdrop-blur-sm transition-transform duration-300 motion-safe:group-hover:-translate-y-1">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-white/55">
+            Bắt đầu từ
+          </p>
+          <p className="mt-1 font-display text-2xl font-semibold">
+            Một suy nghĩ ban đầu
+          </p>
+        </div>
+
+        <div className="mx-auto flex h-10 w-px bg-gradient-to-b from-white/40 to-brand-border" />
+
+        <div className="grid gap-2.5 sm:grid-cols-3">
+          {["Đặt câu hỏi", "Sắp xếp lý do", "Nhìn từ phía khác"].map(
+            (item, index) => (
+              <div
+                key={item}
+                className="rounded-2xl border border-white/12 bg-white/[0.07] px-3 py-4 text-center text-sm font-bold text-white/85 transition duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.12]"
+              >
+                <span
+                  className={`mx-auto mb-2 flex size-8 items-center justify-center rounded-full text-xs font-extrabold ${
+                    index === 0
+                      ? "bg-butter text-butter-ink"
+                      : index === 1
+                        ? "bg-brand-soft text-brand"
+                        : "bg-lavender text-lavender-ink"
+                  }`}
+                >
+                  {index + 1}
+                </span>
+                {item}
+              </div>
+            ),
+          )}
+        </div>
+
+        <div className="mx-auto flex h-10 w-px bg-gradient-to-b from-coral/70 to-coral" />
+
+        <div className="rounded-2xl bg-coral px-5 py-4 text-center shadow-lg shadow-black/10 transition-transform duration-300 motion-safe:group-hover:translate-y-1">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-white/70">
+            Sau mỗi lần luyện tập
+          </p>
+          <p className="mt-1 font-display text-2xl font-semibold">
+            Quan điểm rõ ràng, có cơ sở
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   return (
     <div className="min-h-screen bg-canvas">
@@ -205,7 +263,7 @@ export default function Home() {
               <h1 className="max-w-2xl font-display text-[clamp(2.75rem,4.6vw,4.25rem)] leading-[1.06] font-semibold tracking-[-0.045em] text-ink">
                 <span className="block">MindUp</span>
                 <span className="mt-1 block text-brand">
-                Luyện tập lập luận
+                  Luyện tập lập luận
                 </span>
               </h1>
               <div
@@ -213,7 +271,8 @@ export default function Home() {
                 aria-hidden="true"
               />
               <p className="mt-7 max-w-xl text-base leading-8 text-ink-secondary sm:text-lg">
-                MindUp giúp bạn sắp xếp ý tưởng, xây dựng lập luận — để tự tin hơn trong học tập, thảo luận và giao tiếp hằng ngày.
+                MindUp giúp bạn sắp xếp ý tưởng, xây dựng lập luận — để tự tin
+                hơn trong học tập, thảo luận và giao tiếp hằng ngày.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <LandingAccountActions variant="hero" />
@@ -250,42 +309,33 @@ export default function Home() {
           id="van-de"
           className="mx-auto max-w-7xl px-5 py-18 sm:px-8 sm:py-24"
         >
-          <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
+          <div className="grid gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-center lg:gap-16">
             <div>
               <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-coral">
-                Vấn đề MindUp muốn giải quyết
+                Vì sao cần MindUp?
               </p>
               <h2 className="text-balance mt-4 font-display text-4xl font-semibold leading-[1.12] tracking-[-0.04em] text-ink sm:text-5xl">
-                Có một ý kiến là chưa đủ. Bạn cần biết cách làm cho nó rõ ràng
-                và có sức thuyết phục.
+                Ý tưởng tốt cần một cách phát triển rõ ràng.
               </h2>
+              <p className="mt-5 max-w-xl text-base leading-8 text-ink-secondary">
+                MindUp giúp bạn biến một suy nghĩ ban đầu thành quan điểm mạch
+                lạc qua những bước luyện tập ngắn, dễ theo dõi.
+              </p>
+              <div className="mt-7 space-y-3">
+                {challenges.map(({ icon: Icon, title }) => (
+                  <div
+                    key={title}
+                    className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5 transition duration-200 hover:translate-x-1 hover:border-brand-border hover:shadow-sm"
+                  >
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-coral-soft text-coral">
+                      <Icon className="size-4" />
+                    </span>
+                    <span className="text-sm font-bold text-ink">{title}</span>
+                  </div>
+                ))}
+              </div>
             </div>
-            <p className="max-w-2xl text-base leading-8 text-ink-secondary lg:justify-self-end">
-              Tư duy lập luận không chỉ dành cho tranh biện. Đó là kỹ năng giúp
-              bạn học tốt hơn, đưa ra quyết định có cơ sở và trao đổi với người
-              khác một cách tự tin, tôn trọng.
-            </p>
-          </div>
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {challenges.map(({ icon: Icon, title, description }, index) => (
-              <article
-                key={title}
-                className="relative overflow-hidden rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-7"
-              >
-                <span className="flex size-11 items-center justify-center rounded-2xl bg-coral-soft text-coral">
-                  <Icon className="size-5" />
-                </span>
-                <span className="absolute right-6 top-5 font-display text-4xl font-semibold text-line">
-                  0{index + 1}
-                </span>
-                <h3 className="mt-7 text-xl font-extrabold leading-[1.3] text-ink">
-                  {title}
-                </h3>
-                <p className="mt-3 text-sm leading-7 text-ink-secondary">
-                  {description}
-                </p>
-              </article>
-            ))}
+            <ThoughtJourney />
           </div>
         </section>
 
@@ -300,8 +350,8 @@ export default function Home() {
                 riêng bạn.
               </h2>
               <p className="mx-auto mt-4 max-w-2xl text-base leading-8 text-ink-secondary">
-                MindUp cung cấp chủ đề, khung hướng dẫn và công cụ nhìn lại để hỗ trợ
-                bạn phát triển kỹ năng qua từng phiên.
+                MindUp cung cấp chủ đề, khung hướng dẫn và công cụ nhìn lại để
+                hỗ trợ bạn phát triển kỹ năng qua từng phiên.
               </p>
             </div>
             <div className="mt-10 grid gap-5 sm:grid-cols-2">
@@ -380,7 +430,6 @@ export default function Home() {
               <h2 className="text-balance mt-2 font-display text-4xl leading-tight font-semibold tracking-[-0.04em] text-ink sm:text-5xl">
                 Quy trình luyện tập định hướng phát triển kỹ năng của bạn.
               </h2>
-              
             </div>
             <ol className="space-y-3">
               {steps.map(({ icon: Icon, title, description }, index) => (
@@ -431,7 +480,8 @@ export default function Home() {
           <div>
             <MindUpLogo />
             <p className="mt-3 max-w-sm text-sm leading-6 text-ink-secondary">
-              Không gian giúp bạn rèn luyện tư duy lập luận, mở rộng góc nhìn và tự tin hơn.
+              Không gian giúp bạn rèn luyện tư duy lập luận, mở rộng góc nhìn và
+              tự tin hơn.
             </p>
           </div>
           <div>
