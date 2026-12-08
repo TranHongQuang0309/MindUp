@@ -302,7 +302,7 @@ export default function Home() {
                 Một phiên luyện tập
               </p>
               <h2 className="text-balance mt-4 font-display text-4xl font-semibold leading-[1.12] tracking-[-0.04em] text-ink sm:text-5xl">
-                Đủ công cụ. Không làm bạn phân tâm.
+                Quy trình định hướng hỗ trợ lập luận.
               </h2>
               <div className="mt-8 space-y-5">
                 {features.map(({ icon: Icon, title, description }) => (
