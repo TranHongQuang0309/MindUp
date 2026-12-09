@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Models\ArgumentStructure;
 use App\Models\PracticeContent;
+use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -110,12 +111,21 @@ class ArgumentStructureManagementTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $user = User::factory()->create();
         $structure = $this->createStructure($admin);
+        $topic = new Topic;
+        $topic->creator()->associate($admin);
+        $topic->name = 'Giáo dục';
+        $topic->slug = 'giao-duc';
+        $topic->status = 'active';
+        $topic->save();
 
         $contentId = $this->actingAs($admin)
             ->postJson('/api/v1/admin/practice-contents', [
                 'title' => 'Sinh viên và việc làm thêm',
-                'description' => 'Trình bày quan điểm của bạn.',
+                'description' => 'Việc làm thêm mang lại trải nghiệm và thu nhập cho sinh viên, nhưng cũng có thể ảnh hưởng đến thời gian học tập, sức khỏe và kết quả đào tạo.',
+                'guidance' => 'Cân nhắc lợi ích, rủi ro, điều kiện phù hợp và trách nhiệm của sinh viên khi lựa chọn công việc làm thêm.',
+                'topic_ids' => [$topic->id],
                 'argument_structure_id' => $structure->id,
+                'quality_confirmed' => true,
             ])
             ->assertCreated()
             ->assertJsonPath('data.argument_structure.id', $structure->id)

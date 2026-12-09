@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\PracticeContent;
 
+use App\Models\ArgumentStructure;
 use App\Models\PracticeContent;
 use App\Models\Topic;
 use App\Models\User;
@@ -19,12 +20,16 @@ class PracticeContentTopicApiTest extends TestCase
         $education = $this->createTopic($admin, 'Giáo dục');
         $society = $this->createTopic($admin, 'Xã hội');
         $inactive = $this->createTopic($admin, 'Đã ẩn', 'inactive');
+        $structure = $this->createStructure($admin);
 
         $this->actingAs($admin)
             ->postJson('/api/v1/admin/practice-contents', [
-                'title' => 'Nội dung dùng chung',
-                'description' => 'Mô tả',
+                'title' => 'Vai trò của trải nghiệm thực tế trong học tập',
+                'description' => 'Trải nghiệm thực tế có thể giúp người học kết nối kiến thức với đời sống, nhưng cần được tổ chức phù hợp để không làm giảm thời gian dành cho kiến thức nền tảng.',
+                'guidance' => 'Cân nhắc mục tiêu học tập, khả năng tiếp cận, cách đánh giá hiệu quả và những điều kiện cần thiết để hoạt động thực tế mang lại giá trị.',
                 'topic_ids' => [$society->id, $education->id],
+                'argument_structure_id' => $structure->id,
+                'quality_confirmed' => true,
             ])
             ->assertCreated()
             ->assertJsonPath('data.topics.0.id', $education->id)
@@ -143,6 +148,22 @@ class PracticeContentTopicApiTest extends TestCase
         $topic->save();
 
         return $topic;
+    }
+
+    private function createStructure(User $creator): ArgumentStructure
+    {
+        $structure = new ArgumentStructure;
+        $structure->creator()->associate($creator);
+        $structure->name = 'PREP';
+        $structure->description = 'Trình bày quan điểm, lý do và minh chứng.';
+        $structure->status = 'active';
+        $structure->save();
+        $structure->steps()->createMany([
+            ['position' => 1, 'title' => 'Nêu quan điểm', 'prompt' => 'Bạn nghĩ gì?'],
+            ['position' => 2, 'title' => 'Đưa lý do', 'prompt' => 'Vì sao bạn nghĩ như vậy?'],
+        ]);
+
+        return $structure;
     }
 
     private function createContent(

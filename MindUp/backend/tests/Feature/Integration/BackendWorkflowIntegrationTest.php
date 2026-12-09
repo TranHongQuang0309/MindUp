@@ -136,7 +136,10 @@ class BackendWorkflowIntegrationTest extends TestCase
 
         $this->actingAs($admin)->patchJson(
             "/api/v1/admin/practice-contents/$content->id/status",
-            ['status' => 'available']
+            [
+                'status' => 'available',
+                'quality_confirmed' => true,
+            ]
         )->assertOk();
 
         $this->actingAs($user)->postJson('/api/v1/practice-sessions', [
